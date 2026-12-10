@@ -140,6 +140,20 @@
    "art": "klassenarbeit",
    "themen": [],
    "checkliste": []
+  },
+  {
+   "id": "mxi3b7v4",
+   "typ": "arbeit",
+   "fach": "Deutsch",
+   "titel": "Klassenarbeit",
+   "beschreibung": "",
+   "start": "",
+   "ende": "2026-12-16",
+   "material": "",
+   "lehrkraft": "Frau Faust",
+   "art": "klassenarbeit",
+   "themen": [],
+   "checkliste": []
   }
  ]
 }
