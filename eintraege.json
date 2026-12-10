@@ -179,6 +179,17 @@
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
    "lehrkraft": "Herr Calis"
+  },
+  {
+   "id": "mxi3mlrw",
+   "typ": "themen",
+   "fach": "Mathe",
+   "titel": "Brüche vergleichen",
+   "beschreibung": "",
+   "start": "2026-12-10",
+   "ende": "",
+   "material": "Erklärvideo|https://youtu.be/5o9bf4G8SkI?si=q6FO9cIFD8DOJHQ8",
+   "lehrkraft": "Herr Calis"
   }
  ]
 }
