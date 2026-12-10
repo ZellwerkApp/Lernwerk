@@ -124,7 +124,8 @@
    "start": "",
    "ende": "",
    "material": "Zucker in Getränken – interaktiv|nawi/Zucker-in-Getraenken-interaktiv.html",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "aktiv": true
   }
  ]
 }
