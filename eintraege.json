@@ -213,6 +213,17 @@
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/kULt-GmYRe0?si=gs5xluyuUXT9NZLd",
    "lehrkraft": "Herr Calis"
+  },
+  {
+   "id": "mxi3pkg4",
+   "typ": "themen",
+   "fach": "Mathe",
+   "titel": "Brüche in gemischte Zahlen umwandeln",
+   "beschreibung": "",
+   "start": "2026-12-10",
+   "ende": "",
+   "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
+   "lehrkraft": "Herr Calis"
   }
  ]
 }
