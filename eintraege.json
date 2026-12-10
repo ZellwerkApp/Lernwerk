@@ -57,6 +57,28 @@
    "ende": "",
    "material": "Pronouns & Verbs – interaktiv|englisch/Pronouns-and-Verbs-interaktiv.html",
    "lehrkraft": ""
+  },
+  {
+   "id": "nawi4",
+   "typ": "themen",
+   "fach": "NaWi",
+   "titel": "Exkurs: Blut, Blutgruppen und Blutspende",
+   "beschreibung": "Was steckt in einem Tropfen Blut? Bestandteile, Blutgruppen und warum Blutspenden wichtig ist – interaktiv zum Ausprobieren.",
+   "start": "",
+   "ende": "",
+   "material": "Blut – interaktiv|nawi/Blut-interaktiv.html",
+   "lehrkraft": ""
+  },
+  {
+   "id": "nawi5",
+   "typ": "themen",
+   "fach": "NaWi",
+   "titel": "Exkurs: Zucker in Getränken",
+   "beschreibung": "Wie viel Zucker steckt in Eistee, Saft & Co., wie viel ist am Tag okay und was macht Zucker im Körper?",
+   "start": "",
+   "ende": "",
+   "material": "Zucker in Getränken – interaktiv|nawi/Zucker-in-Getraenken-interaktiv.html",
+   "lehrkraft": ""
   }
  ]
 }

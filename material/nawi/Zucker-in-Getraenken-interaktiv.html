@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zucker in Getränken – interaktiv</title>
+<meta name="claude:search" content="Interaktive Unterrichtspräsentation für Naturwissenschaften Klasse 6 zum Thema Zucker in Getränken. Die Lehrkraft trägt live Umfrage- und Schätzergebnisse der Klasse ein, die sofort als Balkendiagramm erscheinen. Dazu Zuckerwürfel-Schaubilder, ein Nährwert-Rechner, eine Getränke-Woche-Simulation und ein Karies-Modell. Foliensatz für den Beamer mit Pfeiltasten-Navigation und Sprechernotizen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, Klasse 6; Lehrkraft am Beamer
+   IDEA: ein Stapel Zuckerwürfel neben dem Getränkeregal; jede Zahl wird zu Würfeln
+   PICTURE: Würfel-Pyramiden, Balken aus Würfeln, Live-Diagramme
+   COLOUR and TYPE: bg #E9EFF4, ink #14283A, Blau #1B6FA8, Gelb #FFC533; Fredoka + Atkinson Hyperlegible
+   LAYOUT: feste 1600×900-Bühne, skaliert auf den Bildschirm, Navigation unten */
+:root{--bg:#E9EFF4;--ink:#14283A;--mut:#4A5E70;--acc:#1B6FA8;--acc2:#0F4F7D;--yel:#FFC533;--card:#FFFFFF;--line:#C9D6E2;--red:#D8443C;--org:#DC8300;--pur:#8D47B5;--grn:#14996F;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#14283A;overflow:hidden}
+body{font:24px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink)}
+#app{position:fixed;inset:0 0 56px 0;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);transform-origin:center center;background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 10px 40px #0006}
+.slide{position:absolute;inset:0;padding:64px 80px 56px;display:none;flex-direction:column}
+.slide.on{display:flex;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;margin:0;line-height:1.08;font-weight:600}
+h1{font-size:96px}h2{font-size:58px;margin-bottom:28px}h3{font-size:30px;margin-bottom:8px}
+.kick{font:600 26px Fredoka,sans-serif;color:var(--acc);margin-bottom:6px}
+p{margin:0 0 12px}.mut{color:var(--mut)}.small{font-size:19px}
+.row{display:flex;gap:32px}.col{display:flex;flex-direction:column;gap:18px}.grow{flex:1}
+.card{background:var(--card);border-radius:20px;padding:24px 28px;box-shadow:0 2px 0 var(--line)}
+.btn{font:600 22px Fredoka,sans-serif;border:0;border-radius:14px;padding:10px 20px;min-height:48px;background:var(--acc);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.btn.sm{font-size:19px;padding:6px 14px;min-height:40px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.btn.on{background:var(--yel);color:var(--ink)}
+.src{position:absolute;left:80px;right:80px;bottom:20px;font-size:16px;color:var(--mut)}
+/* Zuckerwürfel */
+.cube{display:inline-block;width:34px;height:34px;border-radius:7px;background:linear-gradient(145deg,#fff 0 55%,#E3EAF1);box-shadow:inset 0 0 0 2px #C3D0DC,0 3px 0 #B4C3D1;position:relative;overflow:hidden;vertical-align:middle}
+.cube.part{background:none;box-shadow:none}
+.cube.part i{position:absolute;inset:0;right:auto;background:linear-gradient(145deg,#fff 0 55%,#E3EAF1);box-shadow:inset 0 0 0 2px #C3D0DC;border-radius:7px 0 0 7px}
+.cubes{display:flex;flex-wrap:wrap;gap:6px}
+.big .cube{width:56px;height:56px;border-radius:10px}
+/* Titelfolie */
+#s-title{background:linear-gradient(160deg,#1B6FA8,#0F4F7D);color:#fff}
+#s-title .kick{color:var(--yel)}
+.pyr{display:flex;flex-direction:column-reverse;align-items:center;gap:8px}
+.pyr div{display:flex;gap:8px}
+.pyr .cube{width:72px;height:72px;border-radius:12px;animation:drop .5s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-120px)}}
+.reveal{background:#ffffff1f;border-radius:18px;padding:18px 24px;font-size:28px}
+/* Umfrage */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.opt{border-radius:20px;padding:18px 20px;color:#fff;display:flex;flex-direction:column;gap:10px}
+.opt b{font:600 30px Fredoka,sans-serif}
+.opt .cnt{font:700 64px Fredoka,sans-serif;line-height:1}
+.opt .ctl{display:flex;gap:10px}
+.opt .ctl button{flex:1;font:700 34px Fredoka,sans-serif;border:0;border-radius:14px;min-height:60px;background:#ffffff33;color:#fff;cursor:pointer}
+.opt .ctl button:first-child{flex:.6}
+.bars{display:flex;flex-direction:column;gap:18px}
+.bar{display:grid;grid-template-columns:230px 1fr 110px;align-items:center;gap:14px}
+.bar .tr{height:52px;background:#fff;border-radius:12px;overflow:hidden}
+.bar .fl{height:100%;border-radius:12px;transition:width .5s cubic-bezier(.3,1.3,.6,1)}
+.bar .v{font:600 28px Fredoka,sans-serif;text-align:right;white-space:nowrap}
+/* Tabelle Schätzung */
+table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border-radius:18px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:2px solid var(--bg);text-align:left;font-size:22px}
+th{font:600 21px Fredoka,sans-serif;background:#D6E3EE}
+td.n,th.n{text-align:center}
+input[type=number]{width:72px;font:600 24px Fredoka,sans-serif;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px 2px;background:#F6F9FB;color:var(--ink)}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+.avg{font:700 28px Fredoka,sans-serif;color:var(--acc)}
+.rank{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--yel);font:700 24px Fredoka,sans-serif}
+/* Auflösung */
+.res{display:flex;flex-direction:column;gap:14px;position:relative}
+.rrow{display:grid;grid-template-columns:300px 1fr;align-items:center;gap:16px}
+.rlab{font:600 24px Fredoka,sans-serif;line-height:1.1}.rlab small{display:block;font:400 18px "Atkinson Hyperlegible";color:var(--mut)}
+.rtr{position:relative;height:66px}
+.rb{position:absolute;left:0;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:700 20px Fredoka,sans-serif;transition:width .7s cubic-bezier(.3,1.2,.6,1)}
+.rb.est{top:2px;background:var(--yel);color:var(--ink)}
+.rb.act{top:34px;background:var(--acc);color:#fff}
+.rb.zero{padding-right:0;justify-content:flex-start}.rb.zero span{position:relative;left:12px;color:var(--ink)}
+.lim{position:absolute;top:-8px;bottom:-8px;border-left:3px dashed var(--red);pointer-events:none}
+.lim span{position:absolute;top:-30px;left:-60px;width:120px;text-align:center;font:600 18px Fredoka,sans-serif;color:var(--red)}
+.lim.b{border-color:var(--grn)}.lim.b span{color:var(--grn)}
+.key{display:flex;gap:22px;font-size:20px;align-items:center}.key i{display:inline-block;width:22px;height:22px;border-radius:6px;vertical-align:-4px;margin-right:6px}
+/* Rechner */
+.nt{width:100%;font-size:22px}.nt td{padding:6px 14px}.nt tr.hl td{background:#FFF1C9;font-weight:700}
+.step{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start}
+.step .num{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 26px Fredoka,sans-serif}
+.eq{font:600 34px Fredoka,sans-serif;color:var(--acc2)}
+select{font:500 22px "Atkinson Hyperlegible",sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);min-height:48px}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px}
+.meter{height:40px;border-radius:12px;background:#fff;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.meter .fl{height:100%;background:var(--acc);transition:width .4s}
+.meter .fl.over{background:var(--red)}
+.meter .m{position:absolute;top:0;bottom:0;border-left:3px dashed var(--grn)}
+.hide{visibility:hidden}
+/* Woche */
+.wk{display:grid;grid-template-columns:1fr 70px 80px 70px;align-items:center;gap:10px 12px}
+.wk .stp{width:70px;height:52px;border:0;border-radius:12px;font:700 30px Fredoka,sans-serif;background:#D6E3EE;color:var(--ink);cursor:pointer}
+.wk .c{font:700 34px Fredoka,sans-serif;text-align:center}
+.wk .l{font-size:22px;line-height:1.15}.wk .l small{color:var(--mut);font-size:17px}
+.bign{font:700 110px Fredoka,sans-serif;line-height:.95;color:var(--acc)}
+.cmp{display:grid;grid-template-columns:190px 1fr 90px;gap:10px;align-items:center;font-size:21px}
+.cmp .tr{height:36px;background:#fff;border-radius:10px;overflow:hidden}.cmp .fl{height:100%;transition:width .5s}
+/* Namen */
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.chip{font:600 26px Fredoka,sans-serif;border:0;border-radius:16px;padding:18px 12px;min-height:88px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line);transition:background .25s,transform .15s}
+.chip small{display:block;font:400 17px "Atkinson Hyperlegible";margin-top:2px}
+.chip.yes{background:var(--org);color:#fff;box-shadow:0 3px 0 #9c5d00}
+.chip.no{background:#B9C6D2;color:var(--ink);box-shadow:none}
+.chip:active{transform:scale(.97)}
+/* Körperweg */
+.path{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;position:relative;margin-top:10px}
+.stn{background:#fff;border-radius:20px;padding:20px 18px;opacity:.45;transition:opacity .3s,transform .3s;border:3px solid transparent;cursor:pointer}
+.stn.on{opacity:1;border-color:var(--yel);transform:translateY(-6px)}
+.stn.done{opacity:1}
+.stn svg{width:84px;height:84px;display:block;margin-bottom:10px}
+.stn h3{font-size:28px}.stn p{font-size:20px;margin:0}
+.track{position:relative;height:72px;margin:18px 0 8px}
+.track::before{content:"";position:absolute;left:9%;right:9%;top:34px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--acc) 0 16px,transparent 16px 28px)}
+.token{position:absolute;top:8px;transition:left .8s cubic-bezier(.4,1.3,.6,1)}
+.token .cube{width:56px;height:56px}
+/* pH */
+.fig{position:relative;height:430px;background:#fff;border-radius:20px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* Exit */
+.fol p{font-size:29px}.fol svg{height:120px!important}#exit .step p{font-size:32px}#exit .step{grid-template-columns:52px 1fr}
+.sol{margin-top:6px;padding:10px 14px;border-radius:12px;background:#E3F3EC;color:#0B5B41;font-size:21px;display:none}
+.showsol .sol{display:block}
+/* Navigation */
+#nav{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;background:#0E1D2B;color:#DCE7F0;font:500 17px Fredoka,sans-serif}
+#nav button{font:500 17px Fredoka,sans-serif;background:#1E3448;color:#fff;border:0;border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+#nav button:hover{background:#2A4660}
+#nav button:focus-visible{outline:3px solid var(--yel)}
+#nav .sp{flex:1}
+#prog{position:fixed;left:0;bottom:56px;height:4px;background:var(--yel);transition:width .3s}
+#notes{position:fixed;left:0;right:0;bottom:56px;max-height:40vh;overflow:auto;background:#FFFBEA;color:#2B2B2B;padding:16px 24px;font:17px/1.5 "Atkinson Hyperlegible",sans-serif;border-top:4px solid var(--yel);display:none;white-space:pre-line}
+#notes.open{display:block}
+#dlg{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:9}
+#dlg.open{display:grid}
+#dlg .card{max-width:520px;font-size:19px}
+#dlg textarea{width:100%;height:120px;font:14px monospace}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="stage">
+
+<!-- 1 Titel -->
+<section class="slide" id="s-title" data-n="Zeit: ca. 1 Minute.
+Begrüßung und Thema nennen. Auf die Würfel-Pyramide zeigen: „Was glaubt ihr, in welchem Getränk stecken so viele Zuckerwürfel?“ Kurz raten lassen. Auflösen per Klick auf „Welches Getränk?“ oder bis Folie 7 offenlassen.
+Hintergrund: Eistee Pfirsich 8,8 g Zucker pro 100 ml (VZ NRW, Juni/Juli 2026), also 44 g in 500 ml ≈ 15 Würfel (1 Würfel ≈ 3 g).">
+  <div class="row grow" style="align-items:center">
+    <div class="col grow" style="gap:22px">
+      <div class="kick">NaWi · Klasse 6</div>
+      <h1>Süß, süßer,<br>zu süß?</h1>
+      <p style="font-size:34px;max-width:640px">Zucker in Getränken – und was er in unserem Körper macht</p>
+      <div class="reveal" style="max-width:640px"><b style="font:700 44px Fredoka">15 Zuckerwürfel</b><br>stecken in einem einzigen Getränk.
+        <div style="margin-top:12px"><button class="btn" style="background:var(--yel);color:var(--ink)" data-tog="tq">Welches Getränk?</button>
+        <span id="tq" class="hide" style="margin-left:14px;font-weight:700">Eine 0,5-l-Packung Pfirsich-Eistee!</span></div>
+      </div>
+    </div>
+    <div class="pyr" id="pyr" aria-label="Pyramide aus 15 Zuckerwürfeln"></div>
+  </div>
+</section>
+
+<!-- 2 Umfrage vorher -->
+<section class="slide" data-n="Zeit: ca. 4 Minuten.
+Handzeichen-Umfrage. Für jede Meldung auf das Feld oder „+“ tippen. Das Diagramm rechts wächst live mit. Ergebnisse werden in diesem Browser gespeichert.
+Impulsfragen:
+• Warum schmecken uns süße Getränke so gut? (Süß signalisiert „Energie“.)
+• Welches Getränk löscht den Durst am besten? (Wasser.)
+Am Ende (Folie 14) wird dieselbe Frage noch einmal gestellt und verglichen.">
+  <div class="kick">Blitz-Umfrage</div>
+  <h2>Was trinkst du am liebsten?</h2>
+  <div class="row grow">
+    <div class="col" style="width:640px">
+      <p class="mut">Heißer Tag, gerade Sportunterricht, großer Durst. Welches Getränk nimmst du? Hebt die Hand!</p>
+      <div class="opts" data-poll="vorher"></div>
+    </div>
+    <div class="col grow card">
+      <h3>Unsere Klasse <span class="mut small" data-total="vorher"></span></h3>
+      <div class="bars" data-pollbars="vorher"></div>
+      <div class="grow"></div>
+      <div><button class="btn sm ghost" data-pollreset="vorher">Umfrage leeren</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Tagesempfehlung -->
+<section class="slide" data-n="Zeit: ca. 4 Minuten.
+WHO und DGE: freier Zucker höchstens 10 % der täglichen Energie. Bei rund 2.000 kcal etwa 50 g ≈ 17 Würfel. WHO zusätzlich: möglichst unter 5 % (ca. 25 g ≈ 8 Würfel).
+Wichtig: Obst ist nicht „verboten“. Zucker in ganzem Obst, Gemüse und purer Milch zählt nicht zum freien Zucker. Saft zählt voll dazu.
+16 % (genauer 16,3 %): DONALD-Studie, zitiert von der Verbraucherzentrale (13.08.2026).
+Merksatz an die Tafel: 1 Würfel ≈ 3 g.">
+  <div class="kick">Die Tagesgrenze</div>
+  <h2>Wie viel Zucker ist okay?</h2>
+  <div class="row grow">
+    <div class="col grow" style="gap:26px">
+      <div class="card">
+        <h3>Höchstens <span style="color:var(--red)">17 Würfel</span> am Tag <span class="mut">(ca. 50 g)</span></h3>
+        <div class="cubes" data-cubes="17"></div>
+      </div>
+      <div class="card">
+        <h3>Noch besser: <span style="color:var(--grn)">8 Würfel</span> <span class="mut">(ca. 25 g)</span></h3>
+        <div class="cubes" data-cubes="8"></div>
+      </div>
+      <p>Das gilt für <b>freien Zucker</b>: zugesetzter Zucker plus Zucker aus Saft, Honig und Sirup. Der Zucker in einem ganzen Apfel zählt nicht dazu.</p>
+    </div>
+    <div class="col" style="width:440px">
+      <div class="card" style="background:var(--yel);text-align:center">
+        <div class="cubes big" style="justify-content:center" data-cubes="1"></div>
+        <p style="font:700 40px Fredoka;margin:10px 0 0">1 Würfel ≈ 3 g</p>
+      </div>
+      <div class="card">
+        <div class="kick">Wusstest du?</div>
+        <div style="display:flex;align-items:flex-end;gap:28px;height:190px;margin:8px 0 10px">
+          <div style="flex:1;text-align:center"><div style="font:700 36px Fredoka;color:var(--red)">16 %</div><div style="height:160px;background:var(--red);border-radius:10px 10px 0 0" class="grw"></div></div>
+          <div style="flex:1;text-align:center"><div style="font:700 36px Fredoka;color:var(--grn)">10 %</div><div style="height:100px;background:var(--grn);border-radius:10px 10px 0 0" class="grw"></div></div>
+        </div>
+        <div class="row small" style="gap:28px;text-align:center"><span class="grow">so viel ihrer Energie bekommen Kinder in Deutschland aus freiem Zucker</span><span class="grow">empfohlen sind höchstens</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="src">Quellen: WHO (2015); DAG/DDG/DGE-Konsensuspapier (2018); Verbraucherzentrale (2026), DONALD-Studie</div>
+</section>
+
+<!-- 4 Zucker-Detektive Anleitung -->
+<section class="slide" data-n="Zeit: ca. 10 Minuten (zusammen mit der nächsten Folie).
+Optional: leere, gespülte Verpackungen der sechs Getränke und pro Gruppe ca. 20 Zuckerwürfel. Nährwerttabelle auf echten Verpackungen vorher abkleben.
+Ablauf: Gruppen bilden, schätzen, Würfel legen, Reihenfolge festlegen. Danach die Schätzungen der Gruppen auf der nächsten Folie eintragen.
+Hygiene: Zuckerwürfel nicht essen lassen.">
+  <div class="kick">Gruppenarbeit · 10 Minuten</div>
+  <h2>Zucker-Detektive: Schätzt mal!</h2>
+  <div class="row grow">
+    <div class="col grow" style="gap:22px">
+      <div class="step"><div class="num">1</div><p>Findet euch in <b>Dreiergruppen</b> zusammen.</p></div>
+      <div class="step"><div class="num">2</div><p>Schätzt für jedes Getränk: <b>Wie viele Zuckerwürfel</b> stecken drin? Legt die Würfel oder schreibt die Zahl auf.</p></div>
+      <div class="step"><div class="num">3</div><p>Bringt die Getränke in eine <b>Reihenfolge</b>: von wenig bis viel Zucker.</p></div>
+      <div class="step"><div class="num">4</div><p>Wir tragen eure Schätzungen ein und vergleichen mit der <b>Auflösung</b>. Wo lagt ihr am weitesten daneben?</p></div>
+    </div>
+    <div class="card" style="width:500px;align-self:flex-start">
+      <h3>Diese 6 Getränke</h3>
+      <div id="drinklist" class="col" style="gap:10px;font-size:22px"></div>
+      <p class="mut small" style="margin-top:14px">Tipp: 1 Zuckerwürfel ≈ 3 g Zucker</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Schätzungen eintragen -->
+<section class="slide" data-n="Jede Gruppe nennt ihre Schätzung pro Getränk, hier eintragen (Tab springt zum nächsten Feld). Der Klassen-Durchschnitt und die geschätzte Reihenfolge rechnen sich automatisch.
+Lösung (gerundet): Wasser 0 · Apfelschorle 1:3 ca. 2 · Apfelsaft ca. 7 · Orangenlimo ca. 8 · Cola ca. 10 · Eistee ca. 15.
+Typische Überraschungen: Apfelsaft wird fast immer unterschätzt, Eistee für harmloser gehalten als Cola.">
+  <div class="row" style="align-items:flex-end;justify-content:space-between">
+    <div><div class="kick">Zucker-Detektive</div><h2>Unsere Schätzungen</h2></div>
+    <div class="row" style="gap:10px;align-items:center;margin-bottom:28px;font-size:21px">
+      Gruppen: <button class="btn sm ghost" data-grp="-1" aria-label="Gruppe entfernen">−</button><b id="gcount" style="font:700 28px Fredoka;width:30px;text-align:center"></b><button class="btn sm ghost" data-grp="1" aria-label="Gruppe hinzufügen">+</button>
+      <button class="btn sm ghost" id="estclear">Leeren</button>
+    </div>
+  </div>
+  <table id="esttab"></table>
+  <p class="mut small" style="margin-top:12px">Würfel pro Getränk eintragen. Ø = Durchschnitt der Klasse · Platz 1 = am wenigsten Zucker (nach eurer Schätzung)</p>
+</section>
+
+<!-- 6 Auflösung -->
+<section class="slide" data-n="Zeit: ca. 4 Minuten.
+„Auflösen“ zeigt die echten Werte nacheinander. Gelb = euer Durchschnitt, Blau = echt.
+Rechenweg (1 Würfel ≈ 3 g): Eistee 8,8 g/100 ml × 5 = 44 g ≈ 15 · Cola 8,7 × 3,3 ≈ 29 g ≈ 10 · Orangenlimo 7,6 × 3,3 ≈ 25 g ≈ 8 · Apfelsaft ca. 10 × 2 = 20 g ≈ 7 · Schorle 1:3 ≈ 5 g ≈ 2 · Wasser 0.
+Impuls: „Warum ist Saft ein Zuckergetränk, obwohl kein Zucker zugesetzt ist?“ (Für ein Glas braucht man 2–3 Äpfel.)
+Falls gefragt: Energydrink im Extremfall 27,5 Würfel pro 0,5 l (Stiftung Warentest 2018), für Kinder wegen Koffein ohnehin ungeeignet.">
+  <div class="row" style="align-items:flex-end;justify-content:space-between">
+    <div><div class="kick">Zucker-Detektive</div><h2>Die Auflösung</h2></div>
+    <div class="row" style="gap:12px;margin-bottom:28px"><button class="btn" id="solve">Auflösen</button><button class="btn ghost" id="unsolve">Zurück</button></div>
+  </div>
+  <div class="row grow">
+    <div class="col grow">
+      <div class="key"><span><i style="background:var(--yel)"></i>Eure Schätzung (Ø)</span><span><i style="background:var(--acc)"></i>Echt</span></div>
+      <div class="res" id="res" style="margin-top:30px"></div>
+    </div>
+    <div class="col" style="width:400px">
+      <div class="card" id="dev"></div>
+      <div class="card" style="background:#FDE3E1"><h3>Fast das ganze Tageslimit!</h3><p>Eine Packung Eistee hat 15 Würfel. Erlaubt sind höchstens 17 am ganzen Tag.</p></div>
+      <div class="card"><p style="margin:0">Auch <b>Saft</b> ist ein Zuckergetränk, obwohl der Zucker aus dem Obst kommt.</p></div>
+    </div>
+  </div>
+  <div class="src">Werte: Verbraucherzentrale NRW, Marktstichprobe Juni/Juli 2026 (Cola, Limo, Eistee); Apfelsaft ca. 10 g/100 ml; gerundet, 1 Würfel ≈ 3 g</div>
+</section>
+
+<!-- 7 Rechner -->
+<section class="slide" data-n="Zeit: ca. 4 Minuten.
+Die Nährwerttabelle bezieht sich immer auf 100 ml. Entscheidend ist „davon Zucker“.
+Erst mit Eistee vorrechnen, dann Getränk und Menge wechseln lassen. Eigene Werte: „Eigenes Getränk“ wählen und Zucker pro 100 ml von einer echten Verpackung eintragen.
+Aufgabe: 330 ml Orangenlimo mit 7,6 g/100 ml → 3,3 × 7,6 ≈ 25 g → ≈ 8 Würfel.
+Zusatz: 1,5 l Cola mit 10 g/100 ml = 150 g ≈ 50 Würfel, das Tageslimit von drei Tagen.">
+  <div class="kick">Zucker-Rechner</div>
+  <h2>Rechne selbst nach</h2>
+  <div class="row grow">
+    <div class="col" style="width:520px">
+      <div class="row" style="gap:12px;align-items:center"><select id="cdrink" aria-label="Getränk" style="flex:1"></select></div>
+      <div class="card" style="padding:16px 20px">
+        <div class="mut small" id="cname" style="margin-bottom:6px"></div>
+        <table class="nt"><tbody>
+          <tr><td>Energie</td><td id="ckcal"></td></tr>
+          <tr><td>Kohlenhydrate</td><td id="ckh"></td></tr>
+          <tr class="hl"><td>davon Zucker</td><td><input type="number" id="csug" min="0" max="30" step="0.1" aria-label="Zucker pro 100 ml" style="width:96px"> g</td></tr>
+          <tr><td>Eiweiß · Fett</td><td>0 g</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <div class="row" style="justify-content:space-between;align-items:baseline"><b>Menge</b><span class="eq" id="cml" style="font-size:28px"></span></div>
+        <input type="range" id="crange" min="100" max="1500" step="10" aria-label="Menge in ml">
+        <div class="row" style="gap:8px;flex-wrap:wrap" id="cpre"></div>
+      </div>
+    </div>
+    <div class="col grow" style="gap:16px">
+      <div class="step"><div class="num">1</div><div><b>Ablesen</b>: Zucker pro 100 ml <div class="eq" id="st1"></div></div></div>
+      <div class="step"><div class="num">2</div><div><b>Hochrechnen</b>: <span id="st2a"></span><div class="eq" id="st2"></div></div></div>
+      <div class="step"><div class="num">3</div><div><b>Umrechnen</b>: geteilt durch 3 g pro Würfel<div class="eq" id="st3"></div></div></div>
+      <div class="cubes" id="ccubes" style="min-height:40px"></div>
+      <div><div class="small mut" id="cmet" style="margin-bottom:4px"></div><div class="meter"><div class="fl" id="cfl"></div><div class="m" style="left:47.06%"></div></div></div>
+      <div class="card" style="background:#FFF1C9;padding:14px 20px"><b>Du bist dran:</b> Eine Dose Orangenlimo (330 ml) hat 7,6 g Zucker pro 100 ml. Wie viele Würfel sind das?
+        <button class="btn sm" data-tog="ctask" style="margin-left:8px">Lösung</button> <span id="ctask" class="hide"><b>3,3 × 7,6 g ≈ 25 g → ≈ 8 Würfel</b></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Woche -->
+<section class="slide" data-n="Simulation zum Wochenkonsum. Gemeinsam eine „typische Woche“ eines (ausgedachten) Kindes zusammenklicken oder Beispiel laden. Pro Portion wird gezählt, wie oft in der Woche das Getränk getrunken wird.
+Vergleich: 7 × 17 = 119 Würfel pro Woche höchstens, besser 7 × 8 = 56.
+Nur Zucker aus Getränken! Dazu kommt noch Zucker aus Essen (Süßigkeiten, Joghurt, Müsli …).">
+  <div class="kick">Simulation</div>
+  <h2>Eine Getränke-Woche</h2>
+  <div class="row grow">
+    <div class="col" style="width:640px">
+      <p class="mut" style="margin:0">Wie oft pro Woche wird getrunken?</p>
+      <div class="wk" id="wk"></div>
+      <div class="row" style="gap:10px;margin-top:6px"><button class="btn sm ghost" id="wksample">Beispiel laden</button><button class="btn sm ghost" id="wkclear">Alles auf 0</button></div>
+    </div>
+    <div class="col grow card" style="gap:14px">
+      <div class="row" style="align-items:flex-end;gap:20px"><div class="bign" id="wtot">0</div><div style="font:600 30px Fredoka;padding-bottom:10px">Zuckerwürfel<br>pro Woche</div></div>
+      <div id="wtxt" style="font-size:24px"></div>
+      <div class="cmp" id="wcmp"></div>
+      <div class="row" style="gap:16px;margin-top:4px">
+        <div class="card grow" style="background:var(--bg);padding:14px 18px"><div class="small mut">Pro Jahr</div><div style="font:700 38px Fredoka" id="wyear"></div></div>
+        <div class="card grow" style="background:var(--bg);padding:14px 18px"><div class="small mut">Energie pro Woche</div><div style="font:700 38px Fredoka" id="wkcal"></div></div>
+      </div>
+      <p class="small mut" style="margin:0">Nur Zucker aus Getränken. Zucker aus Essen kommt noch dazu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Namen -->
+<section class="slide" data-n="Zeit: ca. 2–3 Minuten.
+Klasse ruft auf, Lehrkraft tippt an: Zucker oder nicht? Orange = Zucker, Grau = kein Zucker (Zitronensäure, Kohlensäure, Koffein und Wasser sind als Fallen dabei).
+-ose: Saccharose = Haushaltszucker, Glukose = Traubenzucker, Fruktose = Fruchtzucker, Dextrose = anderer Name für Traubenzucker, Maltose = Malzzucker.
+Zutaten stehen nach Menge sortiert. Steht Zucker direkt hinter Wasser, ist sehr viel davon drin.">
+  <div class="row" style="align-items:flex-end;justify-content:space-between">
+    <div><div class="kick">Detektiv-Spiel</div><h2>Zucker hat viele Namen</h2></div>
+    <div class="row" style="gap:12px;align-items:center;margin-bottom:28px"><span style="font:600 26px Fredoka" id="ncount"></span><button class="btn sm ghost" id="nall">Alle aufdecken</button><button class="btn sm ghost" id="nreset">Neu</button></div>
+  </div>
+  <p style="margin-top:-12px">Zutatenliste gelesen: Welche Wörter sind <b>Zucker</b>? Tippt an!</p>
+  <div class="chips" id="chips"></div>
+  <div class="card" style="margin-top:18px;background:#FFF1C9"><b>Detektiv-Tipps:</b> Endet ein Wort auf <b>-ose</b> oder <b>-sirup</b>, ist es meist Zucker. Die Zutaten stehen nach Menge sortiert: Was vorne steht, ist am meisten drin.</div>
+</section>
+
+<!-- 10 Körperweg -->
+<section class="slide" data-n="Zeit: ca. 3 Minuten.
+Mit „Weiter“ (oder Klick auf eine Station) den Zuckerwürfel durch den Körper schicken.
+Vereinfacht: Haushaltszucker wird im Darm in Trauben- und Fruchtzucker gespalten und geht ins Blut. Die Bauchspeicheldrüse gibt Insulin ab, Bild: Insulin ist der Schlüssel, der die Zellen aufschließt. Muskeln und Gehirn nutzen Zucker als Energie, Überschuss wird als Fett gespeichert.
+Anknüpfung Skelett-Einheit: Auch Muskeln (Bizeps/Trizeps) brauchen Energie.">
+  <div class="row" style="align-items:flex-end;justify-content:space-between">
+    <div><div class="kick">Im Körper</div><h2>Der Weg des Zuckers</h2></div>
+    <div class="row" style="gap:12px;margin-bottom:28px"><button class="btn ghost" id="pback">Zurück</button><button class="btn" id="pnext">Weiter</button></div>
+  </div>
+  <div class="track"><div class="token" id="token"><span class="cube"></span></div></div>
+  <div class="path" id="path"></div>
+  <div class="card" style="margin-top:auto;background:var(--yel)"><b>Flüssiger Zucker ist besonders schnell:</b> Er muss kaum verdaut werden und macht fast nicht satt.</div>
+</section>
+
+<!-- 11 Karies -->
+<section class="slide" data-n="Zeit: ca. 4 Minuten.
+Links der Ablauf: Zucker → Bakterien → Säure → Zahnschmelz wird angegriffen → Loch.
+Rechts ein vereinfachtes Modell des Säuregrads im Mund (pH-Wert) über den Schultag. Unter der roten Linie (ca. pH 5,5) wird Zahnschmelz angelöst. Erst „Ein Glas zum Mittag“, dann „Den ganzen Vormittag nippen“ zeigen und die Minuten vergleichen.
+Zahnschmelz ist härter als Knochen (Rückbezug Skelett), wird aber von Säure angegriffen.
+Light-Getränke: kein Zucker, aber Säure. Nach sauren Getränken erst mit Wasser spülen, nicht sofort kräftig putzen.">
+  <div class="kick">Zähne in Gefahr</div>
+  <h2>So entsteht Karies</h2>
+  <div class="row grow">
+    <div class="col" style="width:470px;gap:14px">
+      <div class="step"><div class="num">1</div><p>Zucker kommt in den Mund</p></div>
+      <div class="step"><div class="num">2</div><p>Bakterien im Zahnbelag fressen den Zucker</p></div>
+      <div class="step"><div class="num">3</div><p>Dabei entsteht <b>Säure</b></p></div>
+      <div class="step"><div class="num" style="background:var(--red)">4</div><p>Die Säure löst den Zahnschmelz auf: ein Loch entsteht</p></div>
+      <div class="card small" style="padding:16px 20px">Cola und Limo enthalten zusätzlich Säure, auch die Light-Varianten. <b>Wasser trinken und Zähne putzen schützt.</b></div>
+    </div>
+    <div class="col grow" style="gap:12px">
+      <div class="row" style="gap:10px;align-items:center"><button class="btn sm" data-ph="glass">Ein Glas zum Mittag</button><button class="btn sm ghost" data-ph="sip">Den ganzen Vormittag nippen</button><span class="grow"></span><span style="font:600 24px Fredoka" id="phmin"></span></div>
+      <div class="fig"><svg id="ph" aria-label="Säuregrad im Mund über den Schultag"></svg></div>
+      <div class="key" style="font-size:19px"><span><i style="background:#FFC533;border-radius:50%;box-shadow:inset 0 0 0 2px #14283A"></i>ein süßer Schluck</span><span><i style="background:#FDE3E1;box-shadow:inset 0 -3px 0 #D8443C"></i>unter pH 5,5: Zahnschmelz wird angegriffen</span></div>
+      <p class="small mut" style="margin:0">Vereinfachtes Modell: Nach jedem süßen Schluck wird es im Mund saurer, der Speichel braucht etwa eine halbe Stunde, um die Säure zu neutralisieren.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Folgen -->
+<section class="slide" data-n="Zeit: ca. 3 Minuten.
+Ton: aufklären, nicht Angst machen. Folgen entstehen über Jahre bei regelmäßig hohem Konsum.
+175 kcal: 44 g Zucker × 4 kcal/g, etwa so viel wie zwei kleine Äpfel, die aber satt machen würden.
+Diabetes Typ 2 galt früher als „Altersdiabetes“, tritt durch Übergewicht zunehmend schon bei Jugendlichen auf.
+Impuls: „Warum macht ein Apfel satt, ein Glas Apfelsaft aber nicht?“ (Kauen, Ballaststoffe, Volumen im Magen.)">
+  <div class="kick">Auf lange Sicht</div>
+  <h2>Was passiert, wenn es zu viel wird?</h2>
+  <p style="max-width:1200px">Ein Glas Limo auf dem Geburtstag ist kein Problem. Wer aber <b>jeden Tag</b> viel Süßes trinkt, riskiert über die Jahre:</p>
+  <div class="row fol" style="margin-top:20px;align-items:stretch">
+    <div class="card grow col" style="gap:10px;border-top:10px solid var(--org)">
+      <h3 style="font-size:38px">Übergewicht</h3>
+      <div style="font:700 70px Fredoka;color:var(--org);line-height:1">175 kcal</div>
+      <p>liefert ein Eistee (0,5 l), macht aber kaum satt. Man isst danach genauso viel wie sonst.</p>
+    </div>
+    <div class="card grow col" style="gap:10px;border-top:10px solid var(--red)">
+      <h3 style="font-size:38px">Diabetes Typ 2</h3>
+      <svg viewBox="0 0 200 80" style="height:80px" aria-label="Blutzucker bleibt zu hoch"><path d="M5 70 C40 70 50 15 80 15 S150 18 195 18" fill="none" stroke="#D8443C" stroke-width="7" stroke-linecap="round"/><path d="M5 70 C40 70 50 25 80 30 S120 68 195 68" fill="none" stroke="#9FB0C0" stroke-width="5" stroke-dasharray="8 8"/></svg>
+      <p>Bei dauernd zu viel Zucker reagieren die Zellen schlechter auf Insulin. Der Blutzucker bleibt zu hoch.</p>
+    </div>
+    <div class="card grow col" style="gap:10px;border-top:10px solid var(--pur)">
+      <h3 style="font-size:38px">Fettleber</h3>
+      <svg viewBox="0 0 200 80" style="height:80px" aria-label="Leber mit Fetttröpfchen"><path d="M10 30 Q20 5 90 8 Q190 10 190 30 Q185 55 120 70 Q60 80 30 60 Q5 48 10 30Z" fill="#8D47B5"/><g fill="#FFE29A"><circle cx="60" cy="35" r="9"/><circle cx="100" cy="28" r="7"/><circle cx="135" cy="42" r="10"/><circle cx="85" cy="55" r="6"/></g></svg>
+      <p>Fruchtzucker wird vor allem in der Leber verarbeitet. Bei zu viel davon lagert sie Fett ein.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Clever trinken -->
+<section class="slide" data-n="Zeit: ca. 2 Minuten.
+Trinkmenge: DGE nennt für 10- bis 13-Jährige rund 1,2 Liter Getränke pro Tag, bei Hitze und Sport mehr. Leitungswasser hat in Deutschland sehr gute Qualität.
+Schorle: Fertige Apfelschorlen haben oft 50–60 % Saft. Selbst mischen lohnt sich.
+Idee: Klassen-Challenge „Eine Woche nur Wasser, Tee und Schorle in der Schule“.">
+  <div class="kick">Die besseren Durstlöscher</div>
+  <h2>Clever trinken</h2>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;font-size:26px">
+    <div class="card col" style="gap:8px"><svg viewBox="0 0 80 100" style="height:110px" aria-hidden="true"><path d="M15 10h50l-6 82H21z" fill="#D6E9F7" stroke="#1B6FA8" stroke-width="4"/><path d="M19 35h42l-4 55H23z" fill="#7FB8E0"/></svg><h3>Leitungswasser</h3><p><b>0 Würfel</b>, kostet fast nichts und kommt aus jedem Hahn.</p></div>
+    <div class="card col" style="gap:8px"><svg viewBox="0 0 80 100" style="height:110px" aria-hidden="true"><path d="M15 10h50l-6 82H21z" fill="#FFF4D6" stroke="#DC8300" stroke-width="4"/><path d="M19 35h42l-4 55H23z" fill="#FFD27A"/><path d="M21 76h38l-2 14H23z" fill="#DC8300"/></svg><h3>Schorle 1 : 3</h3><p>1 Teil Saft, 3 Teile Wasser. Fruchtig, aber viel weniger Zucker.</p></div>
+    <div class="card col" style="gap:8px"><svg viewBox="0 0 80 100" style="height:110px" aria-hidden="true"><path d="M12 30h48v40a20 20 0 0 1-20 20h-8a20 20 0 0 1-20-20z" fill="#F3D9C9" stroke="#A24D2A" stroke-width="4"/><path d="M60 40h8a10 10 0 0 1 0 20h-8" fill="none" stroke="#A24D2A" stroke-width="4"/><path d="M28 22c-4-6 4-8 0-14M44 22c-4-6 4-8 0-14" stroke="#9FB0C0" stroke-width="3" fill="none"/></svg><h3>Ungesüßter Tee</h3><p>Kräuter- oder Früchtetee, warm oder kalt aus der Flasche.</p></div>
+    <div class="card col" style="gap:8px"><svg viewBox="0 0 80 100" style="height:110px" aria-hidden="true"><path d="M15 10h50l-6 82H21z" fill="#E4F4EC" stroke="#14996F" stroke-width="4"/><circle cx="35" cy="55" r="11" fill="#F5D33F" stroke="#C9A400" stroke-width="3"/><path d="M48 70q8-12 12 2q-6 6-12-2z" fill="#14996F"/><circle cx="44" cy="40" r="5" fill="#D8443C"/></svg><h3>Wasser mit Geschmack</h3><p>Zitrone, Gurke, Minze oder ein paar Beeren ins Wasser.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px;background:var(--yel)"><b>Wie viel?</b> Etwa <b>1,2 Liter</b> am Tag, bei Sport und Hitze mehr. Süße Getränke sind etwas Besonderes, kein Durstlöscher.</div>
+</section>
+
+<!-- 14 Umfrage nachher -->
+<section class="slide" data-n="Dieselbe Frage wie zu Beginn: „Heißer Tag nach dem Sport – was nimmst du jetzt?“ Neu abstimmen lassen und eintragen. Das Diagramm vergleicht vorher (hell) und nachher (kräftig).">
+  <div class="kick">Noch einmal abstimmen</div>
+  <h2>Und jetzt? Was würdest du nach dem Sport trinken?</h2>
+  <div class="row grow">
+    <div class="col" style="width:640px"><div class="opts" data-poll="nachher"></div></div>
+    <div class="col grow card">
+      <h3>Vorher und nachher</h3>
+      <div class="key" style="margin-bottom:8px"><span><i style="background:#B9C6D2"></i>Vorher <span data-total="vorher"></span></span><span><i style="background:var(--acc)"></i>Nachher <span data-total="nachher"></span></span></div>
+      <div class="bars" id="cmpbars"></div>
+      <div class="grow"></div>
+      <div><button class="btn sm ghost" data-pollreset="nachher">Nachher-Umfrage leeren</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 Exit -->
+<section class="slide" data-n="Zeit: ca. 5 Minuten. Auf einen Zettel schreiben und beim Rausgehen abgeben. „Lösungen zeigen“ erst danach.
+Der Vorsatz ist freiwillig und wird nicht bewertet, guter Einstieg in die nächste Stunde („Wer hat es geschafft?“).">
+  <div class="row" style="align-items:flex-end;justify-content:space-between">
+    <div><div class="kick">Zum Schluss</div><h2>Exit-Ticket</h2></div>
+    <button class="btn ghost" id="soltog" style="margin-bottom:28px">Lösungen zeigen</button>
+  </div>
+  <div class="row grow" id="exit">
+    <div class="col grow" style="gap:18px">
+      <div class="step"><div class="num">1</div><div><p>Wie viele Zuckerwürfel sollte man höchstens am Tag zu sich nehmen? Wie viele wären noch besser?</p><div class="sol">Höchstens etwa 17 Würfel (ca. 50 g), besser nur etwa 8 (ca. 25 g).</div></div></div>
+      <div class="step"><div class="num">2</div><div><p>Erkläre in zwei Sätzen, wie Karies entsteht.</p><div class="sol">Bakterien im Zahnbelag fressen Zucker und bilden dabei Säure. Die Säure greift den Zahnschmelz an, bis ein Loch entsteht.</div></div></div>
+      <div class="step"><div class="num">3</div><div><p>Eine 0,5-l-Flasche Limo hat 10 g Zucker pro 100 ml. Wie viele Würfel sind das?</p><div class="sol">5 × 10 g = 50 g → 50 : 3 ≈ 17 Würfel. Das ganze Tageslimit in einer Flasche!</div></div></div>
+    </div>
+    <div class="card col" style="width:440px;background:var(--yel);align-self:flex-start">
+      <h3>Mein Vorsatz</h3>
+      <p style="font-size:30px;line-height:1.6">Diese Woche ersetze ich<br>…………………… durch<br>……………………</p>
+      <p class="small">Auf einen Zettel schreiben und beim Rausgehen abgeben.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 Quellen -->
+<section class="slide" data-n="Quellenfolie für die Lehrkraft, kann übersprungen werden.">
+  <h2>Quellen</h2>
+  <div class="col small" style="gap:10px;font-size:21px;max-width:1300px">
+    <p>WHO (2015): Guideline: Sugars intake for adults and children. Genf: World Health Organization.</p>
+    <p>DAG, DDG, DGE (2018): Konsensuspapier „Quantitative Empfehlung zur Zuckerzufuhr in Deutschland“.</p>
+    <p>Verbraucherzentrale (Stand 13.08.2026): Was ist eigentlich Zucker und wie viel darf es sein? verbraucherzentrale.de</p>
+    <p>Verbraucherzentrale NRW (Stand 30.07.2026): Zu viel Zucker in Erfrischungsgetränken, Marktstichprobe Juni/Juli 2026. verbraucherzentrale.de</p>
+    <p>Stiftung Warentest (21.09.2018): Limonade, Cola und Co – 27 Zuckerwürfel im halben Liter Energydrink. test.de</p>
+    <p>DGE: Referenzwerte für die Nährstoffzufuhr – Wasser. dge.de</p>
+    <p class="mut">Zuckerwerte gerundet, 1 Zuckerwürfel ≈ 3 g. Apfelsaft (ca. 10 g pro 100 ml) ist ein typischer Wert und schwankt je nach Sorte. Das pH-Modell auf der Karies-Folie ist stark vereinfacht.</p>
+  </div>
+</section>
+
+</div></div>
+<div id="prog"></div>
+<div id="notes"></div>
+<div id="dlg"><div class="card" id="dlgc"></div></div>
+<nav id="nav">
+  <button id="prev" aria-label="Vorherige Folie">◀</button>
+  <span id="cnt" style="min-width:70px;text-align:center"></span>
+  <button id="next" aria-label="Nächste Folie">▶</button>
+  <span id="stitle" style="opacity:.75;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+  <span class="sp"></span>
+  <button id="bnotes" title="Taste N">Notizen</button>
+  <button id="bdata">Daten</button>
+  <button id="bfull" title="Taste F">Vollbild</button>
+</nav>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:0});
+const G=3, LIM=17, BEST=8;
+const DR=[
+ {id:'wasser',name:'Leitungswasser',amt:'Flasche, 0,5 l',ml:500,g:0,real:0},
+ {id:'schorle',name:'Apfelschorle 1 : 3',amt:'1 Glas, 0,2 l',ml:200,g:2.5,real:2},
+ {id:'saft',name:'Apfelsaft',amt:'1 Glas, 0,2 l',ml:200,g:10,real:7},
+ {id:'limo',name:'Orangenlimonade',amt:'Dose, 0,33 l',ml:330,g:7.6,real:8},
+ {id:'cola',name:'Cola',amt:'Dose, 0,33 l',ml:330,g:8.7,real:10},
+ {id:'eistee',name:'Pfirsich-Eistee',amt:'Packung, 0,5 l',ml:500,g:8.8,real:15}];
+const ESTORDER=['cola','wasser','eistee','saft','limo','schorle']; // wie im Arbeitsblatt, unsortiert
+const OPTS=[{n:'Wasser',c:'#1B6FA8'},{n:'Saft oder Schorle',c:'#C77700'},{n:'Limo oder Cola',c:'#D8443C'},{n:'Eistee oder Kakao',c:'#8D47B5'}];
+const KEY='zucker6-v1';
+const DEF=()=>({poll:{vorher:[0,0,0,0],nachher:[0,0,0,0]},groups:4,est:{},calc:{d:'eistee',g:8.8,ml:500},week:{}});
+let S=DEF();
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(DEF(),j)}catch(e){}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)};
+
+/* Würfel */
+const cubes=v=>{let h='',f=Math.floor(v+1e-9),r=v-f;for(let i=0;i<f;i++)h+='<span class="cube"></span>';if(r>.05)h+=`<span class="cube part"><i style="width:${Math.round(r*100)}%"></i></span>`;return h};
+$$('[data-cubes]').forEach(e=>e.innerHTML=cubes(+e.dataset.cubes));
+{let h='',k=0;[5,4,3,2,1].forEach(n=>{h+='<div>';for(let i=0;i<n;i++)h+=`<span class="cube" style="animation-delay:${.15+k++*.07}s"></span>`;h+='</div>'});$('#pyr').innerHTML=h}
+$('#drinklist').innerHTML=ESTORDER.map(id=>{const d=DR.find(x=>x.id==id);return `<div class="row" style="gap:10px;justify-content:space-between"><b>${d.name}</b><span class="mut">${d.amt}</span></div>`}).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tog]');if(t)$('#'+t.dataset.tog).classList.toggle('hide')});
+
+/* Umfragen */
+function renderPolls(){
+  $$('[data-poll]').forEach(box=>{const k=box.dataset.poll;box.innerHTML=OPTS.map((o,i)=>`<div class="opt" style="background:${o.c}"><b>${o.n}</b><div class="cnt">${S.poll[k][i]}</div><div class="ctl"><button data-p="${k}" data-i="${i}" data-d="-1" aria-label="${o.n} minus eins">−</button><button data-p="${k}" data-i="${i}" data-d="1" aria-label="${o.n} plus eins">+</button></div></div>`).join('')});
+  updPolls();
+}
+function updPolls(){
+  ['vorher','nachher'].forEach(k=>{
+    const a=S.poll[k],t=a.reduce((x,y)=>x+y,0);
+    $$(`[data-total="${k}"]`).forEach(e=>e.textContent=`(${t} Stimmen)`);
+    $$(`[data-poll="${k}"] .cnt`).forEach((e,i)=>e.textContent=a[i]);
+    $$(`[data-pollbars="${k}"]`).forEach(b=>{const mx=Math.max(1,...a);b.innerHTML=OPTS.map((o,i)=>`<div class="bar"><span style="font:600 24px Fredoka;line-height:1.1">${o.n}</span><div class="tr"><div class="fl" style="width:${a[i]/mx*100}%;background:${o.c}"></div></div><span class="v">${a[i]}${t?` <small class="mut" style="font-size:18px">${Math.round(a[i]/t*100)} %</small>`:''}</span></div>`).join('')});
+  });
+  const v=S.poll.vorher,n=S.poll.nachher,tv=v.reduce((x,y)=>x+y,0)||1,tn=n.reduce((x,y)=>x+y,0)||1;
+  $('#cmpbars').innerHTML=OPTS.map((o,i)=>{const pv=Math.round(v[i]/tv*100),pn=Math.round(n[i]/tn*100);return `<div class="bar" style="grid-template-columns:210px 1fr 90px"><span style="font:600 23px Fredoka;line-height:1.1">${o.n}</span><div class="col" style="gap:6px"><div class="tr" style="height:26px"><div class="fl" style="width:${pv}%;background:#B9C6D2"></div></div><div class="tr" style="height:26px"><div class="fl" style="width:${pn}%;background:${o.c}"></div></div></div><span class="v" style="font-size:22px;line-height:1.3">${pv} %<br>${pn} %</span></div>`}).join('');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(b){const a=S.poll[b.dataset.p],i=+b.dataset.i;a[i]=Math.max(0,a[i]+ +b.dataset.d);updPolls();save();return}
+  const r=e.target.closest('[data-pollreset]');if(r)ask('Umfrage wirklich leeren?',()=>{S.poll[r.dataset.pollreset]=[0,0,0,0];updPolls();save()});
+});
+renderPolls();
+
+/* Schätzungen */
+const estArr=id=>{const a=S.est[id]||(S.est[id]=[]);return a};
+function avg(id){const a=estArr(id).slice(0,S.groups).filter(x=>x!==null&&x!==''&&!isNaN(x));return a.length?a.reduce((x,y)=>x+ +y,0)/a.length:null}
+function renderEst(){
+  $('#gcount').textContent=S.groups;
+  let h='<thead><tr><th>Getränk</th><th>Menge</th>';for(let g=0;g<S.groups;g++)h+=`<th class="n">Gr. ${g+1}</th>`;h+='<th class="n">Ø</th><th class="n">Platz</th></tr></thead><tbody>';
+  ESTORDER.forEach(id=>{const d=DR.find(x=>x.id==id),a=estArr(id);h+=`<tr><td><b>${d.name}</b></td><td class="mut">${d.amt}</td>`;for(let g=0;g<S.groups;g++)h+=`<td class="n"><input type="number" min="0" max="60" step="1" data-e="${id}" data-g="${g}" value="${a[g]??''}" aria-label="${d.name}, Gruppe ${g+1}"></td>`;h+=`<td class="n avg" data-avg="${id}"></td><td class="n" data-rank="${id}"></td></tr>`});
+  $('#esttab').innerHTML=h+'</tbody>';updEst();
+}
+function updEst(){
+  const av=ESTORDER.map(id=>({id,v:avg(id)}));
+  av.forEach(o=>$(`[data-avg="${o.id}"]`).textContent=o.v==null?'–':fmt(o.v));
+  const s=av.filter(o=>o.v!=null).sort((a,b)=>a.v-b.v);
+  ESTORDER.forEach(id=>{const i=s.findIndex(o=>o.id==id);$(`[data-rank="${id}"]`).innerHTML=i<0?'':`<span class="rank">${i+1}</span>`});
+  renderRes();
+}
+$('#esttab').addEventListener('input',e=>{const t=e.target;if(!t.dataset.e)return;const a=estArr(t.dataset.e);a[+t.dataset.g]=t.value===''?null:Math.max(0,+t.value);updEst();save()});
+$$('[data-grp]').forEach(b=>b.onclick=()=>{S.groups=Math.min(8,Math.max(1,S.groups+ +b.dataset.grp));renderEst();save()});
+$('#estclear').onclick=()=>ask('Alle Schätzungen löschen?',()=>{S.est={};renderEst();save()});
+
+/* Auflösung */
+let solved=0,solveT;
+const MAX=20,pct=v=>Math.min(v,MAX)/MAX*100;
+function renderRes(){
+  const rows=[...DR].sort((a,b)=>a.real-b.real);
+  $('#res').innerHTML=rows.map((d,i)=>{const a=avg(d.id),show=i<solved;return `<div class="rrow"><div class="rlab">${d.name}<small>${d.amt}</small></div><div class="rtr">
+    <div class="rb est ${a!=null&&a<1.5?'zero':''}" style="width:${a==null?0:pct(a)}%;${a==null?'display:none':''}">${a==null?'':`<span>${fmt(a)}</span>`}</div>
+    <div class="rb act ${d.real<1.5?'zero':''}" style="width:${show?pct(d.real):0}%;${show?'':'display:none'}">${show?`<span>${d.real}</span>`:''}</div></div></div>`}).join('')+
+    `<div style="position:absolute;left:316px;right:0;top:0;bottom:0;pointer-events:none"><div class="lim" style="left:${pct(LIM)}%"><span>Tageslimit 17</span></div><div class="lim b" style="left:${pct(BEST)}%"><span>besser 8</span></div></div>`;
+  const ds=DR.map(d=>({d,a:avg(d.id)})).filter(o=>o.a!=null);
+  if(!ds.length)$('#dev').innerHTML='<h3>Noch keine Schätzungen</h3><p class="small" style="margin:0">Auf der vorigen Folie eintragen, dann erscheinen hier die gelben Balken.</p>';
+  else if(solved<DR.length)$('#dev').innerHTML='<h3>Wer lag richtig?</h3><p class="small" style="margin:0">Klickt auf „Auflösen“.</p>';
+  else{const w=ds.sort((x,y)=>Math.abs(y.a-y.d.real)-Math.abs(x.a-x.d.real))[0],diff=w.a-w.d.real;
+    $('#dev').innerHTML=`<h3>Am weitesten daneben</h3><p style="margin:0"><b>${w.d.name}</b>: geschätzt ${fmt(w.a)}, echt ${w.d.real} Würfel. Das sind ${fmt(Math.abs(diff))} Würfel ${diff<0?'zu wenig':'zu viel'}.</p>`}
+}
+$('#solve').onclick=()=>{clearInterval(solveT);if(solved>=DR.length)return;solveT=setInterval(()=>{solved++;renderRes();if(solved>=DR.length)clearInterval(solveT)},650);solved++;renderRes()};
+$('#unsolve').onclick=()=>{clearInterval(solveT);solved=0;renderRes()};
+
+/* Rechner */
+const CD=[...DR.filter(d=>d.id!='wasser'),{id:'eigen',name:'Eigenes Getränk',amt:'',ml:500,g:10}];
+$('#cdrink').innerHTML=CD.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
+$('#cpre').innerHTML=[[200,'Glas 0,2 l'],[330,'Dose 0,33 l'],[500,'Flasche 0,5 l'],[1000,'1 Liter'],[1500,'1,5 Liter']].map(([m,l])=>`<button class="btn sm ghost" data-ml="${m}">${l}</button>`).join('');
+function updCalc(){
+  const c=S.calc,d=CD.find(x=>x.id==c.d)||CD[0];
+  $('#cdrink').value=d.id;$('#csug').value=c.g;$('#crange').value=c.ml;
+  $('#cname').textContent=(d.id=='eigen'?'Eigene Werte':d.name)+' · Nährwerte pro 100 ml';
+  $('#ckcal').textContent=fmt(c.g*4,0)+' kcal';$('#ckh').textContent=fmt(c.g)+' g';
+  const f=c.ml/100,tot=f*c.g,w=tot/G;
+  $('#cml').textContent=fmt(c.ml,0)+' ml';
+  $('#st1').textContent=fmt(c.g)+' g';
+  $('#st2a').textContent=`${fmt(c.ml,0)} ml sind ${fmt(f,2)} × 100 ml`;
+  $('#st2').textContent=`${fmt(f,2)} × ${fmt(c.g)} g = ${fmt(tot)} g`;
+  $('#st3').textContent=`${fmt(tot)} g : 3 g ≈ ${fmt(Math.round(w),0)} Zuckerwürfel`;
+  $('#ccubes').innerHTML=w>60?cubes(60)+'<b style="align-self:center;margin-left:8px">…</b>':cubes(w);
+  $('#ccubes').style.setProperty('--s',w>34?'22px':'34px');
+  $$('#ccubes .cube').forEach(e=>{e.style.width=e.style.height=w>34?'22px':'34px'});
+  $('#cfl').style.width=Math.min(100,w/LIM*100)+'%';$('#cfl').classList.toggle('over',w>LIM);
+  $('#cmet').innerHTML=w>LIM?`<b style="color:var(--red)">${fmt(w/LIM*100,0)} % des Tageslimits</b> von 17 Würfeln: mehr als erlaubt!`:`<b>${fmt(w/LIM*100,0)} % des Tageslimits</b> von 17 Würfeln (grüne Linie = besser 8)`;
+}
+$('#cdrink').onchange=e=>{const d=CD.find(x=>x.id==e.target.value);S.calc={d:d.id,g:d.g,ml:d.ml};updCalc();save()};
+$('#csug').oninput=e=>{S.calc.g=Math.max(0,Math.min(30,+e.target.value||0));updCalc();save()};
+$('#crange').oninput=e=>{S.calc.ml=+e.target.value;updCalc();save()};
+$('#cpre').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){S.calc.ml=+b.dataset.ml;updCalc();save()}};
+updCalc();
+
+/* Woche */
+const WK=[DR[5],DR[4],DR[3],DR[2],DR[1],DR[0]];
+const SAMPLE={eistee:3,cola:5,limo:2,saft:7,schorle:0,wasser:4};
+function renderWeek(){
+  $('#wk').innerHTML=WK.map(d=>`<div class="l"><b>${d.name}</b><br><small>${d.amt} · ${fmt(d.ml*d.g/100/G)} Würfel</small></div><button class="stp" data-w="${d.id}" data-d="-1" aria-label="${d.name} weniger">−</button><div class="c" data-wc="${d.id}"></div><button class="stp" data-w="${d.id}" data-d="1" aria-label="${d.name} mehr">+</button>`).join('');updWeek();
+}
+function updWeek(){
+  let g=0;WK.forEach(d=>{const n=S.week[d.id]||0;$(`[data-wc="${d.id}"]`).textContent=n+'×';g+=n*d.ml*d.g/100});
+  const w=g/G,day=w/7;
+  $('#wtot').textContent=fmt(Math.round(w),0);
+  $('#wtxt').innerHTML=`Im Schnitt <b>${fmt(day)} Würfel pro Tag</b> nur aus Getränken. `+(w==0?'':day>LIM?'<b style="color:var(--red)">Mehr als das ganze Tageslimit!</b>':day>BEST?'Schon über der besseren Grenze von 8.':'Unter der besseren Grenze von 8.');
+  const mx=Math.max(w,7*LIM)*1.05;
+  $('#wcmp').innerHTML=[['Diese Woche',w,w/7>LIM?'var(--red)':'var(--acc)'],['Höchstens (7 × 17)',7*LIM,'#E89A94'],['Besser (7 × 8)',7*BEST,'#7FCBB0']].map(([l,v,c])=>`<span>${l}</span><div class="tr"><div class="fl" style="width:${v/mx*100}%;background:${c}"></div></div><b style="text-align:right">${fmt(Math.round(v),0)}</b>`).join('');
+  $('#wyear').textContent=fmt(g*52/1000)+' kg Zucker';
+  $('#wkcal').textContent=fmt(Math.round(g*4),0)+' kcal';
+}
+$('#wk').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;S.week[k]=Math.max(0,Math.min(28,(S.week[k]||0)+ +b.dataset.d));updWeek();save()};
+$('#wksample').onclick=()=>{S.week={...SAMPLE};updWeek();save()};
+$('#wkclear').onclick=()=>{S.week={};updWeek();save()};
+renderWeek();
+
+/* Namen */
+const NM=[['Saccharose',1],['Zitronensäure',0],['Glukosesirup',1],['Honig',1],['Maltodextrin',1],['Kohlensäure',0],['Fruktose',1],['Agavendicksaft',1],['Dextrose',1],['Koffein',0],['Invertzuckersirup',1],['Glukose',1],['Fruchtsaftkonzentrat',1],['Wasser',0],['Maltose',1],['Karamellsirup',1]];
+const NI={Saccharose:'Haushaltszucker',Glukose:'Traubenzucker',Fruktose:'Fruchtzucker',Dextrose:'Traubenzucker',Maltose:'Malzzucker',Zitronensäure:'Säure, kein Zucker',Kohlensäure:'Sprudel, kein Zucker',Koffein:'Wachmacher, kein Zucker',Wasser:'kein Zucker'};
+let open=new Set();
+function renderNames(){
+  $('#chips').innerHTML=NM.map(([n,s],i)=>{const o=open.has(i);return `<button class="chip ${o?(s?'yes':'no'):''}" data-c="${i}">${n}${o?`<small>${NI[n]||(s?'Zucker!':'')}${NI[n]&&s?' · Zucker!':''}</small>`:''}</button>`}).join('');
+  const f=NM.filter(([,s],i)=>s&&open.has(i)).length;$('#ncount').textContent=`${f} von ${NM.filter(x=>x[1]).length} Zuckern gefunden`;
+}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){open.add(+b.dataset.c);renderNames()}};
+$('#nall').onclick=()=>{NM.forEach((x,i)=>open.add(i));renderNames()};
+$('#nreset').onclick=()=>{open.clear();renderNames()};
+renderNames();
+
+/* Körperweg */
+const ic={
+ mund:'<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#FDE3E1"/><path d="M18 38q24 26 48 0q-24 8-48 0z" fill="#D8443C"/><rect x="28" y="38" width="8" height="7" rx="2" fill="#fff"/><rect x="38" y="39" width="8" height="7" rx="2" fill="#fff"/><rect x="48" y="38" width="8" height="7" rx="2" fill="#fff"/></svg>',
+ darm:'<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#FFF1C9"/><path d="M22 30h40v10H26v10h36v10H22" fill="none" stroke="#DC8300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ blut:'<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#FDE3E1"/><path d="M42 16q-18 26-18 38a18 18 0 0 0 36 0q0-12-18-38z" fill="#D8443C"/><path d="M34 54a8 8 0 0 0 8 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+ bsd:'<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#EFE3F7"/><circle cx="34" cy="42" r="10" fill="none" stroke="#8D47B5" stroke-width="6"/><path d="M44 42h24M60 42v8M66 42v6" stroke="#8D47B5" stroke-width="6" stroke-linecap="round"/></svg>',
+ zelle:'<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#E4F4EC"/><path d="M46 14 28 46h14l-6 24 20-34H42z" fill="#14996F"/></svg>'};
+const PS=[['mund','Mund','Bakterien im Zahnbelag naschen mit.'],['darm','Darm','Zucker aus Getränken geht sehr schnell ins Blut.'],['blut','Blut','Der Blutzucker steigt stark an.'],['bsd','Bauchspeicheldrüse','schüttet Insulin aus. Insulin „schließt“ die Zellen für den Zucker auf, wie ein Schlüssel.'],['zelle','Zellen','nutzen Zucker als Energie. Was übrig bleibt, wird als Fett gespeichert.']];
+let pst=0;
+$('#path').innerHTML=PS.map(([k,t,x],i)=>`<div class="stn" data-s="${i}">${ic[k]}<h3>${t}</h3><p>${x}</p></div>`).join('');
+function updPath(){$$('.stn').forEach((e,i)=>{e.classList.toggle('on',i==pst);e.classList.toggle('done',i<pst)});$('#token').style.left=`calc(${(pst+.5)*20}% - 28px)`}
+$('#pnext').onclick=()=>{pst=Math.min(4,pst+1);updPath()};$('#pback').onclick=()=>{pst=Math.max(0,pst-1);updPath()};
+$('#path').onclick=e=>{const s=e.target.closest('[data-s]');if(s){pst=+s.dataset.s;updPath()}};
+updPath();
+
+/* pH-Modell */
+let phMode='glass';
+const T0=8*60,T1=14*60;
+function phAt(t,ev){let d=0;ev.forEach(s=>{const u=t-s;if(u<0)return;d+=u<5?2.3*u/5:2.3*Math.exp(-(u-5)/16)});return 7-Math.min(2.6,d)}
+function drawPh(){
+  const svg=$('#ph'),W=svg.clientWidth||900,H=svg.clientHeight||430,L=70,R=20,Tp=24,B=50;
+  const ev=phMode=='glass'?[12*60+30]:Array.from({length:16},(_,i)=>T0+5+i*20);
+  const x=t=>L+(t-T0)/(T1-T0)*(W-L-R),y=p=>Tp+(7.3-p)/(7.3-4.2)*(H-Tp-B);
+  let pts=[],below=0;for(let t=T0;t<=T1;t++){const p=phAt(t,ev);pts.push(`${x(t).toFixed(1)},${y(p).toFixed(1)}`);if(p<5.5)below++}
+  let g=`<rect x="${L}" y="${y(5.5)}" width="${W-L-R}" height="${y(4.2)-y(5.5)}" fill="#FDE3E1"/>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(5.5)}" y2="${y(5.5)}" stroke="#D8443C" stroke-width="3" stroke-dasharray="10 8"/>`;
+  [7,6,5].forEach(p=>g+=`<text x="${L-12}" y="${y(p)+7}" text-anchor="end" fill="#4A5E70" font-size="19">pH ${p}</text>`);
+  for(let h=8;h<=14;h++)g+=`<line x1="${x(h*60)}" x2="${x(h*60)}" y1="${H-B}" y2="${H-B+8}" stroke="#9FB0C0" stroke-width="2"/><text x="${x(h*60)}" y="${H-B+32}" text-anchor="middle" fill="#4A5E70" font-size="19">${h}:00</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#9FB0C0" stroke-width="2"/>`;
+  g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#1B6FA8" stroke-width="5" stroke-linejoin="round"/>`;
+  ev.forEach(s=>g+=`<circle cx="${x(s)}" cy="${y(7)}" r="7" fill="#FFC533" stroke="#14283A" stroke-width="2"/>`);
+  svg.innerHTML=g;$('#phmin').innerHTML=`Säureangriff: <span style="color:var(--red)">${below} Minuten</span>`;
+  $$('[data-ph]').forEach(b=>b.classList.toggle('ghost',b.dataset.ph!=phMode));
+}
+$$('[data-ph]').forEach(b=>b.onclick=()=>{phMode=b.dataset.ph;drawPh()});
+
+/* Exit */
+$('#soltog').onclick=()=>{const on=$('#exit').classList.toggle('showsol');$('#soltog').textContent=on?'Lösungen verbergen':'Lösungen zeigen'};
+
+/* Dialog */
+function ask(msg,ok){$('#dlgc').innerHTML=`<p style="font-size:24px">${esc(msg)}</p><div class="row" style="gap:12px;justify-content:flex-end"><button class="btn ghost" id="dno">Abbrechen</button><button class="btn" id="dyes" style="background:var(--red)">Ja</button></div>`;$('#dlg').classList.add('open');$('#dno').onclick=close;$('#dyes').onclick=()=>{close();ok()};$('#dyes').focus()}
+function close(){$('#dlg').classList.remove('open')}
+$('#bdata').onclick=()=>{
+  $('#dlgc').innerHTML=`<h3>Gespeicherte Daten</h3><p>Umfragen, Schätzungen und Simulationen werden nur in diesem Browser gespeichert. Zum Mitnehmen an einen anderen Rechner: Code kopieren und dort einfügen.</p><textarea id="dtx" aria-label="Daten">${esc(JSON.stringify(S))}</textarea><p id="dmsg" class="small mut"></p><div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn sm" id="dcp">Kopieren</button><button class="btn sm ghost" id="dld">Eingefügten Code laden</button><button class="btn sm ghost" id="dclr" style="color:var(--red);box-shadow:inset 0 0 0 2px var(--red)">Alles löschen</button><span class="grow"></span><button class="btn sm ghost" id="dno">Schließen</button></div>`;
+  $('#dlg').classList.add('open');$('#dno').onclick=close;
+  $('#dcp').onclick=async()=>{try{await navigator.clipboard.writeText($('#dtx').value);$('#dmsg').textContent='Kopiert.'}catch(e){$('#dtx').select();$('#dmsg').textContent='Bitte mit Strg+C kopieren.'}};
+  $('#dld').onclick=()=>{try{const j=JSON.parse($('#dtx').value);S=Object.assign(DEF(),j);save();renderAll();close()}catch(e){$('#dmsg').textContent='Der Code konnte nicht gelesen werden.'}};
+  $('#dclr').onclick=()=>ask('Alle Umfragen, Schätzungen und Einstellungen löschen?',()=>{S=DEF();save();renderAll()});
+};
+function renderAll(){renderPolls();renderEst();updCalc();renderWeek()}
+renderEst();
+
+/* Navigation */
+const SL=$$('.slide');let cur=0;
+const titleOf=s=>{const h=s.querySelector('h1,h2');return h?h.innerHTML.replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim():''};
+function go(i,push=true){
+  cur=Math.max(0,Math.min(SL.length-1,i));SL.forEach((s,k)=>s.classList.toggle('on',k==cur));
+  $('#cnt').textContent=`${cur+1} / ${SL.length}`;$('#stitle').textContent=titleOf(SL[cur]);
+  $('#prog').style.width=((cur+1)/SL.length*100)+'%';$('#notes').textContent=SL[cur].dataset.n||'';
+  if(push)try{history.replaceState(null,'','#folie-'+(cur+1))}catch(e){location.hash='folie-'+(cur+1)}
+  if(SL[cur].querySelector('#ph'))requestAnimationFrame(drawPh);
+}
+const fromHash=()=>{const m=location.hash.match(/folie-(\d+)/);return m?+m[1]-1:0};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+$('#bnotes').onclick=()=>$('#notes').classList.toggle('open');
+const full=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('#bfull').onclick=full;
+addEventListener('hashchange',()=>go(fromHash(),false));
+addEventListener('keydown',e=>{
+  if($('#dlg').classList.contains('open')){if(e.key=='Escape')close();return}
+  const t=e.target;if(t.matches('input,select,textarea'))return;if(e.key==' '&&t.matches('button'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key=='Home')go(0);else if(e.key=='End')go(SL.length-1);
+  else if(e.key=='n'||e.key=='N')$('#notes').classList.toggle('open');
+  else if(e.key=='f'||e.key=='F')full();
+});
+function fit(){const a=$('#app'),s=Math.max(.05,Math.min(a.clientWidth/1600,a.clientHeight/900)*.98);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;if(SL[cur].querySelector('#ph'))drawPh()}
+const ro=new ResizeObserver(fit);ro.observe($('#app'));addEventListener('resize',fit);
+go(fromHash(),false);fit();
+}
+</script>
+</body>
+</html>
