@@ -98,7 +98,7 @@ h2.sec:first-child{margin-top:4px}
 details>summary{cursor:pointer;color:var(--soft);font-size:.9rem;margin:18px 4px 10px;list-style:none;display:flex;align-items:center;gap:6px;min-height:36px}
 details>summary::before{content:"›";font-size:1.2rem;transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
-details .card{opacity:.7}
+details.alt .card{opacity:.7}
 .banner{background:var(--amberbg);color:var(--amber);border-radius:14px;padding:11px 14px;font-size:.86rem;margin-bottom:14px}
 .banner.bad{background:var(--badbg);color:var(--bad)}
 .banner code{font-size:.82rem}
@@ -106,7 +106,7 @@ details .card{opacity:.7}
 /* Zeitleiste Themen */
 .tl{position:relative;margin-left:8px;padding-left:20px;border-left:2px dashed var(--line)}
 .tl .card::after{content:"";position:absolute}
-.tl .dot{position:absolute;left:-29px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--c);z-index:2}
+.tl .dot{position:absolute;left:-29px;top:22px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--c);z-index:2}
 .tl .item{position:relative}
 .tl .item.live .dot{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
 
@@ -218,6 +218,22 @@ ol.muted{padding-left:20px;line-height:1.6}
 .qend .big{font-family:var(--serif);font-size:2.6rem;color:var(--leaf);line-height:1}
 .qend .stars{font-size:1.8rem;letter-spacing:4px;margin:8px 0;color:var(--gold)}
 .qtip{font-size:.78rem;color:var(--soft);margin-top:12px}
+.fgh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;cursor:pointer;padding:6px 2px;margin:20px 0 10px;text-align:left}
+.fgh .nm{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:var(--c)}
+.fgh small{color:var(--soft);font-size:.8rem}
+.fgh .chev,.tkh .chev{margin-left:auto;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--c);transition:transform .2s;flex-shrink:0;font-size:.9rem}
+.fgrp.zu .fgh .chev{transform:rotate(-90deg)}
+.fgrp.zu .tl{display:none}
+.tk{padding:0}
+.tkh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;cursor:pointer;text-align:left;padding:13px 14px 13px 20px;min-height:58px}
+.tkh .meta{display:block;font-size:.76rem;color:var(--soft);margin-top:1px}
+.tk.open .tkh .chev{transform:rotate(180deg)}
+.tkb{display:none;padding:0 16px 14px 20px;border-top:1px dashed var(--line)}
+.tk.open .tkb{display:block;animation:fade .2s ease}
+.tkb .desc{margin-top:10px}
+.tkh h3{margin:2px 0 0}
+.allrow{display:flex;gap:6px;justify-content:flex-end;margin:-4px 0 0}
+.allrow button{border:0;background:none;color:var(--leaf);font-size:.82rem;cursor:pointer;padding:6px 8px;font-weight:500}
 footer{text-align:center;font-size:.76rem;color:var(--soft);padding:24px 0 10px}
 footer button{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.76rem;padding:6px}
 @media print{.tabbar,.top,.chips,footer{display:none}.view{display:block!important}body{padding:0}}
@@ -375,7 +391,7 @@ const DEMO_TERMINE = [
 
 /* ---------- Zustand ---------- */
 let DATA=[], SHEET=[], APP=[], TERMINE=[], QUIZ={}, TSHA=null, DEMO=false;
-const S = {tab:"start", fach:"", calY:0, calM:0, sel:null};
+const S = {tab:"start", fach:"", calY:0, calM:0, sel:null, zuF:new Set(), auf:new Set()};
 const $ = s => document.querySelector(s);
 const heute = (()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
 S.calY=heute.getFullYear(); S.calM=heute.getMonth();
@@ -486,24 +502,32 @@ function vHA(){
   offen.forEach(e=>{if(!e.ende)G["Ohne Datum"].push(e);else{const t=tage(e.ende);G[t<=1?"Bis morgen":t<=7?"Diese Woche":"Später"].push(e)}});
   let h="";for(const g in G)if(G[g].length)h+=`<div class="lbl">${g}</div>`+G[g].map(e=>karte(e,haPill(e))).join("");
   if(!offen.length)h+=leer("Gerade keine offenen Hausaufgaben.","🎉");
-  if(alt.length)h+=`<details><summary>Vergangene Hausaufgaben (${alt.length})</summary>${alt.map(e=>karte(e,`<span class="pill past">${fmt(e.ende)}</span>`)).join("")}</details>`;
+  if(alt.length)h+=`<details class="alt"><summary>Vergangene Hausaufgaben (${alt.length})</summary>${alt.map(e=>karte(e,`<span class="pill past">${fmt(e.ende)}</span>`)).join("")}</details>`;
   $("#haList").innerHTML=h;
 }
+function tkey(e){return e.id||(e.fach+"|"+e.titel)}
+function klappKarte(e,rechts,live){const k=tkey(e),open=S.auf.has(k);
+  const ed=e.id&&ghTok()?`<button class="btn ghost sm" data-eedit="${esc(e.id)}" type="button" style="margin-top:10px">✎ Bearbeiten</button>`:"";
+  const teile=[e.material.length?`${e.material.length} Material${e.material.length>1?"ien":""}`:"",QUIZ[e.id]?"Teste dich":""].filter(Boolean).join(" · ");
+  return `<div class="card f tk ${open?"open":""}" style="--c:${farbe(e.fach)}">
+    <button class="tkh" data-tk="${esc(k)}" aria-expanded="${open}"><span style="flex:1;min-width:0"><h3>${esc(e.titel)}${live?'<span class="now">jetzt</span>':""}</h3>${teile?`<span class="meta">${teile}</span>`:""}</span>${rechts}<span class="chev">▾</span></button>
+    <div class="tkb">${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}${ed}</div></div>`}
 function vThemen(){
   const th=DATA.filter(e=>e.typ==="themen"&&fachOk(e.fach)).sort((a,b)=>(a.start||0)-(b.start||0));
   if(!th.length){$("#thList").innerHTML=leer("Noch keine Themen eingetragen.","📚");return}
-  $("#thList").innerHTML=[...new Set(th.map(e=>e.fach))].sort().map(f=>`<h2 class="sec" style="color:${farbe(f)}">${esc(f)}</h2><div class="tl">`+th.filter(e=>e.fach===f).map(e=>{
-    const live=e.start&&e.start<=heute&&(!e.ende||e.ende>=heute), vorbei=e.ende&&e.ende<heute;
-    const zeit=e.start?`${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}`:"";
-    let k=karte(e,zeit?`<span class="pill ${vorbei?"past":""}">${zeit}</span>`:"");
-    if(live)k=k.replace("</h3>",'<span class="now">jetzt</span></h3>');
-    return `<div class="item ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span>${k}</div>`}).join("")+`</div>`).join("");
+  const faecher=[...new Set(th.map(e=>e.fach))].sort();
+  $("#thList").innerHTML=`<div class="allrow"><button data-alle="auf" type="button">Alle aufklappen</button><button data-alle="zu" type="button">Alle zuklappen</button></div>`+faecher.map(f=>{
+    const its=th.filter(e=>e.fach===f);
+    return `<div class="fgrp ${S.zuF.has(f)?"zu":""}" style="--c:${farbe(f)}"><button class="fgh" data-fg="${esc(f)}" aria-expanded="${!S.zuF.has(f)}"><span class="nm">${esc(f)}</span><small>${its.length} Themen</small><span class="chev">▾</span></button><div class="tl">`+its.map(e=>{
+      const live=e.start&&e.start<=heute&&(!e.ende||e.ende>=heute), vorbei=e.ende&&e.ende<heute;
+      const zeit=e.start?`${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}`:"";
+      return `<div class="item ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span>${klappKarte(e,zeit?`<span class="pill ${vorbei?"past":""}">${zeit}</span>`:"",live)}</div>`}).join("")+`</div></div>`}).join("");
 }
 function vTheken(){
   const lt=DATA.filter(e=>e.typ==="theken"&&fachOk(e.fach));
   const akt=lt.filter(e=>!e.ende||e.ende>=heute), alt=lt.filter(e=>e.ende&&e.ende<heute);
   let h=akt.length?akt.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join(""):leer("Gerade keine aktiven Lerntheken.","🧩");
-  if(alt.length)h+=`<details><summary>Frühere Lerntheken (${alt.length})</summary>${alt.map(e=>karte(e)).join("")}</details>`;
+  if(alt.length)h+=`<details class="alt"><summary>Frühere Lerntheken (${alt.length})</summary>${alt.map(e=>karte(e)).join("")}</details>`;
   $("#ltList").innerHTML=h;
 }
 function vKal(){
@@ -767,9 +791,12 @@ async function start(){
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
-  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-close]"); if(!x)return;
+  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-tk],[data-fg],[data-alle],[data-close]"); if(!x)return;
   if(x.dataset.eedit){openEntry(APP.find(a=>a.id===x.dataset.eedit));return}
   if(x.dataset.quiz){quizStart(x.dataset.quiz);return}
+  if(x.dataset.tk){const k=x.dataset.tk;S.auf.has(k)?S.auf.delete(k):S.auf.add(k);const c=x.closest(".tk");c.classList.toggle("open");x.setAttribute("aria-expanded",c.classList.contains("open"));return}
+  if(x.dataset.fg){const f=x.dataset.fg;S.zuF.has(f)?S.zuF.delete(f):S.zuF.add(f);const g=x.closest(".fgrp");g.classList.toggle("zu");x.setAttribute("aria-expanded",!g.classList.contains("zu"));return}
+  if(x.dataset.alle){const auf=x.dataset.alle==="auf";S.zuF.clear();DATA.filter(e=>e.typ==="themen").forEach(e=>auf?S.auf.add(tkey(e)):S.auf.delete(tkey(e)));render();return}
   if(x.dataset.tab)go(x.dataset.tab);
   else if(x.dataset.go)go(x.dataset.go);
   else if(x.dataset.f!==undefined){S.fach=x.dataset.f;render()}
