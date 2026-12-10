@@ -40,58 +40,63 @@
    "id": "eng-reg",
    "typ": "themen",
    "fach": "Englisch",
-   "titel": "Simple past: regelmäßige Verben",
+   "titel": "Regelmäßige Verben",
    "beschreibung": "Grundform + -ed und die vier Schreibregeln (liked, cried, stopped). Regeln lesen, dann üben.",
    "start": "",
    "ende": "",
    "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#regelmaessig; Arbeitsblatt Detective Simple Past|englisch/Detective-Simple-Past-Arbeitsblatt.pdf",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Simple past"
   },
   {
    "id": "eng-irr",
    "typ": "themen",
    "fach": "Englisch",
-   "titel": "Simple past: unregelmäßige Verben",
+   "titel": "Unregelmäßige Verben",
    "beschreibung": "Die „Rebellen“: go → went, eat → ate … mit Lernkarten zum Auswendiglernen und Verben-Training.",
    "start": "",
    "ende": "",
    "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#unregelmaessig",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Simple past"
   },
   {
    "id": "eng-did",
    "typ": "themen",
    "fach": "Englisch",
-   "titel": "Simple past: Fragen mit did",
+   "titel": "Fragen mit did",
    "beschreibung": "Did + Person + Grundform? und Kurzantworten (Yes, I did. / No, I didn't.).",
    "start": "",
    "ende": "",
    "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#fragen; Arbeitsblatt Detective Did|englisch/Detective-Did-Arbeitsblatt-Simple-Past.pdf",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Simple past"
   },
   {
    "id": "eng-w",
    "typ": "themen",
    "fach": "Englisch",
-   "titel": "Simple past: Fragen mit Fragewort",
+   "titel": "Fragen mit Fragewort",
    "beschreibung": "Fragewort + did + Person + Grundform? – Where did you go?",
    "start": "",
    "ende": "",
    "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#fragewort",
    "lehrkraft": "",
-   "aktiv": true
+   "aktiv": true,
+   "kategorie": "Simple past"
   },
   {
    "id": "eng-neg",
    "typ": "themen",
    "fach": "Englisch",
-   "titel": "Simple past: Verneinung",
+   "titel": "Verneinung",
    "beschreibung": "Person + didn't + Grundform – und wasn't / weren't.",
    "start": "",
    "ende": "",
    "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#verneinung",
    "lehrkraft": "",
-   "aktiv": true
+   "aktiv": true,
+   "kategorie": "Simple past"
   },
   {
    "id": "eng2",
@@ -178,7 +183,8 @@
    "start": "2026-12-10",
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
-   "lehrkraft": "Herr Calis"
+   "lehrkraft": "Herr Calis",
+   "kategorie": "Bruchrechnung"
   },
   {
    "id": "mxi3mlrw",
@@ -190,7 +196,8 @@
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/5o9bf4G8SkI?si=q6FO9cIFD8DOJHQ8",
    "lehrkraft": "Herr Calis",
-   "aktiv": false
+   "aktiv": false,
+   "kategorie": "Bruchrechnung"
   },
   {
    "id": "mxi3n77q",
@@ -201,7 +208,8 @@
    "start": "2026-12-10",
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
-   "lehrkraft": "Herr Calis"
+   "lehrkraft": "Herr Calis",
+   "kategorie": "Bruchrechnung"
   },
   {
    "id": "mxi3opia",
@@ -212,7 +220,8 @@
    "start": "2026-12-10",
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/kULt-GmYRe0?si=gs5xluyuUXT9NZLd",
-   "lehrkraft": "Herr Calis"
+   "lehrkraft": "Herr Calis",
+   "kategorie": "Bruchrechnung"
   },
   {
    "id": "mxi3pkg4",
@@ -223,7 +232,8 @@
    "start": "2026-12-10",
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
-   "lehrkraft": "Herr Calis"
+   "lehrkraft": "Herr Calis",
+   "kategorie": "Bruchrechnung"
   },
   {
    "id": "mxi3qb5c",
@@ -234,7 +244,8 @@
    "start": "2026-12-10",
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/AbGQtqLotwY?si=Td-vcT2QrCrUuVA5",
-   "lehrkraft": "Herr Calis"
+   "lehrkraft": "Herr Calis",
+   "kategorie": "Bruchrechnung"
   }
  ]
 }

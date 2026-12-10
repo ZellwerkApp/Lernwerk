@@ -275,6 +275,19 @@ ol.muted{padding-left:20px;line-height:1.6}
 .vorh .pick button small{color:var(--soft);font-size:.74rem;display:block}
 .vorh .pick button .plusi{margin-left:auto;color:var(--leaf);font-weight:600;font-size:1.1rem}
 .vorh .pick button.dabei .plusi{color:var(--soft)}
+.kgrp{position:relative;margin-bottom:10px}
+.kgh{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;text-align:left;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:color-mix(in srgb,var(--c) 9%,var(--card));border-radius:16px;padding:12px 14px;min-height:56px;position:relative}
+.kgh .ic{font-size:1.15rem}
+.kgh b{display:block;font-size:1rem}
+.kgh small{color:var(--soft);font-size:.76rem}
+.kgh .chev{margin-left:auto;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card);color:var(--c);transition:transform .2s;flex-shrink:0;font-size:.9rem}
+.kgrp.auf .kgh .chev{transform:rotate(180deg)}
+.kgrp .kin{display:none;margin:8px 0 0 12px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.kgrp.auf .kin{display:block;animation:fade .2s ease}
+.kgrp .kin .item .dot{display:none}
+.tl .kgrp>.dot{position:absolute;left:-29px;top:21px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--c);z-index:2}
+.tl .kgrp.live>.dot{background:var(--c)}
+.kat{color:var(--soft);font-weight:500}
 footer{text-align:center;font-size:.76rem;color:var(--soft);padding:24px 0 10px}
 footer button{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.76rem;padding:6px}
 @media print{.tabbar,.top,.chips,footer{display:none}.view{display:block!important}body{padding:0}}
@@ -348,6 +361,7 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
   <div id="enForm">
     <label class="fld"><span>Fach</span><input id="enFach" list="fachListe" placeholder="z. B. Biologie" maxlength="40"><datalist id="fachListe"></datalist></label>
     <label class="fld"><span>Titel</span><input id="enName" maxlength="90"></label>
+    <label class="fld" id="enKatF"><span>Überkategorie (optional) – z. B. Simple past, Bruchrechnung</span><input id="enKat" list="katListe" maxlength="50" placeholder="ohne Kategorie leer lassen"><datalist id="katListe"></datalist></label>
     <label class="fld" id="enArtF" hidden><span>Art</span><select id="enArt"><option value="klassenarbeit">Klassenarbeit</option><option value="test">Test</option></select></label>
     <label class="fld"><span id="enDescL">Beschreibung (optional)</span><textarea id="enDesc" maxlength="800"></textarea></label>
     <div class="two">
@@ -441,7 +455,7 @@ const DEMO_TERMINE = [
 
 /* ---------- Zustand ---------- */
 let DATA=[], SHEET=[], APP=[], TERMINE=[], QUIZ={}, TSHA=null, DEMO=false;
-const S = {tab:"start", fach:"", calY:0, calM:0, sel:null, zuF:new Set(), auf:new Set()};
+const S = {tab:"start", fach:"", calY:0, calM:0, sel:null, zuF:new Set(), auf:new Set(), aufK:new Set()};
 const $ = s => document.querySelector(s);
 const heute = (()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
 S.calY=heute.getFullYear(); S.calM=heute.getMonth();
@@ -480,9 +494,9 @@ function parseCSV(text){
   if(cell!==""||row.length){row.push(cell);rows.push(row)}
   const head=rows.shift().map(h=>h.trim().toLowerCase());
   const ix=n=>head.findIndex(h=>h.startsWith(n));
-  const col={fach:ix("fach"),typ:ix("typ"),titel:ix("titel"),beschreibung:ix("beschreibung"),start:ix("start"),ende:ix("ende"),material:ix("material"),lehrkraft:ix("lehrkraft")};
+  const col={kategorie:ix("kateg")>=0?ix("kateg"):ix("überkat"),fach:ix("fach"),typ:ix("typ"),titel:ix("titel"),beschreibung:ix("beschreibung"),start:ix("start"),ende:ix("ende"),material:ix("material"),lehrkraft:ix("lehrkraft")};
   return rows.filter(r=>r.some(x=>x.trim())).map(r=>{const g=k=>col[k]>=0?(r[col[k]]||"").trim():"";
-    return {fach:g("fach"),typ:typVon(g("typ")),titel:g("titel"),beschreibung:g("beschreibung"),start:datum(g("start")),ende:datum(g("ende")),material:matListe(g("material")),lehrkraft:g("lehrkraft")}
+    return {kategorie:g("kategorie"),fach:g("fach"),typ:typVon(g("typ")),titel:g("titel"),beschreibung:g("beschreibung"),start:datum(g("start")),ende:datum(g("ende")),material:matListe(g("material")),lehrkraft:g("lehrkraft")}
   }).filter(e=>e.titel||e.beschreibung);
 }
 function typVon(t){t=t.toLowerCase();if(t.startsWith("klassenarb")||t==="test"||t.startsWith("arbeit"))return"arbeit";if(t.startsWith("haus")||t==="ha")return"ha";if(t.startsWith("lernth")||t.startsWith("mat"))return"theken";return"themen"}
@@ -509,7 +523,7 @@ const fachOk = f => !S.fach || f===S.fach;
 const leer=(t,i="")=>`<div class="empty">${i?`<span class="big">${i}</span>`:""}${t}</div>`;
 const mats=m=>m.length?`<div class="mats">${m.map(x=>`<a class="mat" href="${esc(x.href)}" target="_blank" rel="noopener"><b>${esc(x.ext)}</b>${esc(x.name)}</a>`).join("")}</div>`:"";
 function karte(e,rechts=""){const ed=e.id&&ghTok()?`<button class="edit" data-eedit="${esc(e.id)}" aria-label="Bearbeiten">✎</button>`:"";
-  return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}</div><h3>${esc(e.titel)}</h3></div><div class="rgt">${rechts}${ed}</div></div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
+  return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}${e.kategorie?` · <span class="kat">${esc(e.kategorie)}</span>`:""}</div><h3>${esc(e.titel)}</h3></div><div class="rgt">${rechts}${ed}</div></div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
 function haPill(e){if(!e.ende)return"";const t=tage(e.ende);const txt=t===0?"heute":t===1?"morgen":`bis ${fmt(e.ende)}`;return `<span class="pill ${t<=CONFIG.BALD_FAELLIG_TAGE?"soon":""}">${txt}</span>`}
 function terminKarte(t,editable){const a=ARTEN[t.art]||ARTEN.sonstiges;const mehr=+t.b!==+t.d;
   return `<div class="card"><div class="ev" style="--k:${a.k};--kb:${a.kb}">
@@ -571,13 +585,20 @@ function vThemen(){
   const th=DATA.filter(e=>e.typ==="themen"&&fachOk(e.fach)).sort((a,b)=>(a.start||0)-(b.start||0));
   if(!th.length){$("#thList").innerHTML=leer("Noch keine Themen eingetragen.","📚");return}
   const faecher=[...new Set(th.map(e=>e.fach))].sort();
+  const item=(e,f)=>{const live=istAktuell(e), vorbei=e.ende&&e.ende<heute;
+      const zeit=e.start?`${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}`:"";
+      return `<div class="item ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span>${klappKarte(e,zeit?`<span class="pill ${vorbei?"past":""}">${zeit}</span>`:"",live)}</div>`};
   $("#thList").innerHTML=`<div class="allrow"><button data-alle="auf" type="button">Alle aufklappen</button><button data-alle="zu" type="button">Alle zuklappen</button></div>`+faecher.map(f=>{
     const its=th.filter(e=>e.fach===f);
-    return `<div class="fgrp ${S.zuF.has(f)?"zu":""}" style="--c:${farbe(f)}"><button class="fgh" data-fg="${esc(f)}" aria-expanded="${!S.zuF.has(f)}"><span class="nm">${esc(f)}</span><small>${its.length} Themen</small><span class="chev">▾</span></button><div class="tl">`+its.map(e=>{
-      const live=istAktuell(e), vorbei=e.ende&&e.ende<heute;
-      const zeit=e.start?`${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}`:"";
-      return `<div class="item ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span>${klappKarte(e,zeit?`<span class="pill ${vorbei?"past":""}">${zeit}</span>`:"",live)}</div>`}).join("")+`</div></div>`}).join("");
+    // Reihenfolge: in Eintragsreihenfolge, Kategorien an der Stelle ihres ersten Themas
+    const bloecke=[],gesehen=new Set();
+    its.forEach(e=>{if(!e.kategorie)bloecke.push({e});else if(!gesehen.has(e.kategorie)){gesehen.add(e.kategorie);bloecke.push({k:e.kategorie,its:its.filter(x=>x.kategorie===e.kategorie)})}});
+    const html=bloecke.map(b=>{if(b.e)return item(b.e,f);
+      const key=f+"|"+b.k,auf=S.aufK.has(key),live=b.its.some(istAktuell);
+      return `<div class="kgrp ${auf?"auf":""} ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span><button class="kgh" data-kg="${esc(key)}" aria-expanded="${auf}" type="button"><span class="ic">📂</span><span style="flex:1;min-width:0"><b>${esc(b.k)}${live?'<span class="now akt">⭐ aktuell</span>':""}</b><small>${b.its.length} Themen${b.its.some(x=>QUIZ[x.id])?" · mit Teste dich":""}</small></span><span class="chev">▾</span></button><div class="kin">${b.its.map(e=>item(e,f)).join("")}</div></div>`}).join("");
+    return `<div class="fgrp ${S.zuF.has(f)?"zu":""}" style="--c:${farbe(f)}"><button class="fgh" data-fg="${esc(f)}" aria-expanded="${!S.zuF.has(f)}"><span class="nm">${esc(f)}</span><small>${its.length} Themen</small><span class="chev">▾</span></button><div class="tl">${html}</div></div>`}).join("");
 }
+const voll=e=>(e.kategorie?e.kategorie+": ":"")+e.titel;
 function ckGet(id){try{return JSON.parse(localStorage.getItem("lw_ck_"+id)||"[]")}catch(e){return[]}}
 function arbeitKarte(e){const a=ARTEN[e.art==="test"?"test":"klassenarbeit"],t=e.ende?tage(e.ende):null,vorbei=t!==null&&t<0;
   const cd=t===null?"ohne Datum":t===0?"heute!":t===1?"morgen!":t>1?`noch ${t} Tage`:`war am ${fmt(e.ende)}`;
@@ -588,7 +609,7 @@ function arbeitKarte(e){const a=ARTEN[e.art==="test"?"test":"klassenarbeit"],t=e
    <div class="kah">${e.ende?`<div class="date"><span>${WT[e.ende.getDay()]}</span><b>${e.ende.getDate()}</b><span>${MON[e.ende.getMonth()].slice(0,3)}</span></div>`:""}
     <div style="flex:1;min-width:0"><div class="art">${esc(a.label)} · <span style="color:${farbe(e.fach)}">${esc(e.fach)}</span></div><h3>${esc(e.titel)}</h3><span class="cd">${cd}</span></div></div>
    <div class="kab">${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}
-    ${th.length?`<h4>Das kommt dran</h4>${th.map(x=>`<button class="thlink" data-zuthema="${esc(x.id)}" type="button" style="--c:${farbe(x.fach)}"><span>${esc(x.titel)}</span>${QUIZ[x.id]?`<small>🧠 Teste dich</small>`:`<small>ansehen ›</small>`}</button>${x.material.length?`<div class="thmats">${mats(x.material).replace('<div class="mats">','<div class="mats" style="margin-top:0">')}</div>`:""}`).join("")}`:""}
+    ${th.length?`<h4>Das kommt dran</h4>${th.map(x=>`<button class="thlink" data-zuthema="${esc(x.id)}" type="button" style="--c:${farbe(x.fach)}"><span>${esc(voll(x))}</span>${QUIZ[x.id]?`<small>🧠 Teste dich</small>`:`<small>ansehen ›</small>`}</button>${x.material.length?`<div class="thmats">${mats(x.material).replace('<div class="mats">','<div class="mats" style="margin-top:0">')}</div>`:""}`).join("")}`:""}
     ${ck.length?`<h4>Checkliste – das kann ich</h4><div class="ckbar"><span>${n} / ${ck.length}</span><div class="bar"><i style="width:${n/ck.length*100}%"></i></div><span>${n===ck.length?"🏆":""}</span></div>${ck.map((c,i)=>`<label class="ck ${done.includes(i)?"done":""}"><input type="checkbox" data-ck="${esc(e.id)}" data-ci="${i}" ${done.includes(i)?"checked":""}><span>${esc(c)}</span></label>`).join("")}`:""}
     ${e.material.length?`<h4>Material</h4>${mats(e.material)}`:""}${ed}</div></div>`}
 function vArbeiten(){
@@ -719,17 +740,18 @@ function enTyp(t){
   if(t==="termin"){$("#mEntry").classList.remove("on");openEvent(null);return}
   EN.typ=t;document.querySelectorAll("#enTyp button").forEach(b=>b.classList.toggle("on",b.dataset.typ===t));
   $("#enStartL").textContent=LBL[t][0];$("#enEndeL").textContent=LBL[t][1];
-  const ka=t==="arbeit";$("#enStartF").hidden=ka;$("#enArtF").hidden=!ka;$("#enThF").hidden=!ka;$("#enCkF").hidden=!ka;
+  const ka=t==="arbeit";$("#enKatF").hidden=t!=="themen";katListe();$("#enStartF").hidden=ka;$("#enArtF").hidden=!ka;$("#enThF").hidden=!ka;$("#enCkF").hidden=!ka;
   $("#enDescL").textContent=ka?"Hinweise (optional, z. B. Hilfsmittel, Dauer)":"Beschreibung (optional)";
   $("#enMatL").textContent=ka?"Material (optional) – z. B. Checkliste als PDF, Übungsblatt":"Material (optional)";
   if(ka)themenPick();
 }
+function katListe(){const f=$("#enFach").value.trim().toLowerCase();$("#katListe").innerHTML=[...new Set(DATA.filter(e=>e.kategorie&&(!f||e.fach.toLowerCase()===f)).map(e=>e.kategorie))].sort().map(k=>`<option value="${esc(k)}">`).join("")}
 function themenPick(){const f=$("#enFach").value.trim().toLowerCase();const sel=new Set(EN.themen||[]);
   const th=DATA.filter(e=>e.typ==="themen"&&e.id).sort((a,b)=>(a.fach.toLowerCase()===f?0:1)-(b.fach.toLowerCase()===f?0:1)||a.fach.localeCompare(b.fach));
-  $("#enThemen").innerHTML=th.length?th.map(e=>`<label><input type="checkbox" value="${esc(e.id)}" ${sel.has(e.id)?"checked":""}><span><span style="color:${farbe(e.fach)};font-size:.75rem;font-weight:600">${esc(e.fach)}</span> ${esc(e.titel)}</span></label>`).join(""):`<span class="muted">Noch keine Themen mit Material angelegt.</span>`}
+  $("#enThemen").innerHTML=th.length?th.map(e=>`<label><input type="checkbox" value="${esc(e.id)}" ${sel.has(e.id)?"checked":""}><span><span style="color:${farbe(e.fach)};font-size:.75rem;font-weight:600">${esc(e.fach)}</span> ${esc(voll(e))}</span></label>`).join(""):`<span class="muted">Noch keine Themen mit Material angelegt.</span>`}
 function openEntry(a){
   EN={typ:a?a.typ:(S.tab==="themen"?"themen":S.tab==="aktuell"?"themen":S.tab==="arbeiten"?"arbeit":"ha"),id:a?a.id:null,mats:[],neu:[],themen:a&&a.themen?a.themen.slice():[]};
-  $("#enArt").value=a&&a.art==="test"?"test":"klassenarbeit";$("#enCk").value=a&&a.checkliste?a.checkliste.join("\n"):"";
+  $("#enKat").value=a&&a.kategorie?a.kategorie:"";$("#enArt").value=a&&a.art==="test"?"test":"klassenarbeit";$("#enCk").value=a&&a.checkliste?a.checkliste.join("\n"):"";
   if(a)(a.material||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const [n,r]=x.includes("|")?x.split("|").map(t=>t.trim()):[null,x];EN.mats.push({name:n||r.replace(/\.[^.]+$/,""),ref:r})});
   $("#enTitle").textContent=a?"Eintrag bearbeiten":"Eintragen";
   $("#enTyp").style.display=a?"none":"";
@@ -797,6 +819,7 @@ async function enSave(del){
     if(del) neuApp=APP.filter(a=>a.id!==EN.id);
     else{const obj={id:EN.id||Date.now().toString(36),typ:EN.typ,fach,titel,beschreibung:$("#enDesc").value.trim(),start:EN.typ==="arbeit"?"":st,ende:en,material:mats.map(m=>`${m.name}|${m.ref}`).join("; "),lehrkraft:$("#enWho").value.trim()};
       if(alt&&alt.aktiv&&EN.typ==="themen")obj.aktiv=true;
+      if(EN.typ==="themen"&&$("#enKat").value.trim())obj.kategorie=$("#enKat").value.trim().replace(/\s+/g," ");
       if(EN.typ==="arbeit"){obj.art=$("#enArt").value;obj.themen=[...document.querySelectorAll("#enThemen input:checked")].map(i=>i.value);obj.checkliste=$("#enCk").value.split("\n").map(x=>x.trim().replace(/^[-•*]\s*/,"")).filter(Boolean)}
       neuApp=EN.id?APP.map(a=>a.id===EN.id?obj:a):APP.concat(obj);
       ls("lw_fach",fach);ls("lw_who",obj.lehrkraft)}
@@ -809,12 +832,12 @@ async function enSave(del){
   finally{$("#enSave").disabled=$("#enDel").disabled=false}
 }
 $("#plus").onclick=()=>S.tab==="kal"?openEvent(null):openEntry(null);
-$("#enFach").addEventListener("change",()=>{if(EN.typ==="arbeit"){EN.themen=[...document.querySelectorAll("#enThemen input:checked")].map(i=>i.value);themenPick()}});
+$("#enFach").addEventListener("change",()=>{katListe();if(EN.typ==="arbeit"){EN.themen=[...document.querySelectorAll("#enThemen input:checked")].map(i=>i.value);themenPick()}});
 $("#enTyp").addEventListener("click",e=>{const b=e.target.closest("[data-typ]");if(b)enTyp(b.dataset.typ)});
 $("#enFile").addEventListener("change",e=>{[...e.target.files].forEach(f=>EN.neu.push({name:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),file:f}));e.target.value="";enFiles()});
 $("#enFiles").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const i=+b.dataset.rm.slice(1);(b.dataset.rm[0]==="m"?EN.mats:EN.neu).splice(i,1);enFiles()});
 function vorhListe(){const seen=new Set(),L=[];const pre=CONFIG.MATERIAL_ORDNER;
-  DATA.forEach(e=>e.material.forEach(m=>{let ref=m.href;if(ref.startsWith(pre))ref=decodeURIComponent(ref.slice(pre.length));if(seen.has(ref))return;seen.add(ref);L.push({name:m.name,ref,ext:m.ext,wo:`${e.fach} · ${e.titel}`})}));
+  DATA.forEach(e=>e.material.forEach(m=>{let ref=m.href;if(ref.startsWith(pre))ref=decodeURIComponent(ref.slice(pre.length));if(seen.has(ref))return;seen.add(ref);L.push({name:m.name,ref,ext:m.ext,wo:`${e.fach} · ${voll(e)}`})}));
   const dabei=new Set(EN.mats.map(m=>m.ref));
   $("#enVorhList").innerHTML=L.length?L.map((m,i)=>`<button type="button" data-vi="${i}" class="${dabei.has(m.ref)?"dabei":""}"><span><b style="font-size:.62rem;color:#fff;background:var(--leaf);border-radius:5px;padding:1px 5px;margin-right:6px">${esc(m.ext)}</b>${esc(m.name)}<small>${esc(m.wo)}</small></span><span class="plusi">${dabei.has(m.ref)?"✓":"＋"}</span></button>`).join(""):`<span class="muted">Noch kein Material vorhanden.</span>`;
   vorhListe.L=L}
@@ -848,7 +871,7 @@ function quizStart(id){const e=DATA.find(x=>x.id===id);
   QZ={id,e,fr:mix(QUIZ[id]).map(q=>q.a?{...q,opts:mix(q.a.map((t,i)=>({t,ok:i===0})))}:q),i:0,p:0,done:false};
   $("#mQuiz").classList.add("on");quizShow()}
 function quizShow(){const z=QZ,q=z.fr[z.i],c=farbe(z.e.fach);
-  let h=`<div class="qhead"><span style="color:${c};font-weight:600">${esc(z.e.fach)} · ${esc(z.e.titel)}</span><span>${z.i+1} / ${z.fr.length}</span></div><div class="qbar"><i style="width:${z.i/z.fr.length*100}%"></i></div><div class="qf">${esc(q.f)}</div>`;
+  let h=`<div class="qhead"><span style="color:${c};font-weight:600">${esc(z.e.fach)} · ${esc(voll(z.e))}</span><span>${z.i+1} / ${z.fr.length}</span></div><div class="qbar"><i style="width:${z.i/z.fr.length*100}%"></i></div><div class="qf">${esc(q.f)}</div>`;
   h+=q.opts?`<div class="qopts">${q.opts.map((o,i)=>`<button class="qo" data-qo="${i}">${esc(o.t)}</button>`).join("")}</div>`
     :`<input class="qin" id="qIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Antwort eintippen"><button class="btn fab" id="qCheck" type="button">Prüfen</button>`;
   h+=`<div class="qfb" id="qFb"></div><div class="acts"><button class="btn ghost" data-close type="button">Beenden</button><button class="btn gold" id="qNext" type="button" style="display:none">${z.i+1<z.fr.length?"Weiter":"Ergebnis"}</button></div>`;
@@ -862,7 +885,7 @@ function quizEnde(){const z=QZ,n=z.fr.length,p=z.p,b=bestOf(z.id);
   if(!b||p>b.p)ls("lw_q_"+z.id,JSON.stringify({p,n}));
   const st=p===n?3:p>=n*.75?2:p>=n*.5?1:0;
   const txt=["Noch einmal üben – dann klappt's!","Gut gemacht! Ein paar Fragen lohnt es sich zu wiederholen.","Stark! Fast alles richtig.","Perfekt – alles richtig! 🏆"][st];
-  $("#quizBox").innerHTML=`<div class="qbar"><i style="width:100%"></i></div><div class="qend"><div class="muted">${esc(z.e.fach)} · ${esc(z.e.titel)}</div><div class="big" style="margin-top:12px">${p} / ${n}</div><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><p>${txt}</p>${b&&p<=b.p?`<p class="muted">Bestes Ergebnis bisher: ${b.p}/${b.n}</p>`:""}</div>
+  $("#quizBox").innerHTML=`<div class="qbar"><i style="width:100%"></i></div><div class="qend"><div class="muted">${esc(z.e.fach)} · ${esc(voll(z.e))}</div><div class="big" style="margin-top:12px">${p} / ${n}</div><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><p>${txt}</p>${b&&p<=b.p?`<p class="muted">Bestes Ergebnis bisher: ${b.p}/${b.n}</p>`:""}</div>
    <div class="acts"><button class="btn ghost" data-close type="button">Schließen</button><button class="btn gold" id="qAgain" type="button">Nochmal (neu gemischt)</button></div>`;
   render()}
 $("#quizBox").addEventListener("click",e=>{const z=QZ;if(!z)return;
@@ -890,7 +913,7 @@ async function ladeJson(datei){
 async function ladeTermine(){const r=await ladeJson(CONFIG.GITHUB.datei);if(r.sha)TSHA=r.sha;return r.json.termine||[]}
 async function ladeEintraege(){return (await ladeJson(CONFIG.GITHUB.eintraege)).json.eintraege||[]}
 const TYPTXT={ha:"Hausaufgabe",themen:"Thema",theken:"Lerntheke",arbeit:"Klassenarbeit"};
-function vonApp(a){return {aktiv:!!a.aktiv,art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
+function vonApp(a){return {kategorie:(a.kategorie||"").trim(),aktiv:!!a.aktiv,art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
 function mischen(){DATA=SHEET.concat(APP.map(vonApp))}
 async function start(){
   document.title=CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.KLASSE;
@@ -913,15 +936,16 @@ async function start(){
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
-  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-akt],[data-ka],[data-zuthema],[data-tk],[data-fg],[data-alle],[data-close]"); if(!x)return;
+  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-akt],[data-ka],[data-zuthema],[data-tk],[data-kg],[data-fg],[data-alle],[data-close]"); if(!x)return;
   if(x.dataset.eedit){openEntry(APP.find(a=>a.id===x.dataset.eedit));return}
   if(x.dataset.quiz){quizStart(x.dataset.quiz);return}
   if(x.dataset.akt){setAktiv(x.dataset.akt);return}
   if(x.dataset.ka!==undefined){go("arbeiten");setTimeout(()=>{const el=document.getElementById("ka-"+x.dataset.ka);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
-  if(x.dataset.zuthema){const id=x.dataset.zuthema;S.auf.add(id);S.fach="";go("themen");setTimeout(()=>{const b=document.querySelector(`[data-tk="${CSS.escape(id)}"]`);if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},50);return}
+  if(x.dataset.zuthema){const id=x.dataset.zuthema;S.auf.add(id);const te=DATA.find(e=>e.id===id);if(te&&te.kategorie)S.aufK.add(te.fach+"|"+te.kategorie);S.zuF.delete(te?te.fach:"");S.fach="";go("themen");setTimeout(()=>{const b=document.querySelector(`[data-tk="${CSS.escape(id)}"]`);if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},50);return}
   if(x.dataset.tk){const k=x.dataset.tk;S.auf.has(k)?S.auf.delete(k):S.auf.add(k);const c=x.closest(".tk");c.classList.toggle("open");x.setAttribute("aria-expanded",c.classList.contains("open"));return}
+  if(x.dataset.kg){const k=x.dataset.kg;S.aufK.has(k)?S.aufK.delete(k):S.aufK.add(k);const g=x.closest(".kgrp");g.classList.toggle("auf");x.setAttribute("aria-expanded",g.classList.contains("auf"));return}
   if(x.dataset.fg){const f=x.dataset.fg;S.zuF.has(f)?S.zuF.delete(f):S.zuF.add(f);const g=x.closest(".fgrp");g.classList.toggle("zu");x.setAttribute("aria-expanded",!g.classList.contains("zu"));return}
-  if(x.dataset.alle){const auf=x.dataset.alle==="auf";S.zuF.clear();DATA.filter(e=>e.typ==="themen").forEach(e=>auf?S.auf.add(tkey(e)):S.auf.delete(tkey(e)));render();return}
+  if(x.dataset.alle){const auf=x.dataset.alle==="auf";S.zuF.clear();DATA.filter(e=>e.typ==="themen").forEach(e=>{auf?S.auf.add(tkey(e)):S.auf.delete(tkey(e));if(e.kategorie){const k=e.fach+"|"+e.kategorie;auf?S.aufK.add(k):S.aufK.delete(k)}});render();return}
   if(x.dataset.tab)go(x.dataset.tab);
   else if(x.dataset.go)go(x.dataset.go);
   else if(x.dataset.f!==undefined){S.fach=x.dataset.f;render()}
