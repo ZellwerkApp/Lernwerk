@@ -126,6 +126,20 @@
    "material": "Zucker in Getränken – interaktiv|nawi/Zucker-in-Getraenken-interaktiv.html",
    "lehrkraft": "",
    "aktiv": true
+  },
+  {
+   "id": "mxi397bp",
+   "typ": "arbeit",
+   "fach": "Gesellschaft",
+   "titel": "Klassenarbeit",
+   "beschreibung": "",
+   "start": "",
+   "ende": "2026-12-11",
+   "material": "Screenshot 20261210 224531 WhatsApp|20261210-h25-Screenshot_20261210_224531_WhatsApp.jpg",
+   "lehrkraft": "Herr Wistuba",
+   "art": "klassenarbeit",
+   "themen": [],
+   "checkliste": []
   }
  ]
 }
