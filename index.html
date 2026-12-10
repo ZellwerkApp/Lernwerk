@@ -288,6 +288,25 @@ ol.muted{padding-left:20px;line-height:1.6}
 .tl .kgrp>.dot{position:absolute;left:-29px;top:21px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--c);z-index:2}
 .tl .kgrp.live>.dot{background:var(--c)}
 .kat{color:var(--soft);font-weight:500}
+.vbtn{--c:var(--leaf)}
+.vtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.vtabs button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px;cursor:pointer;font-size:.85rem;min-height:44px}
+.vtabs button.on{background:var(--leafbg);border-color:var(--leaf);color:var(--leaf);font-weight:600}
+.vcard{perspective:900px;height:200px;margin:6px 0 12px;cursor:pointer}
+.vcard .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.vcard.flip .in{transform:rotateY(180deg)}
+.vcard .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;border:1px solid var(--line)}
+.vcard .fr{background:var(--card)}
+.vcard .bk{background:var(--leafbg);transform:rotateY(180deg)}
+.vcard .w{font-size:1.5rem;font-weight:600;line-height:1.25}
+.vcard small{color:var(--soft);font-size:.78rem;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.vrow{display:flex;gap:8px}.vrow .btn{flex:1}
+.vinfo{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--soft);margin-bottom:6px;gap:8px}
+.vtbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.vtbl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.vtbl td:first-child{font-weight:600;width:50%}
+.vq{font-size:1.4rem;font-weight:600;text-align:center;margin:14px 0 6px}
+.vlist{max-height:55vh;overflow:auto;margin-top:8px}
 footer{text-align:center;font-size:.76rem;color:var(--soft);padding:24px 0 10px}
 footer button{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.76rem;padding:6px}
 @media print{.tabbar,.top,.chips,footer{display:none}.view{display:block!important}body{padding:0}}
@@ -363,7 +382,7 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
     <label class="fld"><span>Titel</span><input id="enName" maxlength="90"></label>
     <label class="fld" id="enKatF"><span>Überkategorie (optional) – z. B. Simple past, Bruchrechnung</span><input id="enKat" list="katListe" maxlength="50" placeholder="ohne Kategorie leer lassen"><datalist id="katListe"></datalist></label>
     <label class="fld" id="enArtF" hidden><span>Art</span><select id="enArt"><option value="klassenarbeit">Klassenarbeit</option><option value="test">Test</option></select></label>
-    <label class="fld"><span id="enDescL">Beschreibung (optional)</span><textarea id="enDesc" maxlength="800"></textarea></label>
+    <label class="fld"><span id="enDescL">Beschreibung (optional)</span><textarea id="enDesc" maxlength="5000"></textarea><small class="muted" id="enVokHint" style="display:block;margin-top:4px">Vokabelliste? Eine Vokabel pro Zeile: <b>englisch = deutsch</b> – dann gibt es automatisch den Vokabeltrainer.</small></label>
     <div class="two">
       <label class="fld" id="enStartF"><span id="enStartL">Aufgegeben am</span><input type="date" id="enStart"></label>
       <label class="fld"><span id="enEndeL">Abgabe bis</span><input type="date" id="enEnde"></label>
@@ -389,6 +408,8 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
     <p class="muted" id="enMsg"></p>
   </div>
 </div></div>
+
+<div class="modal" id="mVok"><div class="sheet" id="vokBox"></div></div>
 
 <div class="modal" id="mQuiz"><div class="sheet" id="quizBox"></div></div>
 
@@ -523,7 +544,7 @@ const fachOk = f => !S.fach || f===S.fach;
 const leer=(t,i="")=>`<div class="empty">${i?`<span class="big">${i}</span>`:""}${t}</div>`;
 const mats=m=>m.length?`<div class="mats">${m.map(x=>`<a class="mat" href="${esc(x.href)}" target="_blank" rel="noopener"><b>${esc(x.ext)}</b>${esc(x.name)}</a>`).join("")}</div>`:"";
 function karte(e,rechts=""){const ed=e.id&&ghTok()?`<button class="edit" data-eedit="${esc(e.id)}" aria-label="Bearbeiten">✎</button>`:"";
-  return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}${e.kategorie?` · <span class="kat">${esc(e.kategorie)}</span>`:""}</div><h3>${esc(e.titel)}</h3></div><div class="rgt">${rechts}${ed}</div></div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
+  return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}${e.kategorie?` · <span class="kat">${esc(e.kategorie)}</span>`:""}</div><h3>${esc(e.titel)}</h3></div><div class="rgt">${rechts}${ed}</div></div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${vokBtn(e)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
 function haPill(e){if(!e.ende)return"";const t=tage(e.ende);const txt=t===0?"heute":t===1?"morgen":`bis ${fmt(e.ende)}`;return `<span class="pill ${t<=CONFIG.BALD_FAELLIG_TAGE?"soon":""}">${txt}</span>`}
 function terminKarte(t,editable){const a=ARTEN[t.art]||ARTEN.sonstiges;const mehr=+t.b!==+t.d;
   return `<div class="card"><div class="ev" style="--k:${a.k};--kb:${a.kb}">
@@ -577,10 +598,10 @@ function tkey(e){return e.id||(e.fach+"|"+e.titel)}
 function aktBtn(e){return e.id&&ghTok()?`<button class="btn ghost sm aktbtn ${e.aktiv?"on":""}" data-akt="${esc(e.id)}" type="button">${e.aktiv?"⭐ Aktuell – ausschalten":"☆ Als aktuelles Thema zeigen"}</button>`:""}
 function klappKarte(e,rechts,live){const k=tkey(e),open=S.auf.has(k);
   const ed=(e.id&&ghTok()?aktBtn(e)+`<button class="btn ghost sm" data-eedit="${esc(e.id)}" type="button" style="margin-top:10px">✎ Bearbeiten</button>`:"");
-  const teile=[e.material.length?`${e.material.length} Material${e.material.length>1?"ien":""}`:"",QUIZ[e.id]?"Teste dich":""].filter(Boolean).join(" · ");
+  const teile=[e.vok&&e.vok.length?`${e.vok.length} Vokabeln`:"",e.material.length?`${e.material.length} Material${e.material.length>1?"ien":""}`:"",QUIZ[e.id]?"Teste dich":""].filter(Boolean).join(" · ");
   return `<div class="card f tk ${open?"open":""}" style="--c:${farbe(e.fach)}">
     <button class="tkh" data-tk="${esc(k)}" aria-expanded="${open}"><span style="flex:1;min-width:0"><h3>${esc(e.titel)}${live?'<span class="now akt">⭐ aktuell</span>':""}</h3>${teile?`<span class="meta">${teile}</span>`:""}</span>${rechts}<span class="chev">▾</span></button>
-    <div class="tkb">${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}${ed}</div></div>`}
+    <div class="tkb">${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${vokBtn(e)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}${ed}</div></div>`}
 function vThemen(){
   const th=DATA.filter(e=>e.typ==="themen"&&fachOk(e.fach)).sort((a,b)=>(a.start||0)-(b.start||0));
   if(!th.length){$("#thList").innerHTML=leer("Noch keine Themen eingetragen.","📚");return}
@@ -740,7 +761,7 @@ function enTyp(t){
   if(t==="termin"){$("#mEntry").classList.remove("on");openEvent(null);return}
   EN.typ=t;document.querySelectorAll("#enTyp button").forEach(b=>b.classList.toggle("on",b.dataset.typ===t));
   $("#enStartL").textContent=LBL[t][0];$("#enEndeL").textContent=LBL[t][1];
-  const ka=t==="arbeit";$("#enKatF").hidden=t!=="themen";katListe();$("#enStartF").hidden=ka;$("#enArtF").hidden=!ka;$("#enThF").hidden=!ka;$("#enCkF").hidden=!ka;
+  const ka=t==="arbeit";$("#enKatF").hidden=t!=="themen";$("#enVokHint").hidden=t!=="themen";katListe();$("#enStartF").hidden=ka;$("#enArtF").hidden=!ka;$("#enThF").hidden=!ka;$("#enCkF").hidden=!ka;
   $("#enDescL").textContent=ka?"Hinweise (optional, z. B. Hilfsmittel, Dauer)":"Beschreibung (optional)";
   $("#enMatL").textContent=ka?"Material (optional) – z. B. Checkliste als PDF, Übungsblatt":"Material (optional)";
   if(ka)themenPick();
@@ -861,6 +882,52 @@ async function setAktiv(id){
   catch(err){toast("Nicht gespeichert: "+err.message)}
 }
 
+/* ---------- Vokabeltrainer ---------- */
+function vokBtn(e){if(!e.vok||!e.vok.length)return"";let st=null;try{st=JSON.parse(localStorage.getItem("lw_v_"+tkey(e))||"null")}catch(_){}
+  return `<button class="qbtn vbtn" data-vok="${esc(tkey(e))}" style="--c:${farbe(e.fach)}"><span class="ic">🔤</span><span><b>Vokabeln üben</b><small>${e.vok.length} Wörter · Karteikarten, Schreiben, Liste${st?` · zuletzt ${st.p}/${st.n} richtig geschrieben`:""}</small></span><span class="go">Los ›</span></button>`}
+const vnorm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/\([^)]*\)/g," ").replace(/[.,!?;:/–—-]+/g," ").replace(/\s+/g," ").trim().replace(/^to /,"");
+let V=null;
+function vokStart(k){const e=DATA.find(x=>tkey(x)===k);if(!e)return;V={e,k,modus:"karten",richtung:"en",stapel:mix(e.vok),flip:false,gewusst:0,sch:null};$("#mVok").classList.add("on");vokShow()}
+function vokShow(){const z=V,e=z.e,c=farbe(e.fach);
+  let h=`<div class="qhead"><span style="color:${c};font-weight:600">${esc(e.fach)} · ${esc(voll(e))}</span><span>${e.vok.length} Wörter</span></div>
+   <div class="vtabs"><button data-vm="karten" class="${z.modus==="karten"?"on":""}">🃏 Karteikarten</button><button data-vm="schreiben" class="${z.modus==="schreiben"?"on":""}">✍️ Schreiben</button><button data-vm="liste" class="${z.modus==="liste"?"on":""}">📋 Liste</button></div>`;
+  if(z.modus==="karten"){
+    if(!z.stapel.length){h+=`<div class="qend"><div class="big">🎉</div><p>Alle ${e.vok.length} Wörter gewusst!</p></div><div class="vrow"><button class="btn gold" data-vneu>Nochmal mischen</button></div>`}
+    else{const w=z.stapel[0],vorn=z.richtung==="en"?w.en:w.de,hint=z.richtung==="en"?w.de:w.en;
+      h+=`<div class="vinfo"><span>Noch ${z.stapel.length} · gewusst ${z.gewusst}</span><button class="tgl" data-vr type="button" style="border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer">${z.richtung==="en"?"Englisch → Deutsch":"Deutsch → Englisch"} ⇄</button></div>
+      <div class="vcard ${z.flip?"flip":""}" data-vflip><div class="in"><div class="fc fr"><small>${z.richtung==="en"?"Englisch":"Deutsch"}</small><div class="w">${esc(vorn)}</div><small style="margin:12px 0 0;text-transform:none;letter-spacing:0">Antippen zum Umdrehen</small></div><div class="fc bk"><small>${z.richtung==="en"?"Deutsch":"Englisch"}</small><div class="w">${esc(hint)}</div></div></div></div>
+      ${z.flip?`<div class="vrow"><button class="btn ghost" data-vnein>↻ Nochmal</button><button class="btn gold" data-vja>✓ Gewusst</button></div>`:`<div class="vrow"><button class="btn" data-vflip>Umdrehen</button></div>`}`}}
+  if(z.modus==="schreiben"){
+    if(!z.sch)z.sch={L:mix(e.vok),i:0,p:0,fehler:[],antw:null};const S2=z.sch;
+    if(S2.i>=S2.L.length){const n=S2.L.length;try{localStorage.setItem("lw_v_"+z.k,JSON.stringify({p:S2.p,n}))}catch(_){}
+      h+=`<div class="qend"><div class="big">${S2.p} / ${n}</div><div class="stars">${"★".repeat(S2.p===n?3:S2.p>=n*.75?2:S2.p>=n*.5?1:0)}${"☆".repeat(3-(S2.p===n?3:S2.p>=n*.75?2:S2.p>=n*.5?1:0))}</div>${S2.fehler.length?`<p class="muted">Üben: ${S2.fehler.map(w=>esc(w.en)).join(", ")}</p>`:"<p>Alles richtig! 🏆</p>"}</div>
+       <div class="vrow">${S2.fehler.length?`<button class="btn ghost" data-vfehler>Nur Fehler üben</button>`:""}<button class="btn gold" data-vschneu>Neue Runde</button></div>`}
+    else{const w=S2.L[S2.i];
+      h+=`<div class="qbar"><i style="width:${S2.i/S2.L.length*100}%"></i></div><div class="vinfo"><span>${S2.i+1} / ${S2.L.length}</span><span>${S2.p} richtig</span></div>
+       <div class="muted" style="text-align:center">Wie heißt das auf Englisch?</div><div class="vq">${esc(w.de)}</div>
+       <input class="qin" id="vIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${w.en.includes(",")?"alle Formen, z. B. go, went":"englisches Wort"}" ${S2.antw?"disabled":""} value="${S2.antw?esc(S2.antw.v):""}">
+       ${S2.antw?`<div class="qfb on ${S2.antw.ok?"ok":"no"}"><b>${S2.antw.ok?"Richtig! 🎉":"Nicht ganz."}</b> ${S2.antw.ok?"":"Richtig ist: <b>"+esc(w.en)+"</b>"}</div><div class="vrow" style="margin-top:10px"><button class="btn gold" data-vweiter>Weiter</button></div>`:`<div class="vrow" style="margin-top:10px"><button class="btn" data-vcheck>Prüfen</button><button class="btn ghost" data-vweiss>Weiß ich nicht</button></div>`}`}}
+  if(z.modus==="liste"){h+=`<input class="qin" id="vSuch" placeholder="Wort suchen …" autocomplete="off" style="font-size:16px"><div class="vlist"><table class="vtbl" id="vTbl">${e.vok.map(w=>`<tr><td>${esc(w.en)}</td><td>${esc(w.de)}</td></tr>`).join("")}</table></div>`}
+  h+=`<div class="acts" style="margin-top:14px"><button class="btn ghost" data-close type="button">Schließen</button></div>`;
+  $("#vokBox").innerHTML=h;const inp=$("#vIn");if(inp&&!inp.disabled)setTimeout(()=>inp.focus(),80)}
+function vokPruef(weiss){const S2=V.sch,w=S2.L[S2.i],inp=$("#vIn");const v=weiss?"":inp.value;if(!weiss&&!v.trim())return;
+  const ok=!weiss&&(vnorm(v)===vnorm(w.en)||w.en.split(/\s*\/\s*|\s*;\s*/).some(a=>vnorm(a)===vnorm(v)));
+  S2.antw={ok,v};if(ok)S2.p++;else S2.fehler.push(w);vokShow()}
+$("#vokBox").addEventListener("click",e=>{if(!V)return;const t=e.target;const z=V;
+  const m=t.closest("[data-vm]");if(m){z.modus=m.dataset.vm;vokShow();return}
+  if(t.closest("[data-vflip]")){z.flip=!z.flip;vokShow();return}
+  if(t.closest("[data-vr]")){z.richtung=z.richtung==="en"?"de":"en";z.flip=false;vokShow();return}
+  if(t.closest("[data-vja]")){z.stapel.shift();z.gewusst++;z.flip=false;vokShow();return}
+  if(t.closest("[data-vnein]")){z.stapel.push(z.stapel.shift());z.flip=false;vokShow();return}
+  if(t.closest("[data-vneu]")){z.stapel=mix(z.e.vok);z.gewusst=0;vokShow();return}
+  if(t.closest("[data-vcheck]")){vokPruef(false);return}
+  if(t.closest("[data-vweiss]")){vokPruef(true);return}
+  if(t.closest("[data-vweiter]")){z.sch.i++;z.sch.antw=null;vokShow();return}
+  if(t.closest("[data-vschneu]")){z.sch=null;vokShow();return}
+  if(t.closest("[data-vfehler]")){z.sch={L:mix(z.sch.fehler),i:0,p:0,fehler:[],antw:null};vokShow();return}});
+$("#vokBox").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="vIn"){e.preventDefault();vokPruef(false)}else if(e.key==="Enter"&&V&&V.sch&&V.sch.antw){e.preventDefault();V.sch.i++;V.sch.antw=null;vokShow()}});
+$("#vokBox").addEventListener("input",e=>{if(e.target.id!=="vSuch")return;const f=e.target.value.toLowerCase();document.querySelectorAll("#vTbl tr").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(f)?"":"none")});
+
 /* ---------- Teste dich ---------- */
 function bestOf(id){const v=ls("lw_q_"+id);return v?JSON.parse(v):null}
 function quizBtn(e,kurz){const q=QUIZ[e.id];if(!q)return"";const b=bestOf(e.id);
@@ -914,7 +981,8 @@ async function ladeTermine(){const r=await ladeJson(CONFIG.GITHUB.datei);if(r.sh
 async function ladeEintraege(){return (await ladeJson(CONFIG.GITHUB.eintraege)).json.eintraege||[]}
 const TYPTXT={ha:"Hausaufgabe",themen:"Thema",theken:"Lerntheke",arbeit:"Klassenarbeit"};
 function vonApp(a){return {kategorie:(a.kategorie||"").trim(),aktiv:!!a.aktiv,art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
-function mischen(){DATA=SHEET.concat(APP.map(vonApp))}
+function parseVok(t){const vok=[],rest=[];(t||"").split("\n").forEach(z=>{const m=z.match(/^\s*(.+?)\s+=\s+(.+?)\s*$/);if(m)vok.push({en:m[1],de:m[2]});else rest.push(z)});return {vok,rest:rest.join("\n").trim()}}
+function mischen(){DATA=SHEET.concat(APP.map(vonApp));DATA.forEach(e=>{if(e.vok)return;const p=parseVok(e.beschreibung);e.vok=p.vok.length>=2?p.vok:[];if(e.vok.length)e.beschreibung=p.rest})}
 async function start(){
   document.title=CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.KLASSE;
   let h=location.hash.slice(1); if(h==="theken")h="aktuell"; if(TABS.some(t=>t[0]===h)) S.tab=h;
@@ -936,9 +1004,10 @@ async function start(){
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
-  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-akt],[data-ka],[data-zuthema],[data-tk],[data-kg],[data-fg],[data-alle],[data-close]"); if(!x)return;
+  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-vok],[data-akt],[data-ka],[data-zuthema],[data-tk],[data-kg],[data-fg],[data-alle],[data-close]"); if(!x)return;
   if(x.dataset.eedit){openEntry(APP.find(a=>a.id===x.dataset.eedit));return}
   if(x.dataset.quiz){quizStart(x.dataset.quiz);return}
+  if(x.dataset.vok){vokStart(x.dataset.vok);return}
   if(x.dataset.akt){setAktiv(x.dataset.akt);return}
   if(x.dataset.ka!==undefined){go("arbeiten");setTimeout(()=>{const el=document.getElementById("ka-"+x.dataset.ka);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
   if(x.dataset.zuthema){const id=x.dataset.zuthema;S.auf.add(id);const te=DATA.find(e=>e.id===id);if(te&&te.kategorie)S.aufK.add(te.fach+"|"+te.kategorie);S.zuF.delete(te?te.fach:"");S.fach="";go("themen");setTimeout(()=>{const b=document.querySelector(`[data-tk="${CSS.escape(id)}"]`);if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},50);return}

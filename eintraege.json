@@ -4,6 +4,17 @@
  "aktualisiert": "2026-12-10",
  "eintraege": [
   {
+   "id": "nawi-glossar",
+   "typ": "themen",
+   "fach": "NaWi",
+   "titel": "📖 Glossar – alle Fachbegriffe",
+   "beschreibung": "Alle Fachbegriffe aus Skelett, Gliedmaßen, Wirbeltieren, Wirbellosen und den Exkursen – mit Suchfunktion und Filter nach Bereich.",
+   "start": "",
+   "ende": "",
+   "material": "Glossar NaWi|nawi/Glossar.html",
+   "lehrkraft": ""
+  },
+  {
    "id": "nawi1",
    "typ": "themen",
    "fach": "NaWi",
@@ -12,7 +23,8 @@
    "start": "",
    "ende": "",
    "material": "Das Skelett – interaktiv|nawi/Skelett-interaktiv.html",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Skelett und Körperbau"
   },
   {
    "id": "nawi6",
@@ -24,7 +36,8 @@
    "ende": "",
    "material": "Präsentation: Gleicher Bauplan – verschiedene Aufgaben|nawi/Gliedmassen-Praesentation.html",
    "lehrkraft": "",
-   "aktiv": true
+   "aktiv": true,
+   "kategorie": "Skelett und Körperbau"
   },
   {
    "id": "nawi2",
@@ -35,7 +48,8 @@
    "start": "",
    "ende": "",
    "material": "Wirbeltiere – interaktiv|nawi/Wirbeltiere-interaktiv.html",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Tierklassen"
   },
   {
    "id": "nawi3",
@@ -46,7 +60,8 @@
    "start": "",
    "ende": "",
    "material": "Wirbellose – interaktiv|nawi/Wirbellose-interaktiv.html",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Tierklassen"
   },
   {
    "id": "eng-reg",
@@ -122,27 +137,89 @@
    "lehrkraft": ""
   },
   {
+   "id": "eng-v-irr",
+   "typ": "themen",
+   "fach": "Englisch",
+   "kategorie": "Vokabeln",
+   "titel": "Unregelmäßige Verben",
+   "beschreibung": "Die „Rebellen“ im simple past: Grundform, simple past und die deutsche Bedeutung.\nbe, was/were = sein\nhave, had = haben\ngo, went = gehen\ndo, did = machen, tun\nsee, saw = sehen\ncome, came = kommen\neat, ate = essen\nget, got = bekommen\ngive, gave = geben\nfind, found = finden\nmeet, met = treffen\nread, read = lesen\ntell, told = erzählen\nfeel, felt = fühlen\nleave, left = verlassen\nmake, made = machen, herstellen\nspeak, spoke = sprechen\nrun, ran = rennen\nbuy, bought = kaufen\ntake, took = nehmen\nsleep, slept = schlafen\nsit, sat = sitzen\nthink, thought = denken\nwrite, wrote = schreiben\nfall, fell = fallen\nswim, swam = schwimmen\nsay, said = sagen\ndrink, drank = trinken",
+   "start": "",
+   "ende": "",
+   "material": "",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-v-frage",
+   "typ": "themen",
+   "fach": "Englisch",
+   "kategorie": "Vokabeln",
+   "titel": "Fragewörter",
+   "beschreibung": "Damit fragst du nach Ort, Zeit, Grund und mehr.\nwhat = was\nwhere = wo, wohin\nwhen = wann\nwhy = warum\nwho = wer\nhow = wie\nwhat time = um wie viel Uhr\nhow many = wie viele\nhow much = wie viel\nwhich = welcher, welche, welches\nwhose = wessen",
+   "start": "",
+   "ende": "",
+   "material": "",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-v-signal",
+   "typ": "themen",
+   "fach": "Englisch",
+   "kategorie": "Vokabeln",
+   "titel": "Signalwörter simple past",
+   "beschreibung": "Wenn du diese Wörter siehst, brauchst du das simple past.\nyesterday = gestern\nthe day before yesterday = vorgestern\nlast week = letzte Woche\nlast Monday = letzten Montag\nlast year = letztes Jahr\ntwo days ago = vor zwei Tagen\nan hour ago = vor einer Stunde\nin 2020 = im Jahr 2020\nthen = dann, damals\nwhen I was little = als ich klein war",
+   "start": "",
+   "ende": "",
+   "material": "",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-v-pron",
+   "typ": "themen",
+   "fach": "Englisch",
+   "kategorie": "Vokabeln",
+   "titel": "Personalpronomen",
+   "beschreibung": "Ich, du, er, sie, es … auf Englisch.\nI = ich\nyou = du, ihr, Sie\nhe = er\nshe = sie (eine Person)\nit = es (auch für Dinge und Tiere)\nwe = wir\nthey = sie (mehrere)",
+   "start": "",
+   "ende": "",
+   "material": "",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-v-detective",
+   "typ": "themen",
+   "fach": "Englisch",
+   "kategorie": "Vokabeln",
+   "titel": "Wörter aus Detective Did",
+   "beschreibung": "Wörter aus den Arbeitsblättern zum simple past.\ndetective = Detektiv, Detektivin\ncase = Fall\nsuspect = Verdächtige, Verdächtiger\nclue = Hinweis, Spur\npolice report = Polizeibericht\nto solve = lösen\nto escape = entkommen, fliehen\nto climb = klettern\nto scream = schreien\nto snore = schnarchen\nto bark = bellen\nto chase = jagen, verfolgen\nto borrow = (sich) ausleihen\ncage = Käfig\ngoose = Gans\nslipper = Hausschuh",
+   "start": "",
+   "ende": "",
+   "material": "",
+   "lehrkraft": ""
+  },
+  {
    "id": "nawi4",
    "typ": "themen",
    "fach": "NaWi",
-   "titel": "Exkurs: Blut, Blutgruppen und Blutspende",
+   "titel": "Blut, Blutgruppen und Blutspende",
    "beschreibung": "Was steckt in einem Tropfen Blut? Bestandteile, Blutgruppen und warum Blutspenden wichtig ist – interaktiv zum Ausprobieren.",
    "start": "",
    "ende": "",
    "material": "Blut – interaktiv|nawi/Blut-interaktiv.html",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "kategorie": "Exkurse"
   },
   {
    "id": "nawi5",
    "typ": "themen",
    "fach": "NaWi",
-   "titel": "Exkurs: Zucker in Getränken",
+   "titel": "Zucker in Getränken",
    "beschreibung": "Wie viel Zucker steckt in Eistee, Saft & Co., wie viel ist am Tag okay und was macht Zucker im Körper?",
    "start": "",
    "ende": "",
    "material": "Zucker in Getränken – interaktiv|nawi/Zucker-in-Getraenken-interaktiv.html",
    "lehrkraft": "",
-   "aktiv": true
+   "aktiv": true,
+   "kategorie": "Exkurse"
   },
   {
    "id": "mxi397bp",
