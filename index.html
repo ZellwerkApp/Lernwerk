@@ -175,6 +175,25 @@ details .card{opacity:.7}
 ol.muted{padding-left:20px;line-height:1.6}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:.88rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.plus{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:25;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a05;font-size:1.9rem;line-height:1;box-shadow:0 8px 20px -8px rgba(168,116,15,.8);display:none}
+.plus.on{display:block}
+@media(min-width:800px){.plus{right:calc(50% - 370px)}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 4px;font-size:.8rem;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.seg button .e{font-size:1.15rem}
+.seg button.on{background:var(--leafbg);border-color:var(--leaf);color:var(--leaf);font-weight:600}
+.files{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.file{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:6px 6px 6px 10px;font-size:.86rem}
+.file b{font-size:.62rem;color:#fff;background:var(--leaf);border-radius:5px;padding:2px 5px}
+.file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file button{border:0;background:none;color:var(--bad);font-size:1.1rem;cursor:pointer;width:32px;height:32px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow .btn{flex:1;min-width:140px}
+.linkrow{display:none;gap:6px;margin-top:8px;flex-wrap:wrap}
+.linkrow.on{display:flex}
+.linkrow input{flex:1;min-width:120px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rgt{display:flex;gap:6px;align-items:flex-start;flex-shrink:0}
+.tag{font-size:.62rem;font-weight:600;color:var(--leaf);border:1px solid var(--leaf);border-radius:5px;padding:0 4px;margin-left:6px;vertical-align:2px}
 footer{text-align:center;font-size:.76rem;color:var(--soft);padding:24px 0 10px}
 footer button{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.76rem;padding:6px}
 @media print{.tabbar,.top,.chips,footer{display:none}.view{display:block!important}body{padding:0}}
@@ -233,6 +252,42 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
   <div class="acts" style="margin-top:14px"><button class="btn ghost" data-close type="button">Schließen</button></div>
 </div></div>
 
+<button class="plus" id="plus" aria-label="Eintragen">＋</button>
+
+<div class="modal" id="mEntry"><div class="sheet">
+  <h3 id="enTitle">Eintragen</h3>
+  <div class="seg" id="enTyp">
+    <button type="button" data-typ="ha"><span class="e">📝</span>Hausaufgabe</button>
+    <button type="button" data-typ="themen"><span class="e">📚</span>Thema</button>
+    <button type="button" data-typ="theken"><span class="e">🧩</span>Lerntheke</button>
+    <button type="button" data-typ="termin"><span class="e">📅</span>Termin</button>
+  </div>
+  <div id="enForm">
+    <label class="fld"><span>Fach</span><input id="enFach" list="fachListe" placeholder="z. B. Biologie" maxlength="40"><datalist id="fachListe"></datalist></label>
+    <label class="fld"><span>Titel</span><input id="enName" maxlength="90"></label>
+    <label class="fld"><span>Beschreibung (optional)</span><textarea id="enDesc" maxlength="800"></textarea></label>
+    <div class="two">
+      <label class="fld"><span id="enStartL">Aufgegeben am</span><input type="date" id="enStart"></label>
+      <label class="fld"><span id="enEndeL">Abgabe bis</span><input type="date" id="enEnde"></label>
+    </div>
+    <div class="fld"><span>Material (optional)</span>
+      <div class="files" id="enFiles"></div>
+      <div class="addrow">
+        <label class="btn ghost sm" style="display:flex;align-items:center;justify-content:center">📎 Datei wählen<input type="file" id="enFile" multiple hidden></label>
+        <button class="btn ghost sm" type="button" id="enLinkBtn">🔗 Link hinzufügen</button>
+      </div>
+      <div class="linkrow" id="enLinkRow"><input id="enLinkName" placeholder="Name, z. B. Erklärvideo"><input id="enLinkUrl" placeholder="https://…" inputmode="url"><button class="btn sm" type="button" id="enLinkAdd">Hinzufügen</button></div>
+    </div>
+    <label class="fld"><span>Lehrkraft (optional)</span><input id="enWho" maxlength="40" placeholder="z. B. Fr. Muster"></label>
+    <div class="acts">
+      <button class="btn del sm" id="enDel" type="button">Löschen</button>
+      <button class="btn ghost" id="enCancel" type="button">Abbrechen</button>
+      <button class="btn gold" id="enSave" type="button">Speichern</button>
+    </div>
+    <p class="muted" id="enMsg"></p>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -247,7 +302,8 @@ const CONFIG = {
   KLASSE: "Klasse 6b",                 // erscheint oben unter dem Titel
   MATERIAL_ORDNER: "material/",
   BALD_FAELLIG_TAGE: 2,
-  GITHUB: {owner:"ZellwerkApp", repo:"Lernwerk", datei:"kalender.json", branch:"main"}
+  GITHUB: {owner:"ZellwerkApp", repo:"Lernwerk", datei:"kalender.json", eintraege:"eintraege.json", branch:"main"},
+  MAX_MB: 20                           // größte Datei, die über die App hochgeladen werden kann
 };
 
 /* Arten von Kalender-Terminen */
@@ -292,7 +348,7 @@ const DEMO_TERMINE = [
 ];
 
 /* ---------- Zustand ---------- */
-let DATA=[], TERMINE=[], TSHA=null, DEMO=false;
+let DATA=[], SHEET=[], APP=[], TERMINE=[], TSHA=null, DEMO=false;
 const S = {tab:"start", fach:"", calY:0, calM:0, sel:null};
 const $ = s => document.querySelector(s);
 const heute = (()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
@@ -356,7 +412,8 @@ const fachOk = f => !S.fach || f===S.fach;
 /* ---------- Bausteine ---------- */
 const leer=(t,i="")=>`<div class="empty">${i?`<span class="big">${i}</span>`:""}${t}</div>`;
 const mats=m=>m.length?`<div class="mats">${m.map(x=>`<a class="mat" href="${esc(x.href)}" target="_blank" rel="noopener"><b>${esc(x.ext)}</b>${esc(x.name)}</a>`).join("")}</div>`:"";
-function karte(e,rechts=""){return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}</div><h3>${esc(e.titel)}</h3></div>${rechts}</div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
+function karte(e,rechts=""){const ed=e.id&&ghTok()?`<button class="edit" data-eedit="${esc(e.id)}" aria-label="Bearbeiten">✎</button>`:"";
+  return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}</div><h3>${esc(e.titel)}</h3></div><div class="rgt">${rechts}${ed}</div></div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
 function haPill(e){if(!e.ende)return"";const t=tage(e.ende);const txt=t===0?"heute":t===1?"morgen":`bis ${fmt(e.ende)}`;return `<span class="pill ${t<=CONFIG.BALD_FAELLIG_TAGE?"soon":""}">${txt}</span>`}
 function terminKarte(t,editable){const a=ARTEN[t.art]||ARTEN.sonstiges;const mehr=+t.b!==+t.d;
   return `<div class="card"><div class="ev" style="--k:${a.k};--kb:${a.kb}">
@@ -455,6 +512,7 @@ function render(){
     return `<button class="tab ${S.tab===k?"on":""}" data-tab="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${n?`<span class="badge">${n}</span>`:""}</button>`}).join("");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+S.tab));
   ({start:vStart,ha:vHA,themen:vThemen,theken:vTheken,kal:vKal})[S.tab]();
+  $("#plus").classList.toggle("on",!!ghTok());
 }
 function go(tab){S.tab=tab;history.replaceState(null,"",tab==="start"?location.pathname:"#"+tab);render();window.scrollTo({top:0})}
 
@@ -503,30 +561,134 @@ async function evSave(del){
   finally{$("#evSave").disabled=$("#evDel").disabled=false}
 }
 function renderGh(){const tok=ghTok(),g=CONFIG.GITHUB;
-  $("#ghBox").innerHTML=tok?`<p class="muted">✓ Du kannst Termine im Kalender eintragen. Sie werden direkt im Repository <b>${esc(g.owner)}/${esc(g.repo)}</b> gespeichert. Der Schlüssel liegt nur auf diesem Gerät.</p><button class="btn ghost sm" id="ghDel" type="button">Schlüssel entfernen</button>`
-  :`<p class="muted">Damit du den Kalender bearbeiten kannst, brauchst du einmalig einen GitHub-Schlüssel – genau wie bei Zellwerk.</p><ol class="muted"><li>Auf github.com einloggen → Profilbild → <b>Settings</b> → <b>Developer settings</b>.</li><li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li><li>Name: „Lernwerk Kalender“ · Ablauf: z. B. 1 Jahr · Resource owner: <b>${esc(g.owner)}</b>.</li><li>Repository access: <b>Only select repositories</b> → <b>${esc(g.repo)}</b>.</li><li>Repository permissions → <b>Contents: Read and write</b>.</li><li><b>Generate token</b>, kopieren und hier einfügen.</li></ol>
+  $("#ghBox").innerHTML=tok?`<p class="muted">✓ Du kannst über den goldenen ＋-Knopf Hausaufgaben, Themen, Lerntheken, Material und Termine eintragen. Sie werden direkt im Repository <b>${esc(g.owner)}/${esc(g.repo)}</b> gespeichert. Der Schlüssel liegt nur auf diesem Gerät.</p><button class="btn ghost sm" id="ghDel" type="button">Schlüssel entfernen</button>`
+  :`<p class="muted">Damit du Einträge, Material und Termine bearbeiten kannst, brauchst du einmalig einen GitHub-Schlüssel – genau wie bei Zellwerk.</p><ol class="muted"><li>Auf github.com einloggen → Profilbild → <b>Settings</b> → <b>Developer settings</b>.</li><li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li><li>Name: „Lernwerk“ · Ablauf: z. B. 1 Jahr · Resource owner: <b>${esc(g.owner)}</b>.</li><li>Repository access: <b>Only select repositories</b> → <b>${esc(g.repo)}</b>.</li><li>Repository permissions → <b>Contents: Read and write</b>.</li><li><b>Generate token</b>, kopieren und hier einfügen.</li></ol>
   <div style="display:flex;gap:8px"><input id="ghIn" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="btn" id="ghSave" type="button">Speichern</button></div>
   <p class="muted">Gib den Schlüssel nicht weiter. Eltern brauchen keinen – sie sehen nur.</p>`}
 
+/* ---------- Eintragen (Hausaufgabe / Thema / Lerntheke) ---------- */
+let EN={typ:"ha",id:null,mats:[],neu:[]};   // mats: [{name, ref}] ref = Dateiname oder URL; neu: [{name, file, pfad}]
+const LBL={ha:["Aufgegeben am","Abgabe bis"],themen:["Beginn","Ende"],theken:["Ab","Bis"]};
+function enTyp(t){
+  if(t==="termin"){$("#mEntry").classList.remove("on");openEvent(null);return}
+  EN.typ=t;document.querySelectorAll("#enTyp button").forEach(b=>b.classList.toggle("on",b.dataset.typ===t));
+  $("#enStartL").textContent=LBL[t][0];$("#enEndeL").textContent=LBL[t][1];
+}
+function openEntry(a){
+  EN={typ:a?a.typ:(S.tab==="themen"?"themen":S.tab==="theken"?"theken":"ha"),id:a?a.id:null,mats:[],neu:[]};
+  if(a)(a.material||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const [n,r]=x.includes("|")?x.split("|").map(t=>t.trim()):[null,x];EN.mats.push({name:n||r.replace(/\.[^.]+$/,""),ref:r})});
+  $("#enTitle").textContent=a?"Eintrag bearbeiten":"Eintragen";
+  $("#enTyp").style.display=a?"none":"";
+  $("#fachListe").innerHTML=[...new Set(DATA.map(e=>e.fach).concat(TERMINE.map(t=>t.fach)))].filter(Boolean).sort().map(f=>`<option value="${esc(f)}">`).join("");
+  $("#enFach").value=a?a.fach:(S.fach||ls("lw_fach")||"");
+  $("#enName").value=a?a.titel:"";$("#enDesc").value=a?(a.beschreibung||""):"";
+  $("#enStart").value=a?(a.start||""):iso(heute);
+  const morgen=new Date(heute);morgen.setDate(morgen.getDate()+(heute.getDay()===5?3:1));
+  $("#enEnde").value=a?(a.ende||""):(EN.typ==="ha"?iso(morgen):"");
+  $("#enWho").value=a?(a.lehrkraft||""):(ls("lw_who")||"");
+  $("#enDel").style.display=a?"":"none";$("#enMsg").textContent="";$("#enLinkRow").classList.remove("on");
+  enTyp(EN.typ);enFiles();$("#mEntry").classList.add("on");
+}
+function enFiles(){
+  const ext=n=>(n.split(".").pop()||"").toUpperCase().slice(0,4);
+  $("#enFiles").innerHTML=EN.mats.map((m,i)=>`<div class="file"><b>${/^https?:/i.test(m.ref)?"LINK":esc(ext(m.ref))}</b><span>${esc(m.name)}</span><button type="button" data-rm="m${i}" aria-label="Entfernen">✕</button></div>`).join("")
+   +EN.neu.map((m,i)=>`<div class="file"><b>${esc(ext(m.file.name))}</b><span>${esc(m.name)} <span class="tag">neu · ${m.file.size<1048576?Math.max(1,Math.round(m.file.size/1024))+" KB":(m.file.size/1048576).toFixed(1)+" MB"}</span></span><button type="button" data-rm="n${i}" aria-label="Entfernen">✕</button></div>`).join("");
+}
+function sauber(n){return n.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^A-Za-z0-9._-]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"").slice(-60)||"datei"}
+function b64Datei(f){return new Promise((ok,err)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>err(new Error("Datei konnte nicht gelesen werden"));r.readAsDataURL(f)})}
+function b64Text(t){const b=new TextEncoder().encode(t);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)}
+
+/* Ein Commit mit allen Dateien (Git Data API) */
+async function commitDateien(dateien,nachricht,info){
+  const tok=ghTok(); if(!tok) throw new Error("Kein Schlüssel eingerichtet");
+  const {owner,repo,branch}=CONFIG.GITHUB, base=`https://api.github.com/repos/${owner}/${repo}/git`;
+  const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+  const call=async(url,opt={})=>{const r=await fetch(url,{headers:H,cache:"no-store",...opt});if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error(r.status===401||r.status===403?"Schlüssel ungültig oder ohne Schreibrecht":r.status===413?"Datei zu groß":(j.message||"HTTP "+r.status));e.status=r.status;throw e}return r.json()};
+  const blobs=[];
+  for(const d of dateien){
+    if(d.loeschen){blobs.push({path:d.pfad,mode:"100644",type:"blob",sha:null});continue}
+    info&&info(`Lade hoch: ${d.pfad.split("/").pop()} …`);
+    const b=await call(base+"/blobs",{method:"POST",body:JSON.stringify({content:d.b64,encoding:"base64"})});
+    blobs.push({path:d.pfad,mode:"100644",type:"blob",sha:b.sha});
+  }
+  for(let versuch=0;versuch<2;versuch++){
+    const ref=await call(`${base}/ref/heads/${branch}`), head=ref.object.sha;
+    const c=await call(`${base}/commits/${head}`);
+    const t=await call(base+"/trees",{method:"POST",body:JSON.stringify({base_tree:c.tree.sha,tree:blobs})});
+    const n=await call(base+"/commits",{method:"POST",body:JSON.stringify({message:nachricht,tree:t.sha,parents:[head]})});
+    try{await call(`${base}/refs/heads/${branch}`,{method:"PATCH",body:JSON.stringify({sha:n.sha})});return}
+    catch(e){if(e.status!==422||versuch)throw e}
+  }
+}
+async function enSave(del){
+  const titel=$("#enName").value.trim(), fach=$("#enFach").value.trim();
+  if(!del&&(!titel||!fach)){$("#enMsg").textContent="Bitte Fach und Titel ausfüllen.";return}
+  const st=$("#enStart").value, en=$("#enEnde").value;
+  if(!del&&st&&en&&en<st){$("#enMsg").textContent="Das Ende liegt vor dem Beginn.";return}
+  const zuGross=EN.neu.find(m=>m.file.size>CONFIG.MAX_MB*1048576);
+  if(zuGross){$("#enMsg").textContent=`„${zuGross.file.name}“ ist größer als ${CONFIG.MAX_MB} MB. Bitte als Link eintragen (z. B. Dropbox).`;return}
+  const alt=APP.find(a=>a.id===EN.id), dateien=[], stempel=iso(new Date()).replace(/-/g,"");
+  try{
+    $("#enSave").disabled=$("#enDel").disabled=true;
+    const neuRefs=[];
+    if(!del)for(const m of EN.neu){const name=`${stempel}-${Math.random().toString(36).slice(2,5)}-${sauber(m.file.name)}`;
+      $("#enMsg").textContent=`Lese ${m.file.name} …`;dateien.push({pfad:CONFIG.MATERIAL_ORDNER+name,b64:await b64Datei(m.file)});neuRefs.push({name:m.name,ref:name})}
+    const mats=del?[]:EN.mats.concat(neuRefs);
+    // hochgeladene Dateien, die nicht mehr gebraucht werden, mit entfernen
+    if(alt){const vorher=(alt.material||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.includes("|")?x.split("|")[1].trim():x).filter(r=>!/^https?:/i.test(r)&&/^\d{8}-/.test(r));
+      const jetzt=new Set(mats.map(m=>m.ref)), anderswo=new Set(APP.filter(a=>a.id!==EN.id).flatMap(a=>(a.material||"").split(/[;\n]+/).map(x=>x.includes("|")?x.split("|")[1].trim():x.trim())));
+      vorher.filter(r=>!jetzt.has(r)&&!anderswo.has(r)).forEach(r=>dateien.push({pfad:CONFIG.MATERIAL_ORDNER+r,loeschen:true}))}
+    let neuApp;
+    if(del) neuApp=APP.filter(a=>a.id!==EN.id);
+    else{const obj={id:EN.id||Date.now().toString(36),typ:EN.typ,fach,titel,beschreibung:$("#enDesc").value.trim(),start:st,ende:en,material:mats.map(m=>`${m.name}|${m.ref}`).join("; "),lehrkraft:$("#enWho").value.trim()};
+      neuApp=EN.id?APP.map(a=>a.id===EN.id?obj:a):APP.concat(obj);
+      ls("lw_fach",fach);ls("lw_who",obj.lehrkraft)}
+    dateien.push({pfad:CONFIG.GITHUB.eintraege,b64:b64Text(JSON.stringify({format:"lernwerk-eintraege",v:1,aktualisiert:iso(new Date()),eintraege:neuApp},null,1))});
+    await commitDateien(dateien,`${del?"Gelöscht":EN.id?"Geändert":"Neu"}: ${TYPTXT[EN.typ]} ${fach} – ${titel||(alt&&alt.titel)||""}`,t=>$("#enMsg").textContent=t);
+    APP=neuApp;mischen();$("#mEntry").classList.remove("on");
+    if(!del)S.tab=EN.typ; render();
+    toast(del?"Gelöscht.":EN.neu.length?"Gespeichert. Neue Dateien sind für Eltern nach einigen Minuten abrufbar.":"Gespeichert – Eltern sehen es in wenigen Minuten.");
+  }catch(err){$("#enMsg").textContent="Nicht gespeichert: "+err.message}
+  finally{$("#enSave").disabled=$("#enDel").disabled=false}
+}
+$("#plus").onclick=()=>S.tab==="kal"?openEvent(null):openEntry(null);
+$("#enTyp").addEventListener("click",e=>{const b=e.target.closest("[data-typ]");if(b)enTyp(b.dataset.typ)});
+$("#enFile").addEventListener("change",e=>{[...e.target.files].forEach(f=>EN.neu.push({name:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),file:f}));e.target.value="";enFiles()});
+$("#enFiles").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const i=+b.dataset.rm.slice(1);(b.dataset.rm[0]==="m"?EN.mats:EN.neu).splice(i,1);enFiles()});
+$("#enLinkBtn").onclick=()=>{$("#enLinkRow").classList.toggle("on");$("#enLinkUrl").focus()};
+$("#enLinkAdd").onclick=()=>{let u=$("#enLinkUrl").value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u="https://"+u;
+  EN.mats.push({name:$("#enLinkName").value.trim().replace(/[|;]/g," ")||u.replace(/^https?:\/\/(www\.)?/,"").split("/")[0],ref:u});$("#enLinkName").value=$("#enLinkUrl").value="";$("#enLinkRow").classList.remove("on");enFiles()};
+$("#enCancel").onclick=()=>$("#mEntry").classList.remove("on");
+$("#enSave").onclick=()=>enSave(false);
+$("#enDel").onclick=()=>{if(confirm("Diesen Eintrag wirklich löschen?"))enSave(true)};
+
 /* ---------- Laden ---------- */
-async function ladeTermine(){
-  const {owner,repo,datei,branch}=CONFIG.GITHUB; const tok=ghTok();
+async function ladeJson(datei){
+  const {owner,repo,branch}=CONFIG.GITHUB; const tok=ghTok();
   try{
     if(tok){const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${datei}?ref=${branch}`,{headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},cache:"no-store"});
-      if(r.ok){const j=await r.json();TSHA=j.sha;const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0)));return JSON.parse(txt).termine||[]}}
-    const r=await fetch(datei+"?t="+Date.now(),{cache:"no-store"}); if(r.ok) return (await r.json()).termine||[];
+      if(r.ok){const j=await r.json();const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0)));return {json:JSON.parse(txt),sha:j.sha}}}
+    const r=await fetch(datei+"?t="+Date.now(),{cache:"no-store"}); if(r.ok) return {json:await r.json(),sha:null};
   }catch(e){}
-  return [];
+  return {json:{},sha:null};
 }
+async function ladeTermine(){const r=await ladeJson(CONFIG.GITHUB.datei);if(r.sha)TSHA=r.sha;return r.json.termine||[]}
+async function ladeEintraege(){return (await ladeJson(CONFIG.GITHUB.eintraege)).json.eintraege||[]}
+const TYPTXT={ha:"Hausaufgabe",themen:"Thema",theken:"Lerntheke"};
+function vonApp(a){return {id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
+function mischen(){DATA=SHEET.concat(APP.map(vonApp))}
 async function start(){
   document.title=CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.KLASSE;
   const h=location.hash.slice(1); if(TABS.some(t=>t[0]===h)) S.tab=h;
   render();
-  let csv; DEMO=!CONFIG.SHEET_CSV_URL;
-  if(DEMO){csv=DEMO_CSV;$("#status").innerHTML=`<div class="banner">Demo-Modus: In <code>index.html</code> bei <code>SHEET_CSV_URL</code> den Link zum veröffentlichten Google Sheet eintragen.</div>`}
+  APP=await ladeEintraege();
+  let csv; DEMO=!CONFIG.SHEET_CSV_URL&&!APP.length&&!ghTok();
+  if(!CONFIG.SHEET_CSV_URL&&!DEMO) csv="";
+  else if(DEMO){csv=DEMO_CSV;$("#status").innerHTML=`<div class="banner">Demo-Modus: In <code>index.html</code> bei <code>SHEET_CSV_URL</code> den Link zum veröffentlichten Google Sheet eintragen.</div>`}
   else try{const r=await fetch(CONFIG.SHEET_CSV_URL+(CONFIG.SHEET_CSV_URL.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw new Error("HTTP "+r.status);csv=await r.text();if(/^\s*</.test(csv))throw new Error("kein CSV")}
   catch(err){$("#status").innerHTML=`<div class="banner bad">Hausaufgaben und Themen konnten gerade nicht geladen werden. Bitte später noch einmal öffnen.</div>`;csv=""}
-  try{DATA=csv?parseCSV(csv):[]}catch(e){DATA=[]}
+  try{SHEET=csv?parseCSV(csv):[]}catch(e){SHEET=[]}
+  mischen();
   let t=await ladeTermine(); if(!t.length&&DEMO&&!ghTok()) t=DEMO_TERMINE;
   TERMINE=t.map(normTermin).filter(x=>x.d).sort((a,b)=>a.d-b.d);
   render();
@@ -535,7 +697,8 @@ async function start(){
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
-  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-close]"); if(!x)return;
+  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-close]"); if(!x)return;
+  if(x.dataset.eedit){openEntry(APP.find(a=>a.id===x.dataset.eedit));return}
   if(x.dataset.tab)go(x.dataset.tab);
   else if(x.dataset.go)go(x.dataset.go);
   else if(x.dataset.f!==undefined){S.fach=x.dataset.f;render()}
@@ -554,8 +717,8 @@ $("#evDel").onclick=()=>{if(confirm("Diesen Termin wirklich löschen?"))evSave(t
 $("#openTeacher").onclick=()=>{renderGh();$("#mTeacher").classList.add("on")};
 $("#ghBox").addEventListener("click",async e=>{
   if(e.target.id==="ghSave"){const v=$("#ghIn").value.trim();if(!/^(github_pat_|ghp_)/.test(v)){toast("Ein GitHub-Schlüssel beginnt mit „github_pat_“.");return}
-    ls(GH_K,v);renderGh();$("#mTeacher").classList.remove("on");toast("Eingerichtet – im Kalender kannst du jetzt Termine eintragen.");
-    const t=await ladeTermine();TERMINE=t.map(normTermin).filter(x=>x.d).sort((a,b)=>a.d-b.d);go("kal")}
+    ls(GH_K,v);renderGh();$("#mTeacher").classList.remove("on");
+    $("#status").innerHTML="";S.tab="start";await start();toast("Eingerichtet – mit ＋ trägst du jetzt alles ein.")}
   if(e.target.id==="ghDel"){ls(GH_K,null);renderGh();render()}
 });
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==S.tab){S.tab=h;render()}});
