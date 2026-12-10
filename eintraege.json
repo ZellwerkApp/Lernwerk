@@ -224,6 +224,17 @@
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
    "lehrkraft": "Herr Calis"
+  },
+  {
+   "id": "mxi3qb5c",
+   "typ": "themen",
+   "fach": "Mathe",
+   "titel": "Brüche am Zahlenstrahl",
+   "beschreibung": "",
+   "start": "2026-12-10",
+   "ende": "",
+   "material": "Erklärvideo|https://youtu.be/AbGQtqLotwY?si=Td-vcT2QrCrUuVA5",
+   "lehrkraft": "Herr Calis"
   }
  ]
 }
