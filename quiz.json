@@ -1,0 +1,76 @@
+{
+ "format": "lernwerk-quiz",
+ "v": 1,
+ "quiz": {
+  "nawi1": [
+   {"f": "Wie viele Knochen hat ein Erwachsener ungefähr?", "a": ["ca. 206", "ca. 50", "ca. 100", "ca. 500"], "e": "Ein Erwachsener hat etwa 206 Knochen. Babys haben mehr, weil manche Knochen erst später zusammenwachsen."},
+   {"f": "Welche drei Aufgaben hat das Skelett?", "a": ["Stützen, Schützen, Bewegen", "Atmen, Verdauen, Denken", "Sehen, Hören, Riechen", "Wärmen, Kühlen, Speichern"], "e": "Das Skelett stützt den Körper, schützt Organe (z. B. Schädel → Gehirn) und ermöglicht Bewegung."},
+   {"f": "Welcher ist der größte Knochen im Körper?", "a": ["Oberschenkelknochen", "Oberarmknochen", "Brustbein", "Schädel"], "e": "Der Oberschenkelknochen ist der größte. Der kleinste ist der Steigbügel im Ohr (etwa 3 mm)."},
+   {"f": "Welches Gelenk ist ein Kugelgelenk?", "a": ["Schultergelenk", "Fingergelenk", "Zehengelenk", "Gelenk zwischen Kiefer und Schädel"], "e": "Beim Kugelgelenk sitzt ein runder Gelenkkopf in einer Pfanne. So kann sich der Arm in alle Richtungen bewegen."},
+   {"f": "Mit welchem Gelenk kann sich der Daumen in zwei Richtungen bewegen?", "a": ["Sattelgelenk", "Kugelgelenk", "Scharniergelenk", "Gar keinem – der Daumen ist fest"], "e": "Das Daumengelenk ist ein Sattelgelenk: Die Gelenkflächen sehen aus wie zwei Sättel, die ineinanderpassen."},
+   {"f": "Was liegt im Gelenkspalt und lässt die Knochen fast ohne Reibung gleiten?", "a": ["Gelenkschmiere", "Blut", "Luft", "Sehnen"], "e": "Die Gelenkschmiere wirkt wie Öl in einem Fahrradlager. Gebildet wird sie von der Gelenkkapsel."},
+   {"f": "Warum braucht ein Gelenk zwei Muskeln (Beuger und Strecker)?", "a": ["Muskeln können nur ziehen, nicht drücken.", "Damit einer Pause machen kann.", "Weil ein Muskel zu schwach ist.", "Damit das Gelenk warm bleibt."], "e": "Ein Muskel kann sich nur zusammenziehen. Für die Gegenbewegung braucht es einen Gegenspieler (Antagonist)."},
+   {"f": "Du beugst den Arm. Welcher Muskel zieht sich zusammen?", "a": ["Bizeps", "Trizeps", "Wadenmuskel", "Bauchmuskel"], "e": "Der Bizeps ist der Beuger am Oberarm, der Trizeps auf der Rückseite ist der Strecker."}
+  ],
+  "nawi2": [
+   {"f": "Was haben alle Wirbeltiere gemeinsam?", "a": ["Ein Innenskelett mit Schädel und Wirbelsäule", "Ein Außenskelett aus Chitin", "Federn", "Sie leben alle im Wasser"], "e": "Alle Wirbeltiere haben ein Innenskelett mit Schädel und Wirbelsäule – daher der Name."},
+   {"f": "In wie viele Klassen teilt man die Wirbeltiere ein?", "a": ["5", "3", "7", "10"], "e": "Fische, Amphibien, Reptilien, Vögel und Säugetiere."},
+   {"f": "Zu welcher Klasse gehört der Wal?", "a": ["Säugetiere", "Fische", "Amphibien", "Reptilien"], "e": "Wale atmen mit Lungen und säugen ihre Jungen mit Milch. Sie sehen nur aus wie Fische."},
+   {"f": "Zu welcher Klasse gehört die Fledermaus?", "a": ["Säugetiere", "Vögel", "Reptilien", "Amphibien"], "e": "Fledermäuse haben Fell und säugen ihre Jungen. Ihre Flügel sind Haut zwischen langen Fingerknochen."},
+   {"f": "Zu welcher Klasse gehört der Frosch?", "a": ["Amphibien", "Reptilien", "Fische", "Säugetiere"], "e": "Frösche sind Amphibien (Lurche): Sie leben im Wasser und an Land und haben eine feuchte, nackte Haut."},
+   {"f": "Junge Frösche (Kaulquappen) atmen mit …", "a": ["Kiemen", "Lungen", "dem Schnabel", "Tracheen"], "e": "Kaulquappen leben im Wasser und atmen mit Kiemen. Erst der erwachsene Frosch hat Lungen."},
+   {"f": "Welche Klasse hat trockene Haut mit Hornschuppen und legt Eier an Land?", "a": ["Reptilien", "Amphibien", "Fische", "Säugetiere"], "e": "Reptilien wie Eidechsen, Schlangen und Schildkröten haben Hornschuppen und legen Eier mit fester Schale an Land."},
+   {"f": "Menschenarm, Vogelflügel und Walflosse sehen verschieden aus. Was haben sie gemeinsam?", "a": ["Den gleichen Grundbauplan der Knochen", "Sie sind gleich lang", "Sie haben alle Federn", "Gar nichts"], "e": "Oberarmknochen, Elle und Speiche, Handwurzel und Finger – alle Wirbeltiere haben denselben Bauplan, nur verschieden geformt."}
+  ],
+  "nawi3": [
+   {"f": "Was fehlt allen Wirbellosen?", "a": ["Die Wirbelsäule", "Die Beine", "Der Kopf", "Die Muskeln"], "e": "Wirbellose haben keine Wirbelsäule. Trotzdem haben sie Muskeln und viele auch Beine."},
+   {"f": "Wie viele von 100 Tierarten sind ungefähr Wirbellose?", "a": ["etwa 95", "etwa 50", "etwa 10", "etwa 25"], "e": "Wirbellose sind die größte Gruppe im Tierreich: Etwa 95 von 100 Tierarten gehören dazu."},
+   {"f": "Wie viele Beine hat ein Insekt?", "a": ["6", "8", "4", "10"], "e": "Insekten haben 6 Beine. Spinnen haben 8 – sie sind keine Insekten, sondern Spinnentiere."},
+   {"f": "Aus wie vielen Abschnitten besteht der Körper eines Insekts?", "a": ["3 (Kopf, Brust, Hinterleib)", "2", "1", "5"], "e": "Kopf, Brust und Hinterleib. Die Beine sitzen an der Brust."},
+   {"f": "Zu welcher Gruppe gehört die Weinbergschnecke?", "a": ["Weichtiere", "Insekten", "Ringelwürmer", "Wirbeltiere"], "e": "Schnecken gehören zu den Weichtieren – genau wie Muscheln und Tintenfische."},
+   {"f": "Der Regenwurm hat keine Knochen. Was stützt seinen Körper?", "a": ["Die Flüssigkeit in seinem Körper (Hydroskelett)", "Ein Panzer aus Chitin", "Kleine Knochen in der Haut", "Gar nichts"], "e": "Flüssigkeit lässt sich nicht zusammendrücken. Zusammen mit Ring- und Längsmuskeln wirkt sie wie ein Skelett."},
+   {"f": "Warum müssen sich Insekten häuten?", "a": ["Ihr Panzer wächst nicht mit.", "Ihnen wird zu warm.", "Der Panzer wird schmutzig.", "Sie wollen die Farbe wechseln."], "e": "Der Chitinpanzer ist fest und wächst nicht mit. Zum Wachsen muss das Insekt ihn abstreifen."},
+   {"f": "Ei → Raupe → ? → Schmetterling. Was fehlt?", "a": ["Puppe", "Kaulquappe", "Larve mit Flügeln", "Nichts, das ist vollständig"], "e": "Das ist die vollständige Verwandlung (Metamorphose). Das Puppenstadium gibt es nur bei ihr."}
+  ],
+  "nawi4": [
+   {"f": "Wie viel Blut hat ein Erwachsener ungefähr im Körper?", "a": ["5–6 Liter", "1 Liter", "20 Liter", "ein Glas voll"], "e": "Ein Erwachsener hat 5–6 Liter Blut, ein Kind in der 6. Klasse etwa 3 Liter."},
+   {"f": "Was transportieren die roten Blutkörperchen?", "a": ["Sauerstoff", "Krankheitserreger", "Knochen", "Luftblasen"], "e": "Sie bringen Sauerstoff von der Lunge zu allen Körperteilen."},
+   {"f": "Was machen die weißen Blutkörperchen?", "a": ["Sie bekämpfen Krankheitserreger.", "Sie färben das Blut rot.", "Sie verschließen Wunden.", "Sie transportieren Zucker."], "e": "Weiße Blutkörperchen sind die „Polizei“ des Körpers."},
+   {"f": "Was machen die Blutplättchen?", "a": ["Sie verschließen Wunden.", "Sie transportieren Sauerstoff.", "Sie bilden Knochen.", "Sie bekämpfen Bakterien."], "e": "Wenn du dich schneidest, verschließen die Blutplättchen die Wunde."},
+   {"f": "Welche Blutgruppen gibt es?", "a": ["A, B, AB und 0", "1, 2, 3 und 4", "rot, blau und grün", "nur A und B"], "e": "Die Blutgruppen A, B und 0 hat Karl Landsteiner 1901 entdeckt."},
+   {"f": "Was passiert, wenn jemand Blut bekommt, das nicht passt?", "a": ["Die Blutkörperchen verklumpen – das ist lebensgefährlich.", "Gar nichts.", "Die Blutgruppe ändert sich.", "Man wird schneller gesund."], "e": "Die Antikörper erkennen das fremde Blut und greifen es an. Deshalb wird vorher genau geprüft."},
+   {"f": "Welche Blutgruppe passt im Notfall zu fast allen Menschen?", "a": ["0 negativ", "AB positiv", "A positiv", "B negativ"], "e": "0 negativ hat keines der Merkmale A, B oder Rhesus. Darum wird sie besonders dringend gebraucht."},
+   {"f": "Ab welchem Alter darf man Blut spenden?", "a": ["ab 18 Jahren", "ab 12 Jahren", "ab 16 Jahren", "in jedem Alter"], "e": "Spenden darf, wer mindestens 18 Jahre alt ist, mindestens 50 kg wiegt und gesund ist."}
+  ],
+  "nawi5": [
+   {"f": "Wie viel Zucker steckt ungefähr in einem Zuckerwürfel?", "a": ["3 g", "10 g", "1 kg", "0,1 g"], "e": "1 Zuckerwürfel ≈ 3 g Zucker. Damit kannst du Angaben auf der Packung leicht umrechnen."},
+   {"f": "Wie viele Zuckerwürfel freien Zucker sind höchstens am Tag okay?", "a": ["17 (besser nur 8)", "50", "100", "beliebig viele"], "e": "Höchstens etwa 50 g (17 Würfel), noch besser 25 g (8 Würfel)."},
+   {"f": "Wie viele Zuckerwürfel stecken in einer 0,5-l-Packung Pfirsich-Eistee?", "a": ["etwa 15", "etwa 2", "etwa 5", "gar keiner"], "e": "Eine Packung Eistee hat etwa 15 Würfel – fast das ganze Tageslimit."},
+   {"f": "Zählt der Zucker in einem ganzen Apfel zum „freien Zucker“?", "a": ["Nein", "Ja"], "e": "Zucker in ganzem Obst zählt nicht. Zucker aus Saft, Honig und Sirup aber schon."},
+   {"f": "Ist Apfelsaft ein Zuckergetränk?", "a": ["Ja, auch wenn der Zucker aus dem Obst kommt.", "Nein, Saft ist immer gesund.", "Nur wenn Zucker zugesetzt ist."], "e": "Saft hat viel Zucker (etwa 10 g pro 100 ml). Er zählt zum freien Zucker."},
+   {"f": "Welches Wort auf einer Zutatenliste ist Zucker?", "a": ["Glukosesirup", "Zitronensäure", "Kohlensäure", "Wasser"], "e": "Detektiv-Tipp: Wörter, die auf -ose oder -sirup enden, sind meist Zucker."},
+   {"f": "Wie entsteht Karies?", "a": ["Bakterien fressen Zucker, dabei entsteht Säure, die den Zahnschmelz auflöst.", "Zucker macht die Zähne weich.", "Vom Zähneputzen.", "Durch zu kaltes Wasser."], "e": "Am schädlichsten ist es, den ganzen Vormittag an etwas Süßem zu nippen. Wasser trinken und Zähne putzen schützt."},
+   {"f": "Eine Dose Limo (330 ml) hat 7,6 g Zucker pro 100 ml. Wie viele Würfel sind das ungefähr?", "a": ["etwa 8", "etwa 2", "etwa 25", "etwa 76"], "e": "3,3 × 7,6 g ≈ 25 g Zucker. 25 g : 3 g ≈ 8 Würfel."}
+  ],
+  "eng1": [
+   {"f": "Simple past von go:", "t": ["went"], "e": "go → went. go ist ein unregelmäßiges Verb (ein „Rebell“)."},
+   {"f": "Simple past von eat:", "t": ["ate"], "e": "eat → ate"},
+   {"f": "Simple past von stop:", "t": ["stopped"], "e": "Kurzer Vokal + ein Konsonant am Ende → Konsonant verdoppeln: stop → stopped"},
+   {"f": "Simple past von cry:", "t": ["cried"], "e": "Konsonant + y → -ied: cry → cried (aber: play → played)"},
+   {"f": "Did you ___ the pizza?", "a": ["eat", "ate", "eats", "eaten"], "e": "Nach did kommt immer die Grundform: Did you eat …?"},
+   {"f": "Yesterday they ___ at home.", "a": ["were", "was", "are", "did"], "e": "was für I, he, she, it – were für you, we, they."},
+   {"f": "Welches Wort ist ein Signalwort für das simple past?", "a": ["yesterday", "every day", "always", "now"], "e": "yesterday, last week, two days ago, in 2020 → simple past."},
+   {"f": "Did Kevin go into the kitchen? (✓)", "a": ["Yes, he did.", "Yes, he went.", "Yes, he does.", "Yes, he do."], "e": "Kurzantwort: Yes, + Person + did. / No, + Person + didn't."}
+  ],
+  "eng2": [
+   {"f": "Was heißt „we“ auf Deutsch?", "a": ["wir", "ihr", "sie", "uns"], "e": "we = wir"},
+   {"f": "Welches Pronomen benutzt du für „der Tisch“?", "a": ["it", "he", "she", "they"], "e": "Für Dinge und Tiere benutzt man it – auch wenn es im Deutschen „der“ oder „die“ heißt."},
+   {"f": "He ___ football every day.", "a": ["plays", "play", "playing", "is play"], "e": "He, she, it – das s muss mit!"},
+   {"f": "she + watch →", "t": ["watches", "she watches"], "e": "Nach s, sh, ch, x und o kommt -es: watch → watches"},
+   {"f": "he + try →", "t": ["tries", "he tries"], "e": "Konsonant + y → -ies: try → tries"},
+   {"f": "She ___ a dog.", "a": ["has", "have", "haves", "is have"], "e": "have wird bei he, she, it zu has."},
+   {"f": "I ___ eleven years old.", "a": ["am", "is", "are", "be"], "e": "I am – you are – he/she/it is – we/you/they are"},
+   {"f": "Yesterday she ___ (play) tennis.", "a": ["played", "playeds", "plays", "playing"], "e": "Im simple past gibt es kein extra s – die Form ist für alle Personen gleich."}
+  ]
+ }
+}
