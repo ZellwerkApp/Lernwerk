@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2e4d">
+<title>Gleicher Bauplan – verschiedene Aufgaben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f3f6fa,#0e1319);--card:light-dark(#ffffff,#161e27);--ink:light-dark(#14212e,#e5edf5);
+  --soft:light-dark(#5a6878,#a5b3c2);--line:light-dark(#d9e2ec,#2a3746);--leaf:light-dark(#1d5f93,#8cc2ef);
+  --leafbg:light-dark(#e3eef8,#1a2b3d);--ok:light-dark(#237a4b,#7fd4a3);--okbg:light-dark(#e1f3e8,#16301f);
+  --bad:light-dark(#b3261e,#f2867f);--badbg:light-dark(#fbe7e5,#3a1d1b);--amber:light-dark(#a8740f,#e8b84e);--amberbg:light-dark(#fbf1d6,#3a2f14);
+  --gold:#e3b04b;--gold2:#f6dc95;--forest:#0f2e4d;--forest2:#1d5f93;
+  --ober:#E4572E;--unter:#3A7BD5;--hw:#E8B02E;--fi:#3E9E55;--bone:light-dark(#fffdf7,#f3efe4);--out:#2b2b2b;
+  --serif:Fraunces,Georgia,serif;--sans:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45;font-size:16px;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit}
+.top{background:linear-gradient(120deg,var(--forest),var(--forest2));border-bottom:3px solid var(--gold);color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;flex-shrink:0}
+.top a{color:#cfe0f0;text-decoration:none;font-size:.85rem}
+.top .t{font-family:var(--serif);color:var(--gold2);font-size:1.05rem;flex:1;text-align:center}
+.top .n{font-size:.8rem;color:#cfe0f0;min-width:44px;text-align:right}
+.prog{height:4px;background:rgba(15,46,77,.15);flex-shrink:0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.stage{flex:1;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;overflow-y:auto;padding:18px 16px 30px;opacity:0;pointer-events:none;transform:translateX(30px);transition:opacity .3s,transform .3s}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.slide.prev{transform:translateX(-30px)}
+.in{max-width:720px;margin:0 auto}
+h1{font-family:var(--serif);font-size:1.9rem;line-height:1.15;margin:8px 0 10px;color:var(--leaf)}
+h2{font-family:var(--serif);font-size:1.45rem;line-height:1.2;margin:4px 0 6px;color:var(--leaf)}
+.kick{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+p{margin:6px 0}
+.lead{font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 2px 10px -6px rgba(15,46,77,.25)}
+.merk{background:linear-gradient(135deg,var(--forest),#1b5385);color:#fff;border-radius:18px;padding:16px;margin:12px 0}
+.merk b.g{color:var(--gold2)}
+.merk .h{font-family:var(--serif);color:var(--gold2);font-size:1.1rem;margin-bottom:4px}
+.hint{font-size:.85rem;color:var(--soft)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.col{flex:1;min-width:220px}
+svg.limb{width:100%;max-width:230px;height:auto;display:block;margin:0 auto}
+svg.limb .b{cursor:pointer;transition:opacity .2s}
+.dim .b{opacity:.25}.dim .b.hl{opacity:1}
+.mono .b line.f{stroke:var(--bone)!important}.mono .b circle.f{fill:var(--bone)!important}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.lg{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 9px;cursor:pointer;font-size:.85rem;text-align:left;min-height:44px}
+.lg i{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+.lg.on{border-color:var(--ink);font-weight:600}
+.info{min-height:52px;border-radius:12px;background:var(--leafbg);color:var(--leaf);padding:10px 12px;font-size:.92rem;margin-top:8px}
+.formula{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.formula div{flex:1;min-width:68px;max-width:120px;border-radius:14px;padding:10px 6px;text-align:center;color:#fff}
+.formula b{display:block;font-family:var(--serif);font-size:1.7rem;line-height:1}
+.formula span{font-size:.72rem}
+.tiere{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.tiere::-webkit-scrollbar{display:none}
+.tier{flex-shrink:0;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 13px;cursor:pointer;min-height:42px;font-size:.9rem}
+.tier.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmp{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:14px;align-items:center}
+@media(max-width:520px){.cmp{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;border-radius:8px;padding:3px 9px;background:var(--amberbg);color:var(--amber);margin:2px 4px 2px 0}
+.tgl{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;font-size:.8rem;cursor:pointer;min-height:36px}
+.zu{display:flex;flex-direction:column;gap:8px}
+.zrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 10px}
+.zrow .nm{font-weight:600;min-width:86px}
+.zrow .opts{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.opt{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:.85rem;min-height:38px}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.pc .em{font-size:2.3rem;line-height:1.1}
+.pc b{display:block;margin:4px 0 2px}
+.pc small{color:var(--soft);font-size:.8rem;display:block}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vs div{border-radius:12px;padding:10px;font-size:.88rem}
+.vs .g{background:var(--okbg);color:var(--ok)}.vs .a{background:var(--badbg);color:var(--bad)}
+.reveal{border:1px dashed var(--leaf);background:var(--leafbg);color:var(--leaf);border-radius:12px;padding:10px;cursor:pointer;width:100%;font-weight:600;min-height:44px;margin-top:8px}
+.q{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.q .t{font-weight:600;margin-bottom:6px}
+.q .fb{font-size:.85rem;margin-top:6px;display:none}.q .fb.on{display:block}
+.score{text-align:center;font-family:var(--serif);font-size:1.4rem;color:var(--leaf);margin:8px 0}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);flex-shrink:0}
+.nb{min-height:48px;border-radius:14px;border:0;padding:0 18px;font-weight:600;cursor:pointer}
+.nb.p{background:var(--bg);border:1px solid var(--line)}
+.nb.n{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a05;margin-left:auto}
+.nb:disabled{opacity:.35}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;background:var(--line);padding:0;cursor:pointer}
+.dots button.on{background:var(--leaf);width:22px;border-radius:5px}
+.big{font-size:3.2rem;text-align:center;margin:6px 0}
+</style>
+</head>
+<body>
+<header class="top"><a href="../../#themen">‹ Lernwerk</a><span class="t">Skelett & Gliedmaßen</span><span class="n" id="nr"></span></header>
+<div class="prog"><i id="pg"></i></div>
+<main class="stage" id="stage">
+
+<!-- 1 Titel -->
+<section class="slide"><div class="in">
+  <div class="big">🦴🦇🐋</div>
+  <div class="kick">NaWi · Klasse 6</div>
+  <h1>Gleicher Bauplan – verschiedene Aufgaben</h1>
+  <p class="lead">Dein Arm, der Flügel einer Fledermaus und die Flosse eines Wals sehen total verschieden aus. Und doch steckt in allen dreien fast dasselbe Skelett. Wie kann das sein?</p>
+  <div class="card"><b>Das lernst du hier:</b>
+    <p>① Welche Knochen in deinem Arm stecken<br>② Den Grundbauplan „1 – 2 – viele – 5“<br>③ Wie Tiere diesen Bauplan nutzen<br>④ Gleiche Aufgabe, anderer Bau – die Analogie</p></div>
+  <p class="hint">Weiter mit dem Pfeil unten oder durch Wischen.</p>
+</div></section>
+
+<!-- 2 Armskelett Mensch -->
+<section class="slide"><div class="in">
+  <div class="kick">① Wiederholung</div>
+  <h2>Das Skelett deines Arms</h2>
+  <p>Tippe auf einen Knochen oder auf die Farben darunter.</p>
+  <div class="row"><div class="col"><svg class="limb" id="armMensch" viewBox="0 0 200 270"></svg></div>
+  <div class="col"><div class="legend" id="lgMensch"></div><div class="info" id="infoMensch">Tippe auf einen Knochen …</div></div></div>
+</div></section>
+
+<!-- 3 Grundbauplan -->
+<section class="slide"><div class="in">
+  <div class="kick">② Der Grundbauplan</div>
+  <h2>1 – 2 – viele – 5</h2>
+  <p>Alle Wirbeltiere mit Armen, Flügeln, Flossen oder Vorderbeinen haben denselben Grundbauplan:</p>
+  <div class="formula">
+    <div style="background:var(--ober)"><b>1</b><span>Oberarm­knochen</span></div>
+    <div style="background:var(--unter)"><b>2</b><span>Unterarm­knochen (Elle, Speiche)</span></div>
+    <div style="background:var(--hw);color:#3a2a05"><b>viele</b><span>Handwurzel­knochen</span></div>
+    <div style="background:var(--fi)"><b>5</b><span>Finger (Mittelhand + Finger­glieder)</span></div>
+  </div>
+  <div class="merk"><div class="h">Merksatz</div>Von der Schulter bis zu den Fingerspitzen: <b class="g">1 – 2 – viele – 5</b>. Diese Reihenfolge bleibt immer gleich. Nur Länge, Dicke und Anzahl der Knochen ändern sich.</div>
+  <p class="hint">Achtung: Bei manchen Tieren sind Knochen verwachsen oder es fehlen Finger. Der Plan ist aber noch zu erkennen.</p>
+</div></section>
+
+<!-- 4 Tiervergleich -->
+<section class="slide"><div class="in">
+  <div class="kick">③ Vergleich</div>
+  <h2>Ein Bauplan – sechs Lösungen</h2>
+  <div class="tiere" id="tiere"></div>
+  <div class="card"><div class="cmp"><svg class="limb" id="armTier" viewBox="0 0 200 270"></svg>
+    <div><h2 id="tName" style="font-size:1.2rem"></h2><div id="tTags"></div><p id="tText"></p>
+    <button class="tgl" id="tgl" type="button">Farben aus</button></div></div></div>
+  <p class="hint">Die Farben zeigen dir, welche Knochen sich entsprechen – rot ist immer der Oberarmknochen.</p>
+</div></section>
+
+<!-- 5 Zuordnen -->
+<section class="slide"><div class="in">
+  <div class="kick">Mitmachen</div>
+  <h2>Wofür ist welche Gliedmaße gebaut?</h2>
+  <p>Wähle für jedes Tier die passende Aufgabe.</p>
+  <div class="zu" id="zu"></div>
+  <div class="score" id="zuScore"></div>
+</div></section>
+
+<!-- 6 Warum -->
+<section class="slide"><div class="in">
+  <div class="kick">Warum ist das so?</div>
+  <h2>Gemeinsame Vorfahren</h2>
+  <p>Alle Wirbeltiere stammen von <b>gemeinsamen Vorfahren</b> ab, die vor sehr langer Zeit lebten. Deren Vorderbein hatte schon den Bauplan 1 – 2 – viele – 5.</p>
+  <p>Im Laufe von Millionen Jahren hat sich der Bauplan bei jeder Tiergruppe <b>an die Lebensweise angepasst</b>: Beim Wal wurde daraus eine Flosse, bei der Fledermaus ein Flügel, beim Pferd ein Laufbein.</p>
+  <div class="merk"><div class="h">Profi-Wort: homolog</div>Gliedmaßen mit <b class="g">gleichem Grundbauplan</b>, die von gemeinsamen Vorfahren stammen, nennt man <b class="g">homolog</b> – auch wenn sie ganz verschiedene Aufgaben haben.</div>
+  <div class="card"><b>Beispiel:</b> Arm des Menschen, Flügel der Fledermaus und Flosse des Wals sind homolog.</div>
+</div></section>
+
+<!-- 7 Analogie -->
+<section class="slide"><div class="in">
+  <div class="kick">④ Die Analogie</div>
+  <h2>Gleiche Aufgabe – anderer Bau</h2>
+  <p>Manchmal haben Tiere Gliedmaßen für <b>dieselbe Aufgabe</b>, die aber <b>ganz anders gebaut</b> sind. Sie haben keinen gemeinsamen Bauplan.</p>
+  <div class="card"><div class="pair">
+    <div class="pc"><div class="em">🦅</div><b>Vogelflügel</b><small>Wirbeltier</small></div>
+    <div class="pc"><div class="em">🦋</div><b>Schmetterlingsflügel</b><small>Insekt</small></div></div>
+    <button class="reveal" data-rv="v1" type="button">Was ist gleich, was ist anders? Antippen</button>
+    <div class="vs" id="v1" hidden><div class="g"><b>Gleich:</b> Beide dienen zum Fliegen.</div><div class="a"><b>Anders:</b> Im Vogelflügel stecken Knochen nach dem Plan 1 – 2 – viele – 5, dazu Federn. Der Schmetterlingsflügel hat gar keine Knochen – er ist eine dünne Haut aus Chitin mit Adern und Schuppen.</div></div></div>
+  <div class="card"><div class="pair">
+    <div class="pc"><div class="em">🐾</div><b>Grabhand Maulwurf</b><small>Säugetier</small></div>
+    <div class="pc"><div class="em">🦗</div><b>Grabbein Maulwurfsgrille</b><small>Insekt</small></div></div>
+    <button class="reveal" data-rv="v2" type="button">Was ist gleich, was ist anders? Antippen</button>
+    <div class="vs" id="v2" hidden><div class="g"><b>Gleich:</b> Beide sind breite Schaufeln zum Graben in der Erde.</div><div class="a"><b>Anders:</b> Der Maulwurf hat Knochen innen (Innenskelett). Die Maulwurfsgrille hat ein Außenskelett aus Chitin und keine Knochen.</div></div></div>
+  <div class="merk"><div class="h">Profi-Wort: analog</div>Gliedmaßen mit <b class="g">gleicher Aufgabe</b>, aber <b class="g">verschiedenem Bauplan</b> nennt man <b class="g">analog</b>.</div>
+</div></section>
+
+<!-- 8 Quiz -->
+<section class="slide"><div class="in">
+  <div class="kick">Teste dich</div>
+  <h2>Gleicher Bauplan oder nur gleiche Aufgabe?</h2>
+  <div id="quiz"></div>
+  <div class="score" id="qScore"></div>
+</div></section>
+
+<!-- 9 Zusammenfassung -->
+<section class="slide"><div class="in">
+  <div class="big">🏆</div>
+  <h2>Das hast du gelernt</h2>
+  <div class="card">
+    <p>✅ Dein Arm hat <b>1</b> Oberarmknochen, <b>2</b> Unterarmknochen (Elle und Speiche), <b>viele</b> Handwurzelknochen und <b>5</b> Finger.</p>
+    <p>✅ Alle Wirbeltiere haben diesen <b>gleichen Grundbauplan</b> – er ist an Greifen, Fliegen, Schwimmen, Graben oder Laufen angepasst (<b>homolog</b>).</p>
+    <p>✅ <b>Gleiche Aufgabe, anderer Bau</b> – wie Vogel- und Schmetterlingsflügel – nennt man <b>analog</b>.</p>
+  </div>
+  <p>Weiter üben: In Lernwerk findest du bei diesem Thema „Teste dich“ und bei <b>Wirbeltiere</b> und <b>Wirbellose</b> die interaktiven Seiten.</p>
+  <a class="nb n" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:8px" href="../../#themen">Zurück zu Lernwerk</a>
+</div></section>
+
+</main>
+<nav class="nav"><button class="nb p" id="prev" type="button">‹ Zurück</button><div class="dots" id="dots"></div><button class="nb n" id="next" type="button">Weiter ›</button></nav>
+
+<script>
+/* ===== Knochen-Zeichnungen (schematisch) ===== */
+const GRUPPEN={ober:{n:"Oberarmknochen",c:"var(--ober)",t:"Der Oberarmknochen verbindet Schulter und Ellenbogen. Es gibt nur einen."},
+ unter:{n:"Elle und Speiche",c:"var(--unter)",t:"Im Unterarm liegen zwei Knochen: Elle (Kleinfingerseite) und Speiche (Daumenseite). Die Speiche kann sich um die Elle drehen – so drehst du deine Hand."},
+ hw:{n:"Handwurzelknochen",c:"var(--hw)",t:"Viele kleine Handwurzelknochen machen das Handgelenk beweglich."},
+ fi:{n:"Mittelhand- und Fingerknochen",c:"var(--fi)",t:"In der Mittelhand liegen 5 Knochen, daran sitzen die Fingerglieder. Der Daumen hat 2 Glieder, die anderen Finger 3."}};
+function L(x1,y1,x2,y2,w){return {l:[x1,y1,x2,y2,w]}}
+function C(x,y,r){return {c:[x,y,r]}}
+function finger(x,y,pts,w){const out=[];let px=x,py=y;pts.forEach(([nx,ny],i)=>{out.push(L(px,py,nx,ny,i===0?w:w-1.2));out.push(C(nx,ny,w/2+.6));px=nx;py=ny});return out}
+const TIERE={
+ mensch:{name:"Mensch – Arm",em:"🧍",aufgabe:"Greifen",tags:["Greifen","5 bewegliche Finger"],
+  text:"Unser Arm ist ein Allrounder. Mit dem beweglichen Daumen können wir greifen, halten und schreiben.",
+  ober:[L(100,18,100,98,13)],unter:[L(92,108,88,178,7),L(108,108,112,178,8)],
+  hw:[C(86,189,4.5),C(95,187,4.5),C(104,187,4.5),C(113,189,4.5),C(90,197,4.5),C(99,197,4.5),C(108,197,4.5)],
+  fi:[...finger(84,202,[[74,222],[66,238],[60,250]],7),...finger(92,206,[[88,232],[86,248],[85,260]],6.5),...finger(100,207,[[100,236],[100,252],[100,264]],6.5),...finger(108,206,[[112,232],[114,248],[115,259]],6.5),...finger(115,203,[[122,226],[126,239],[128,249]],6)],
+  extra:""},
+ fledermaus:{name:"Fledermaus – Flügel",em:"🦇",aufgabe:"Fliegen",tags:["Fliegen","lange Finger","Flughaut"],
+  text:"Die Fingerknochen sind sehr lang. Zwischen ihnen spannt sich die Flughaut. Der kurze Daumen mit Kralle dient zum Festhalten.",
+  ober:[L(100,15,100,62,10)],unter:[L(100,70,100,150,8),L(108,72,107,108,3)],
+  hw:[C(95,158,4),C(104,158,4),C(100,166,4)],
+  fi:[...finger(92,164,[[82,174],[78,180]],5),...finger(97,170,[[60,205],[28,236]],4.5),...finger(100,172,[[82,222],[66,262]],4.5),...finger(103,172,[[118,222],[128,262]],4.5),...finger(106,170,[[140,205],[175,236]],4.5)],
+  extra:'<path d="M28 236 Q45 260 66 262 Q97 250 128 262 Q152 255 175 236 Q150 200 112 160 L100 150 L100 172 Z" fill="var(--unter)" opacity=".10" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 3"/>'},
+ vogel:{name:"Vogel – Flügel",em:"🐦",aufgabe:"Fliegen",tags:["Fliegen","wenige, verwachsene Finger","Federn"],
+  text:"Handwurzel- und Mittelhandknochen sind teilweise verwachsen, es gibt nur noch drei kurze Finger. Die Flügelfläche bilden die Federn.",
+  ober:[L(100,15,100,82,11)],unter:[L(94,90,93,162,6),L(106,90,107,162,8)],
+  hw:[C(95,171,4.5),C(106,171,4.5)],
+  fi:[L(100,180,100,220,9),C(100,222,4),L(108,184,110,214,4),...finger(100,224,[[100,244],[100,256]],6),...finger(92,182,[[86,194]],4)],
+  extra:'<path d="M110 60 Q170 120 160 250 Q130 262 104 258 L104 90 Z" fill="var(--hw)" opacity=".10" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 3"/>'},
+ wal:{name:"Wal – Flosse",em:"🐋",aufgabe:"Schwimmen",tags:["Schwimmen","kurze, dicke Knochen","viele Fingerglieder"],
+  text:"Die Knochen sind kurz und fest in der Flosse eingebettet. Die Finger haben besonders viele Glieder – so wird die Flosse lang und steuert gut.",
+  ober:[L(100,18,100,56,17)],unter:[L(92,64,91,98,10),L(108,64,109,98,10)],
+  hw:[C(88,108,5),C(98,107,5),C(108,107,5),C(93,117,5),C(104,117,5)],
+  fi:[...finger(84,122,[[78,140],[74,156]],6),...finger(92,124,[[90,145],[88,164],[87,182],[86,198]],6),...finger(100,125,[[100,148],[100,170],[100,192],[100,212],[100,230]],6),...finger(108,124,[[110,146],[112,166],[113,186],[114,202]],6),...finger(115,122,[[120,140],[123,156]],5.5)],
+  extra:'<path d="M100 10 Q60 40 66 120 Q70 200 100 248 Q132 200 136 120 Q140 40 100 10 Z" fill="var(--unter)" opacity=".08" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 3"/>'},
+ maulwurf:{name:"Maulwurf – Grabhand",em:"🐾",aufgabe:"Graben",tags:["Graben","kurze, kräftige Knochen","breite Schaufelhand"],
+  text:"Oberarm und Unterarm sind kurz und sehr kräftig. Die Hand ist breit wie eine Schaufel und hat starke Krallen.",
+  ober:[L(100,24,100,58,20)],unter:[L(91,66,88,104,10),L(109,66,112,104,10)],
+  hw:[C(84,114,5),C(94,112,5),C(104,112,5),C(114,114,5),C(89,123,5),C(99,123,5),C(109,123,5)],
+  fi:[...finger(78,128,[[62,146],[54,158]],8),...finger(88,131,[[80,152],[76,166]],8),...finger(99,132,[[99,155],[99,170]],8),...finger(110,131,[[118,152],[122,166]],8),...finger(120,128,[[136,146],[144,158]],8)],
+  extra:'<path d="M52 160 Q100 185 146 160 L120 122 L80 122 Z" fill="var(--fi)" opacity=".08" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 3"/>'},
+ pferd:{name:"Pferd – Vorderbein",em:"🐴",aufgabe:"Laufen",tags:["Schnell laufen","nur ein Finger","Huf"],
+  text:"Das Pferd läuft auf einem einzigen Finger – dem Mittelfinger. Sein Mittelhandknochen ist sehr lang, der Fingernagel ist zum Huf geworden. Die Elle ist nur noch klein und mit der Speiche verwachsen.",
+  ober:[L(100,15,100,70,14)],unter:[L(100,78,100,146,10),L(109,80,108,104,5)],
+  hw:[C(94,155,4.5),C(104,155,4.5),C(99,163,4.5)],
+  fi:[L(100,172,100,228,10),L(92,174,93,204,3),L(108,174,107,204,3),...finger(100,232,[[100,244],[100,252]],8)],
+  extra:'<path d="M88 254 L112 254 L116 266 L84 266 Z" fill="var(--soft)" opacity=".35"/>'}
+};
+function zeichne(svg,key,opt={}){const T=TIERE[key];let h=T.extra||"";
+  ["ober","unter","hw","fi"].forEach(g=>{h+=`<g class="b" data-g="${g}">`+T[g].map(o=>o.l?`<line x1="${o.l[0]}" y1="${o.l[1]}" x2="${o.l[2]}" y2="${o.l[3]}" stroke="var(--out)" stroke-width="${o.l[4]+3}" stroke-linecap="round"/><line class="f" x1="${o.l[0]}" y1="${o.l[1]}" x2="${o.l[2]}" y2="${o.l[3]}" stroke="${GRUPPEN[g].c}" stroke-width="${o.l[4]}" stroke-linecap="round"/>`:`<circle class="f" cx="${o.c[0]}" cy="${o.c[1]}" r="${o.c[2]}" fill="${GRUPPEN[g].c}" stroke="var(--out)" stroke-width="1.5"/>`).join("")+`</g>`});
+  h+=`<circle cx="100" cy="12" r="9" fill="none" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+  svg.innerHTML=h; svg.classList.toggle("mono",!!opt.mono)}
+
+/* Folie 2 */
+const sM=document.getElementById("armMensch");zeichne(sM,"mensch");
+document.getElementById("lgMensch").innerHTML=Object.entries(GRUPPEN).map(([k,v])=>`<button class="lg" data-lg="${k}" type="button"><i style="background:${v.c}"></i>${v.n}</button>`).join("");
+function hl(g){sM.classList.add("dim");sM.querySelectorAll(".b").forEach(b=>b.classList.toggle("hl",b.dataset.g===g));
+  document.querySelectorAll("[data-lg]").forEach(b=>b.classList.toggle("on",b.dataset.lg===g));
+  document.getElementById("infoMensch").innerHTML=`<b>${GRUPPEN[g].n}:</b> ${GRUPPEN[g].t}`}
+sM.addEventListener("click",e=>{const b=e.target.closest(".b");if(b)hl(b.dataset.g)});
+document.getElementById("lgMensch").addEventListener("click",e=>{const b=e.target.closest("[data-lg]");if(b)hl(b.dataset.lg)});
+
+/* Folie 4 */
+let tAkt="mensch",mono=false;const sT=document.getElementById("armTier");
+function tier(k){tAkt=k;const T=TIERE[k];zeichne(sT,k,{mono});
+  document.querySelectorAll("[data-tier]").forEach(b=>b.classList.toggle("on",b.dataset.tier===k));
+  document.getElementById("tName").textContent=T.em+" "+T.name;document.getElementById("tTags").innerHTML=T.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+  document.getElementById("tText").textContent=T.text}
+document.getElementById("tiere").innerHTML=Object.entries(TIERE).map(([k,T])=>`<button class="tier" data-tier="${k}" type="button">${T.em} ${T.name.split(" –")[0]}</button>`).join("");
+document.getElementById("tiere").addEventListener("click",e=>{const b=e.target.closest("[data-tier]");if(b)tier(b.dataset.tier)});
+document.getElementById("tgl").onclick=e=>{mono=!mono;e.target.textContent=mono?"Farben an":"Farben aus";tier(tAkt)};
+tier("mensch");
+
+/* Folie 5: Zuordnen */
+const AUFG=["Greifen","Fliegen","Schwimmen","Graben","Laufen"];let zuOk=0;
+const zuTiere=["fledermaus","wal","maulwurf","pferd","mensch"];
+document.getElementById("zu").innerHTML=zuTiere.map(k=>`<div class="zrow" data-z="${k}"><span class="nm">${TIERE[k].em} ${TIERE[k].name.split(" –")[0]}</span><div class="opts">${AUFG.map(a=>`<button class="opt" data-a="${a}" type="button">${a}</button>`).join("")}</div></div>`).join("");
+document.getElementById("zu").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const row=b.closest("[data-z]"),ok=TIERE[row.dataset.z].aufgabe===b.dataset.a;
+  if(ok){row.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x===b)x.classList.add("ok");else x.style.display="none"});zuOk++}else{b.classList.add("no");b.disabled=true}
+  document.getElementById("zuScore").textContent=zuOk===zuTiere.length?"Alles richtig zugeordnet! 🎉":""});
+
+/* Folie 7: aufdecken */
+document.addEventListener("click",e=>{const r=e.target.closest("[data-rv]");if(r){document.getElementById(r.dataset.rv).hidden=false;r.remove()}});
+
+/* Folie 8: Quiz */
+const QZ=[["Arm des Menschen und Flügel der Fledermaus","bau","Beide haben den Bauplan 1 – 2 – viele – 5."],
+ ["Flügel des Vogels und Flügel des Schmetterlings","auf","Beide fliegen, aber der Schmetterlingsflügel hat keine Knochen."],
+ ["Flosse des Wals und Vorderbein des Pferdes","bau","Ganz verschiedene Aufgaben – aber derselbe Knochenbauplan."],
+ ["Grabhand des Maulwurfs und Grabbein der Maulwurfsgrille","auf","Beide graben, aber die Grille hat ein Außenskelett ohne Knochen."],
+ ["Flügel des Vogels und Flosse des Wals","bau","Beide sind Vordergliedmaßen von Wirbeltieren mit demselben Grundbauplan."]];
+let qr=0,qd=0;
+document.getElementById("quiz").innerHTML=QZ.map((q,i)=>`<div class="q" data-q="${i}"><div class="t">${q[0]}</div><div class="opts" style="display:flex;gap:6px;flex-wrap:wrap"><button class="opt" data-v="bau" type="button">Gleicher Bauplan (homolog)</button><button class="opt" data-v="auf" type="button">Nur gleiche Aufgabe (analog)</button></div><div class="fb"></div></div>`).join("");
+document.getElementById("quiz").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b||b.disabled)return;const qe=b.closest("[data-q]"),q=QZ[+qe.dataset.q],ok=b.dataset.v===q[1];
+  qe.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.v===q[1])x.classList.add("ok");else if(x===b)x.classList.add("no")});
+  const fb=qe.querySelector(".fb");fb.classList.add("on");fb.style.color=ok?"var(--ok)":"var(--bad)";fb.textContent=(ok?"✓ Richtig! ":"✗ Nicht ganz. ")+q[2];
+  qd++;if(ok)qr++;if(qd===QZ.length)document.getElementById("qScore").textContent=`${qr} von ${QZ.length} richtig ${qr===QZ.length?"🏆":qr>=3?"👍":"– schau dir Folie 6 und 7 noch einmal an"}`});
+
+/* ===== Folien-Steuerung ===== */
+const S=[...document.querySelectorAll(".slide")];let cur=0;
+document.getElementById("dots").innerHTML=S.map((_,i)=>`<button data-d="${i}" aria-label="Folie ${i+1}"></button>`).join("");
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>{s.classList.toggle("on",k===cur);s.classList.toggle("prev",k<cur)});
+  S[cur].scrollTop=0;document.getElementById("nr").textContent=`${cur+1} / ${S.length}`;document.getElementById("pg").style.width=`${(cur+1)/S.length*100}%`;
+  document.querySelectorAll("[data-d]").forEach((d,k)=>d.classList.toggle("on",k===cur));
+  document.getElementById("prev").disabled=cur===0;document.getElementById("next").disabled=cur===S.length-1;history.replaceState(null,"","#"+(cur+1))}
+document.getElementById("prev").onclick=()=>go(cur-1);document.getElementById("next").onclick=()=>go(cur+1);
+document.getElementById("dots").addEventListener("click",e=>{const d=e.target.closest("[data-d]");if(d)go(+d.dataset.d)});
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+let sx=null,sy=null;const st=document.getElementById("stage");
+st.addEventListener("touchstart",e=>{if(e.target.closest(".tiere"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+st.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sx=null},{passive:true});
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>

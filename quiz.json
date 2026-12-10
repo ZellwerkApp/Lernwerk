@@ -775,6 +775,88 @@
     ],
     "e": "didn't like – nicht didn't liked."
    }
+  ],
+  "nawi6": [
+   {
+    "f": "Wie lautet der Grundbauplan der Vordergliedmaßen von der Schulter bis zu den Fingern?",
+    "a": [
+     "1 – 2 – viele – 5",
+     "2 – 1 – 5 – viele",
+     "1 – 1 – 2 – 10",
+     "5 – viele – 2 – 1"
+    ],
+    "e": "1 Oberarmknochen, 2 Unterarmknochen, viele Handwurzelknochen, 5 Finger."
+   },
+   {
+    "f": "Wie heißen die beiden Knochen im Unterarm?",
+    "a": [
+     "Elle und Speiche",
+     "Schienbein und Wadenbein",
+     "Elle und Oberarmknochen",
+     "Speiche und Schlüsselbein"
+    ],
+    "e": "Elle und Speiche. Die Speiche liegt auf der Daumenseite."
+   },
+   {
+    "f": "Was ist beim Flügel der Fledermaus besonders lang?",
+    "a": [
+     "die Fingerknochen",
+     "der Oberarmknochen",
+     "die Handwurzelknochen",
+     "gar nichts"
+    ],
+    "e": "Die langen Finger spannen die Flughaut auf."
+   },
+   {
+    "f": "Auf wie vielen Fingern läuft ein Pferd?",
+    "a": [
+     "auf einem (dem Mittelfinger)",
+     "auf drei",
+     "auf fünf",
+     "auf zwei"
+    ],
+    "e": "Der Fingernagel des Mittelfingers ist zum Huf geworden."
+   },
+   {
+    "f": "Welches Tier hat kurze, kräftige Armknochen und eine breite Schaufelhand?",
+    "a": [
+     "Maulwurf",
+     "Fledermaus",
+     "Pferd",
+     "Vogel"
+    ],
+    "e": "Damit gräbt der Maulwurf Gänge in der Erde."
+   },
+   {
+    "f": "Arm des Menschen und Flosse des Wals haben denselben Bauplan, aber verschiedene Aufgaben. Wie nennt man das?",
+    "a": [
+     "homolog",
+     "analog",
+     "identisch",
+     "zufällig"
+    ],
+    "e": "Homolog = gleicher Grundbauplan durch gemeinsame Vorfahren."
+   },
+   {
+    "f": "Vogelflügel und Schmetterlingsflügel dienen beide zum Fliegen, sind aber verschieden gebaut. Wie nennt man das?",
+    "a": [
+     "analog",
+     "homolog",
+     "verwandt",
+     "gleich gebaut"
+    ],
+    "e": "Analog = gleiche Aufgabe, aber verschiedener Bauplan."
+   },
+   {
+    "f": "Warum haben Wal, Fledermaus und Mensch denselben Knochenbauplan im Arm?",
+    "a": [
+     "Sie stammen von gemeinsamen Vorfahren ab.",
+     "Sie leben am selben Ort.",
+     "Sie fressen dasselbe.",
+     "Das ist reiner Zufall."
+    ],
+    "e": "Der Bauplan wurde vererbt und hat sich an die Lebensweise angepasst."
+   }
   ]
  }
 }
