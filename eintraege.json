@@ -37,14 +37,58 @@
    "lehrkraft": ""
   },
   {
-   "id": "eng1",
+   "id": "eng-reg",
    "typ": "themen",
    "fach": "Englisch",
-   "titel": "Simple past",
-   "beschreibung": "Regelmäßige und unregelmäßige Verben, Fragen mit did, Kurzantworten, was/were.",
+   "titel": "Simple past: regelmäßige Verben",
+   "beschreibung": "Grundform + -ed und die vier Schreibregeln (liked, cried, stopped). Regeln lesen, dann üben.",
    "start": "",
    "ende": "",
-   "material": "Arbeitsblatt Detective Simple Past|englisch/Detective-Simple-Past-Arbeitsblatt.pdf; Arbeitsblatt Detective Did (Fragen)|englisch/Detective-Did-Arbeitsblatt-Simple-Past.pdf",
+   "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#regelmaessig; Arbeitsblatt Detective Simple Past|englisch/Detective-Simple-Past-Arbeitsblatt.pdf",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-irr",
+   "typ": "themen",
+   "fach": "Englisch",
+   "titel": "Simple past: unregelmäßige Verben",
+   "beschreibung": "Die „Rebellen“: go → went, eat → ate … mit Lernkarten zum Auswendiglernen und Verben-Training.",
+   "start": "",
+   "ende": "",
+   "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#unregelmaessig",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-did",
+   "typ": "themen",
+   "fach": "Englisch",
+   "titel": "Simple past: Fragen mit did",
+   "beschreibung": "Did + Person + Grundform? und Kurzantworten (Yes, I did. / No, I didn't.).",
+   "start": "",
+   "ende": "",
+   "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#fragen; Arbeitsblatt Detective Did|englisch/Detective-Did-Arbeitsblatt-Simple-Past.pdf",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-w",
+   "typ": "themen",
+   "fach": "Englisch",
+   "titel": "Simple past: Fragen mit Fragewort",
+   "beschreibung": "Fragewort + did + Person + Grundform? – Where did you go?",
+   "start": "",
+   "ende": "",
+   "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#fragewort",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng-neg",
+   "typ": "themen",
+   "fach": "Englisch",
+   "titel": "Simple past: Verneinung",
+   "beschreibung": "Person + didn't + Grundform – und wasn't / weren't.",
+   "start": "",
+   "ende": "",
+   "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#verneinung",
    "lehrkraft": ""
   },
   {

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2e4d">
+<title>Simple past – interaktiv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f3f6fa,#0e1319);--card:light-dark(#ffffff,#161e27);--ink:light-dark(#14212e,#e5edf5);
+  --soft:light-dark(#5a6878,#a5b3c2);--line:light-dark(#d9e2ec,#2a3746);--leaf:light-dark(#1d5f93,#8cc2ef);
+  --leafbg:light-dark(#e3eef8,#1a2b3d);--ok:light-dark(#237a4b,#7fd4a3);--okbg:light-dark(#e1f3e8,#16301f);
+  --bad:light-dark(#b3261e,#f2867f);--badbg:light-dark(#fbe7e5,#3a1d1b);--amber:light-dark(#a8740f,#e8b84e);--amberbg:light-dark(#fbf1d6,#3a2f14);
+  --gold:#e3b04b;--gold2:#f6dc95;--forest:#0f2e4d;--forest2:#1d5f93;
+  --serif:Fraunces,Georgia,serif;--sans:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45;font-size:16px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.top{background:linear-gradient(120deg,var(--forest),var(--forest2));border-bottom:3px solid var(--gold);color:#fff;padding:16px 0 0;padding-top:calc(16px + env(safe-area-inset-top))}
+.top h1{font-family:var(--serif);color:var(--gold2);margin:0;font-size:1.5rem}
+.top p{margin:2px 0 12px;color:#cfe0f0;font-size:.88rem}
+.back{color:#cfe0f0;text-decoration:none;font-size:.85rem;display:inline-block;margin-bottom:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:.88rem;display:flex;align-items:center;gap:7px;min-height:40px}
+.tab.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a05;border-color:transparent;font-weight:600}
+.tab .pr{font-size:.7rem;opacity:.85;background:rgba(0,0,0,.15);border-radius:99px;padding:1px 7px}
+main{padding:16px 0 50px}
+section{display:none}section.on{display:block;animation:f .2s}
+@keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+h2{font-family:var(--serif);font-size:1.35rem;margin:6px 2px 12px;color:var(--leaf)}
+h3{font-size:1.02rem;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px -6px rgba(15,46,77,.25)}
+.rule{background:linear-gradient(135deg,var(--forest),#1b5385);color:#fff;border:0}
+.rule h3{color:var(--gold2);font-family:var(--serif);font-size:1.15rem}
+.formel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 6px;font-weight:600}
+.formel span{background:rgba(255,255,255,.13);border-radius:10px;padding:6px 10px}
+.formel span.g{background:var(--gold);color:#3a2a05}
+.formel em{font-style:normal;opacity:.7}
+.rule ul{margin:8px 0 0;padding-left:20px}
+.rule li{margin:4px 0}
+.ex{font-size:.95rem}
+.ex b.h,mark{background:var(--amberbg);color:var(--amber);border-radius:5px;padding:0 3px;font-weight:600}
+.rule mark{background:var(--gold);color:#3a2a05}
+.warn{background:var(--badbg);color:var(--bad);border-radius:14px;padding:11px 14px;font-size:.92rem;margin-bottom:12px}
+.tip{background:var(--amberbg);color:var(--amber);border-radius:14px;padding:11px 14px;font-size:.92rem;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.rtag{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--leafbg);color:var(--leaf);font-weight:600}
+.task{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}
+.task h3{font-family:var(--serif);font-size:1.1rem;margin:0}
+.task small{color:var(--soft)}
+.item{border-bottom:1px solid var(--line);padding:12px 0}
+.item:last-child{border-bottom:0}
+.q{margin-bottom:8px}
+.q .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--leafbg);color:var(--leaf);font-size:.75rem;font-weight:600;align-items:center;justify-content:center;margin-right:6px}
+.row{display:flex;gap:8px;align-items:center}
+.inp{flex:1;min-width:0;font-size:17px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);min-height:46px}
+.inp.ok{border-color:var(--ok);background:var(--okbg)}.inp.no{border-color:var(--bad);background:var(--badbg)}
+.btn{border:0;border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer;font-weight:600;background:linear-gradient(135deg,#174f7d,#2a76b4);color:#fff}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a05}
+.btn.ghost{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:.85rem}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 13px;cursor:pointer;min-height:44px}
+.opt.ok{border-color:var(--ok);background:var(--okbg);font-weight:600}.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{font-size:.88rem;margin-top:8px;border-radius:10px;padding:8px 11px;display:none}
+.fb.on{display:block}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+.build{min-height:50px;border:1.5px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.build.ok{border-style:solid;border-color:var(--ok);background:var(--okbg)}.build.no{border-style:solid;border-color:var(--bad);background:var(--badbg)}
+.build:empty::before{content:"Tippe die Wörter in der richtigen Reihenfolge an";color:var(--soft);font-size:.82rem;padding:0 6px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:42px;box-shadow:0 2px 0 var(--line)}
+.tile.used{display:none}
+.build .tile{background:var(--leafbg);border-color:transparent;box-shadow:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.flip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;cursor:pointer;text-align:center;min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.flip b{font-size:1.05rem}.flip small{color:var(--soft);font-size:.78rem}
+.flip .p{color:var(--leaf);font-weight:600;font-size:1.05rem;display:none}
+.flip.open{background:var(--leafbg);border-color:var(--leaf)}.flip.open .p{display:block}
+.score{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:16px 0}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.story{font-size:1rem;line-height:2.3}
+.story .inp{display:inline-block;width:120px;min-height:36px;padding:4px 8px;font-size:16px;flex:none;vertical-align:middle}
+footer{text-align:center;color:var(--soft);font-size:.78rem;padding:20px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="back" href="../../#themen">‹ zurück zu Lernwerk</a>
+  <h1>🕵️ Simple past</h1>
+  <p>Detective Did ermittelt – Regeln lesen, dann üben. Jede Übung zeigt dir sofort, ob es stimmt.</p>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer>Englisch · Klasse 6 · Fortschritt wird nur auf diesem Gerät gespeichert. <button class="btn ghost sm" id="reset" type="button">Zurücksetzen</button></footer>
+
+<script>
+/* ================= Inhalte ================= */
+const BEREICHE = [
+ {id:"regelmaessig", name:"Regelmäßige Verben", kurz:"Regelmäßig", icon:"✅"},
+ {id:"unregelmaessig", name:"Unregelmäßige Verben", kurz:"Unregelmäßig", icon:"🎸"},
+ {id:"fragen", name:"Fragen mit did", kurz:"Fragen", icon:"❓"},
+ {id:"fragewort", name:"Fragen mit Fragewort", kurz:"W-Fragen", icon:"🔍"},
+ {id:"verneinung", name:"Verneinung", kurz:"Verneinung", icon:"🚫"}
+];
+const IRR = [
+ ["be","was / were","sein"],["have","had","haben"],["go","went","gehen"],["do","did","machen, tun"],["see","saw","sehen"],
+ ["come","came","kommen"],["eat","ate","essen"],["get","got","bekommen"],["give","gave","geben"],["find","found","finden"],
+ ["meet","met","treffen"],["read","read","lesen"],["tell","told","erzählen"],["feel","felt","fühlen"],["leave","left","verlassen"],
+ ["make","made","machen"],["speak","spoke","sprechen"],["run","ran","rennen"],["buy","bought","kaufen"],["take","took","nehmen"],
+ ["sleep","slept","schlafen"],["sit","sat","sitzen"],["think","thought","denken"],["write","wrote","schreiben"],
+ ["fall","fell","fallen"],["swim","swam","schwimmen"],["say","said","sagen"],["drink","drank","trinken"]
+];
+
+/* Übungen: typ input | mc | build | story */
+const UEB = {
+ regelmaessig:[
+  {titel:"Schreib das simple past", typ:"input", items:[
+    {q:"play →",a:["played"],e:"Regel A: einfach +ed. Vokal + y bleibt: play → played."},
+    {q:"like →",a:["liked"],e:"Regel B: endet auf -e → nur +d."},
+    {q:"cry →",a:["cried"],e:"Regel C: Konsonant + y → -ied."},
+    {q:"stop →",a:["stopped"],e:"Regel D: kurzer Vokal + ein Konsonant → verdoppeln."},
+    {q:"watch →",a:["watched"],e:"Regel A: +ed."},
+    {q:"carry →",a:["carried"],e:"Regel C: Konsonant + y → -ied."},
+    {q:"plan →",a:["planned"],e:"Regel D: n wird verdoppelt."},
+    {q:"dance →",a:["danced"],e:"Regel B: nur +d."}]},
+  {titel:"Welche Regel passt?", typ:"mc", items:[
+    {q:"stay → stayed",o:["A","B","C","D"],e:"A: Vokal (a) + y → einfach +ed."},
+    {q:"bake → baked",o:["B","A","C","D"],e:"B: endet auf -e → nur +d."},
+    {q:"hurry → hurried",o:["C","A","B","D"],e:"C: Konsonant (r) + y → -ied."},
+    {q:"drop → dropped",o:["D","A","B","C"],e:"D: kurzer Vokal + ein Konsonant → p verdoppeln."},
+    {q:"jump → jumped",o:["A","B","C","D"],e:"A: einfach +ed."},
+    {q:"try → tried",o:["C","A","B","D"],e:"C: Konsonant (r) + y → -ied."}]},
+  {titel:"Der Polizeibericht", typ:"story", text:"Yesterday evening Mr Brown [order|ordered] a huge pizza. Granny Gertrude [watch|watched] TV in the living room. Kevin the cat [try|tried] to open the box. Bruno the dog [bark|barked] two times. Mr Brown [drop|dropped] his phone in the bathroom. Then he [smile|smiled] – but not for long!"}
+ ],
+ unregelmaessig:[
+  {titel:"Verben-Training", typ:"irr"},
+  {titel:"Kevins geheimes Tagebuch", typ:"story", text:"Dear diary, yesterday I [go|went] into the kitchen. I [see|saw] a big box on the table. I [have|had] a quick look. Then Bruno [come|came] in. I [run|ran] away and [sleep|slept] on the sofa. I [eat|ate] only one little piece. Maybe two. OK, three."},
+  {titel:"Rebellen-Detektiv: Was ist richtig?", typ:"mc", items:[
+    {q:"Last night my cat ___ to a party.",o:["went","goed","go"],e:"go → went"},
+    {q:"My brother ___ ten pancakes.",o:["ate","eated","eat"],e:"eat → ate"},
+    {q:"We ___ a ghost in the school toilet!",o:["saw","seed","seen"],e:"see → saw"},
+    {q:"The teacher ___ a pink bike.",o:["bought","buyed","buy"],e:"buy → bought"},
+    {q:"Dad ___ into the pool.",o:["fell","falled","fall"],e:"fall → fell"},
+    {q:"The dog ___ away with my homework.",o:["ran","runned","run"],e:"run → ran"}]}
+ ],
+ fragen:[
+  {titel:"Bau die Frage", typ:"build", items:[
+    {w:["Did","you","eat","the pizza","?"],x:["ate"],e:"Did + Person + Grundform: Did you eat …?"},
+    {w:["Did","Granny","watch","TV","?"],x:["watched"],e:"Nach did kommt die Grundform: watch, nicht watched."},
+    {w:["Did","Bruno","bark","at 8:05","?"],x:["barked"],e:"Did Bruno bark …?"},
+    {w:["Did","Kevin","like","the salami","?"],x:["liked"],e:"Did Kevin like …?"},
+    {w:["Did","the children","hear","a noise","?"],x:["heard"],e:"hear → heard ist unregelmäßig – nach did trotzdem nur hear."}]},
+  {titel:"Bruno antwortet kurz", typ:"mc", items:[
+    {q:"Did you bark at 8:05? (✓)",o:["Yes, I did.","Yes, I barked.","Yes, I do."],e:"Kurzantwort: Yes, + Person + did."},
+    {q:"Did you eat the pizza? (✗)",o:["No, I didn't.","No, I don't.","No, I ate."],e:"Kurzantwort: No, + Person + didn't."},
+    {q:"Did Kevin go into the kitchen? (✓)",o:["Yes, he did.","Yes, he went.","Yes, he does."],e:"Yes, he did."},
+    {q:"Did Granny see the cat? (✗)",o:["No, she didn't.","No, she did.","No, she saw."],e:"No, she didn't."},
+    {q:"Did the children hear a noise? (✓)",o:["Yes, they did.","Yes, they were.","Yes, they heard."],e:"Yes, they did."}]},
+  {titel:"did oder was/were?", typ:"mc", items:[
+    {q:"___ you in the kitchen at 8:05?",o:["Were","Did","Was"],e:"Bei be (in the kitchen sein) fragt man mit was/were – ohne did. you → were."},
+    {q:"___ you eat the pizza?",o:["Did","Were","Was"],e:"eat ist ein normales Verb → Frage mit did."},
+    {q:"___ the box empty?",o:["Was","Did","Were"],e:"the box (it) → was."},
+    {q:"___ Granny and Kevin in the living room?",o:["Were","Was","Did"],e:"Granny and Kevin (they) → were."},
+    {q:"___ Bruno bark?",o:["Did","Was","Were"],e:"bark ist ein normales Verb → did."}]}
+ ],
+ fragewort:[
+  {titel:"Bau die W-Frage", typ:"build", items:[
+    {w:["Where","did","you","go","?"],x:["went"],e:"Fragewort + did + Person + Grundform."},
+    {w:["What","did","Granny","see","?"],x:["saw"],e:"What did Granny see?"},
+    {w:["When","did","Mr Brown","order","the pizza","?"],x:["ordered"],e:"When did Mr Brown order the pizza?"},
+    {w:["Why","did","the cat","run","away","?"],x:["ran"],e:"Why did the cat run away?"},
+    {w:["What time","did","Bruno","bark","?"],x:["barked"],e:"What time did Bruno bark?"}]},
+  {titel:"Welches Fragewort passt zur Antwort?", typ:"mc", items:[
+    {q:"___ did Kevin sleep? – On the sofa.",o:["Where","When","Why"],e:"Ort → Where (wo)."},
+    {q:"___ did the cat run away? – Because Bruno barked.",o:["Why","Where","What"],e:"Grund (because) → Why (warum)."},
+    {q:"___ did Granny watch? – A cooking show.",o:["What","Who","Where"],e:"Sache → What (was)."},
+    {q:"___ did Mr Brown order the pizza? – Yesterday evening.",o:["When","Where","How"],e:"Zeit → When (wann)."},
+    {q:"___ did you get home? – By bus.",o:["How","Why","What"],e:"Art und Weise → How (wie)."}]},
+  {titel:"Finde den Fehler", typ:"mc", items:[
+    {q:"Which question is right?",o:["Where did you go?","Where did you went?","Where you went?"],e:"Nach did immer die Grundform."},
+    {q:"Which question is right?",o:["What did Kevin eat?","What Kevin did eat?","What did Kevin ate?"],e:"Reihenfolge: Fragewort – did – Person – Grundform."},
+    {q:"Which question is right?",o:["Why did Bruno bark?","Why Bruno barked?","Why did barked Bruno?"],e:"Why did Bruno bark?"}]}
+ ],
+ verneinung:[
+  {titel:"Mach den Satz verneint", typ:"build", items:[
+    {s:"Kevin ate the pizza.",w:["Kevin","didn't","eat","the pizza","."],x:["ate"],e:"Person + didn't + Grundform."},
+    {s:"Granny watched TV.",w:["Granny","didn't","watch","TV","."],x:["watched"],e:"didn't watch – nicht didn't watched."},
+    {s:"Bruno barked at 8:05.",w:["Bruno","didn't","bark","at 8:05","."],x:["barked"],e:"Bruno didn't bark at 8:05."},
+    {s:"We went to the park.",w:["We","didn't","go","to the park","."],x:["went"],e:"went → didn't go."},
+    {s:"Mr Brown was hungry.",w:["Mr Brown","wasn't","hungry","."],x:["didn't"],e:"Bei was/were kein did: was → wasn't."},
+    {s:"The children were at home.",w:["The children","weren't","at home","."],x:["didn't"],e:"were → weren't."}]},
+  {titel:"Schreib die Verneinung", typ:"input", items:[
+    {q:"I saw the cat. → I ___ the cat.",a:["didn't see","did not see"],e:"didn't + Grundform: see."},
+    {q:"She liked salami. → She ___ salami.",a:["didn't like","did not like"],e:"didn't like."},
+    {q:"They came late. → They ___ late.",a:["didn't come","did not come"],e:"came → didn't come."},
+    {q:"It was hot. → It ___ hot.",a:["wasn't","was not"],e:"was → wasn't."},
+    {q:"We were tired. → We ___ tired.",a:["weren't","were not"],e:"were → weren't."}]},
+  {titel:"Richtig oder falsch?", typ:"mc", items:[
+    {q:"He didn't went home.",o:["Falsch – richtig: He didn't go home.","Richtig"],e:"Nach didn't kommt die Grundform."},
+    {q:"She didn't eat the pizza.",o:["Richtig","Falsch – richtig: She didn't ate the pizza."],e:"didn't + Grundform – stimmt!"},
+    {q:"Bruno doesn't bark yesterday.",o:["Falsch – richtig: Bruno didn't bark yesterday.","Richtig"],e:"yesterday → simple past → didn't."},
+    {q:"I wasn't at home.",o:["Richtig","Falsch – richtig: I didn't be at home."],e:"was → wasn't – stimmt!"}]}
+ ]
+};
+
+/* ================= Regeln (HTML) ================= */
+const REGELN = {
+regelmaessig:`<div class="card rule"><h3>Regelmäßige Verben – die Braven</h3>
+ <div class="formel"><span>Grundform</span><em>+</em><span class="g">-ed</span></div>
+ <p class="ex">play → play<mark>ed</mark> · watch → watch<mark>ed</mark> · Die Form ist für <b>alle Personen gleich</b>: I played, she played, they played. Kein -s!</p></div>
+ <div class="card"><h3>Die 4 Schreibregeln</h3><table><tr><th></th><th>Regel</th><th>Beispiel</th></tr>
+ <tr><td><span class="rtag">A</span></td><td>Normal: <b>+ed</b> (auch Vokal + y)</td><td>help → help<b class="h">ed</b><br>play → play<b class="h">ed</b></td></tr>
+ <tr><td><span class="rtag">B</span></td><td>Endet auf <b>-e</b> → nur <b>+d</b></td><td>like → like<b class="h">d</b></td></tr>
+ <tr><td><span class="rtag">C</span></td><td>Konsonant + <b>y</b> → <b>-ied</b></td><td>cry → cr<b class="h">ied</b></td></tr>
+ <tr><td><span class="rtag">D</span></td><td>Kurzer Vokal + ein Konsonant → <b>verdoppeln</b></td><td>stop → sto<b class="h">pp</b>ed</td></tr></table></div>
+ <div class="tip">🔎 Signalwörter: <b>yesterday, last week, last Monday, two days ago, in 2020</b> → simple past!</div>`,
+unregelmaessig:`<div class="card rule"><h3>Unregelmäßige Verben – die Rebellen</h3>
+ <p class="ex">Sie bekommen kein -ed, sondern eine <b>eigene Form</b>. Die musst du <b>auswendig lernen</b>: go → <mark>went</mark>, eat → <mark>ate</mark>, see → <mark>saw</mark>.</p>
+ <p class="ex">Auch hier gilt: <b>eine Form für alle</b> – I went, he went, they went. Nur <b>be</b> hat zwei: I/he/she/it <mark>was</mark> – you/we/they <mark>were</mark>.</p></div>
+ <div class="card"><h3>Lernkarten <small style="color:var(--soft);font-weight:400">– tippe auf eine Karte</small></h3><div class="cards" id="flipcards"></div>
+ <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="allOpen" type="button">Alle aufdecken</button><button class="btn ghost sm" id="allClose" type="button">Alle zudecken</button></div></div>`,
+fragen:`<div class="card rule"><h3>Fragen mit did</h3>
+ <div class="formel"><span class="g">Did</span><em>+</em><span>Person</span><em>+</em><span>Grundform</span><em>…?</em></div>
+ <p class="ex"><mark>Did</mark> you <b>eat</b> the pizza? · <mark>Did</mark> Kevin <b>go</b> into the kitchen?</p>
+ <h3 style="margin-top:12px">Kurzantworten</h3><p class="ex">Yes, I <mark>did</mark>. · No, she <mark>didn't</mark>.</p></div>
+ <div class="warn">⚠️ Die Falle: Nach <b>did</b> kommt immer die <b>Grundform</b>. <s>Did you ate?</s> → Did you <b>eat</b>? Doppelte Vergangenheit = doppelter Ärger!</div>
+ <div class="tip">💡 Bei <b>was / were</b> gibt es <b>kein did</b>. Einfach nach vorne stellen: <b>Was</b> the pizza hot? – Yes, it was.</div>`,
+fragewort:`<div class="card rule"><h3>Fragen mit Fragewort</h3>
+ <div class="formel"><span class="g">Fragewort</span><em>+</em><span class="g">did</span><em>+</em><span>Person</span><em>+</em><span>Grundform</span><em>…?</em></div>
+ <p class="ex"><mark>Where did</mark> you <b>go</b>? · <mark>What did</mark> Granny <b>see</b>?</p></div>
+ <div class="card"><h3>Die Fragewörter</h3><table>
+ <tr><td><b>What</b></td><td>was</td><td><b>Where</b></td><td>wo, wohin</td></tr>
+ <tr><td><b>When</b></td><td>wann</td><td><b>Why</b></td><td>warum</td></tr>
+ <tr><td><b>How</b></td><td>wie</td><td><b>What time</b></td><td>um wie viel Uhr</td></tr>
+ <tr><td><b>Who</b></td><td>wer, wen</td><td><b>How many</b></td><td>wie viele</td></tr></table></div>
+ <div class="tip">🕵️ Profi-Tipp: Fragst du nach dem, <b>der</b> etwas getan hat, brauchst du kein did: <b>Who ate the pizza?</b> (Wer hat … gegessen?)</div>`,
+verneinung:`<div class="card rule"><h3>Verneinung</h3>
+ <div class="formel"><span>Person</span><em>+</em><span class="g">didn't</span><em>+</em><span>Grundform</span></div>
+ <p class="ex">Kevin <mark>didn't</mark> <b>eat</b> the pizza. · I <mark>didn't</mark> <b>go</b> to school.</p>
+ <p class="ex">didn't = did not · für <b>alle Personen gleich</b>.</p></div>
+ <div class="warn">⚠️ Nach <b>didn't</b> kommt die <b>Grundform</b>: <s>He didn't went.</s> → He didn't <b>go</b>.</div>
+ <div class="tip">💡 Bei <b>was / were</b> kein didn't: was → <b>wasn't</b>, were → <b>weren't</b>. Mr Brown <b>wasn't</b> happy.</div>`
+};
+
+/* ================= Logik ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s+/g," ").trim().replace(/[.!?]+$/,"")
+  .replace(/\bdid not\b/g,"didn't").replace(/\bwas not\b/g,"wasn't").replace(/\bwere not\b/g,"weren't");
+let SOLVED=ls("sp_solved")||{}; // key -> true
+let AKT=BEREICHE[0].id;
+
+function zaehl(b){let n=0;UEB[b].forEach((u,ui)=>{if(u.typ==="irr")n+=10;else if(u.typ==="story")n+=(u.text.match(/\[/g)||[]).length;else n+=u.items.length});return n}
+function geloest(b){return Object.keys(SOLVED).filter(k=>k.startsWith(b+"|")).length}
+function tabs(){$("#tabs").innerHTML=BEREICHE.map(b=>{const g=geloest(b.id),n=zaehl(b.id);return `<button class="tab ${b.id===AKT?"on":""}" data-b="${b.id}">${b.icon} ${b.kurz}<span class="pr">${g===n?"★":g+"/"+n}</span></button>`}).join("")}
+function scoreBar(b){const g=geloest(b),n=zaehl(b);return `<div class="score"><span>Geschafft: <b>${g}</b> / ${n}</span><div class="bar"><i style="width:${g/n*100}%"></i></div><span>${g===n?"🏆":""}</span></div>`}
+function markiere(key){if(!SOLVED[key]){SOLVED[key]=true;ls("sp_solved",SOLVED)}tabs();const s=document.querySelector("section.on .score");if(s)s.outerHTML=scoreBar(AKT)}
+
+function zeigen(b){
+  AKT=b;history.replaceState(null,"","#"+b);tabs();
+  const B=BEREICHE.find(x=>x.id===b);
+  let h=`<section class="on"><h2>${B.icon} ${B.name}</h2>${REGELN[b]}${scoreBar(b)}`;
+  UEB[b].forEach((u,ui)=>{h+=`<div class="task"><h3>Übung ${ui+1} – ${esc(u.titel)}</h3>${u.typ==="irr"?`<button class="btn ghost sm" data-neu type="button">Neue Runde</button>`:""}</div><div class="card" data-u="${ui}">${uebung(b,ui,u)}</div>`});
+  h+=`<div class="row" style="justify-content:space-between;margin-top:20px">${nav(b)}</div></section>`;
+  $("#main").innerHTML=h;
+  if(b==="unregelmaessig")$("#flipcards").innerHTML=IRR.map(v=>`<div class="flip" data-flip><b>${v[0]}</b><span class="p">${v[1]}</span><small>${v[2]}</small></div>`).join("");
+  window.scrollTo({top:0});
+}
+function nav(b){const i=BEREICHE.findIndex(x=>x.id===b),p=BEREICHE[i-1],n=BEREICHE[i+1];
+  return (p?`<button class="btn ghost" data-b="${p.id}">‹ ${p.kurz}</button>`:"<span></span>")+(n?`<button class="btn gold" data-b="${n.id}">${n.kurz} ›</button>`:`<a class="btn gold" style="text-decoration:none" href="../../#themen">Fertig – zu Lernwerk</a>`)}
+
+let IRRRUNDE=[];
+function uebung(b,ui,u){
+  const key=i=>`${b}|${ui}|${i}`, done=i=>SOLVED[key(i)];
+  if(u.typ==="input") return u.items.map((it,i)=>`<div class="item" data-i="${i}"><div class="q"><span class="n">${i+1}</span>${esc(it.q)}</div><div class="row"><input class="inp ${done(i)?"ok":""}" autocomplete="off" autocapitalize="off" spellcheck="false" ${done(i)?`value="${esc(it.a[0])}" disabled`:""}><button class="btn sm" data-check type="button" ${done(i)?"hidden":""}>Prüfen</button></div><div class="fb ${done(i)?"on ok":""}">${done(i)?"✓ "+esc(it.e):""}</div></div>`).join("");
+  if(u.typ==="mc") return u.items.map((it,i)=>{const o=it.mo||(it.mo=mix(it.o.map((t,k)=>({t,ok:k===0}))));
+    return `<div class="item" data-i="${i}"><div class="q"><span class="n">${i+1}</span>${esc(it.q)}</div><div class="opts">${o.map((x,k)=>`<button class="opt ${done(i)&&x.ok?"ok":""}" data-o="${k}" ${done(i)?"disabled":""}>${esc(x.t)}</button>`).join("")}</div><div class="fb ${done(i)?"on ok":""}">${done(i)?"✓ "+esc(it.e):""}</div></div>`}).join("");
+  if(u.typ==="build") return u.items.map((it,i)=>{const t=it.tl||(it.tl=mix(it.w.concat(it.x||[])));
+    return `<div class="item" data-i="${i}">${it.s?`<div class="q"><span class="n">${i+1}</span>${esc(it.s)}</div>`:`<div class="q"><span class="n">${i+1}</span>${esc(it.w.filter(w=>!["?",".","Did","did"].includes(w)).map(w=>/^(Where|What|When|Why|How|Who|What time)$/.test(w)?w.toLowerCase():w).join(" / "))}</div>`}
+     <div class="build ${done(i)?"ok":""}">${done(i)?it.w.map(w=>`<span class="tile">${esc(w)}</span>`).join(""):""}</div>
+     ${done(i)?"":`<div class="tiles">${t.map((w,k)=>`<button class="tile" data-t="${k}" type="button">${esc(w)}</button>`).join("")}</div><div class="row"><button class="btn sm" data-bcheck type="button">Prüfen</button><button class="btn ghost sm" data-bclear type="button">Leeren</button></div>`}
+     <div class="fb ${done(i)?"on ok":""}">${done(i)?"✓ "+esc(it.e):""}</div></div>`}).join("");
+  if(u.typ==="story"){let n=0;const html=esc(u.text).replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,g,a)=>{const i=n++,d=done(i);
+      return `<span style="white-space:nowrap">(${g}) <input class="inp ${d?"ok":""}" data-s="${i}" data-a="${a}" autocomplete="off" autocapitalize="off" spellcheck="false" ${d?`value="${a}" disabled`:""}></span>`});
+    return `<div class="story">${html}</div><div class="row" style="margin-top:10px"><button class="btn sm" data-scheck type="button">Alles prüfen</button></div><div class="fb" data-sfb></div>`}
+  if(u.typ==="irr"){IRRRUNDE=mix(IRR).slice(0,10);
+    return IRRRUNDE.map((v,i)=>`<div class="item" data-i="${i}" data-irr="${v[0]}"><div class="q"><span class="n">${i+1}</span><b>${v[0]}</b> <span style="color:var(--soft)">(${v[2]})</span> →</div><div class="row"><input class="inp" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" data-check type="button">Prüfen</button></div><div class="fb"></div></div>`).join("")}
+}
+function fb(el,ok,txt){el.className="fb on "+(ok?"ok":"no");el.textContent=(ok?"✓ ":"✗ ")+txt}
+
+/* Ereignisse */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const bb=t.closest("[data-b]");if(bb){zeigen(bb.dataset.b);return}
+  if(t.closest("[data-flip]")){t.closest("[data-flip]").classList.toggle("open");return}
+  if(t.id==="allOpen"||t.id==="allClose"){document.querySelectorAll("[data-flip]").forEach(c=>c.classList.toggle("open",t.id==="allOpen"));return}
+  if(t.id==="reset"){if(confirm("Fortschritt auf diesem Gerät löschen?")){SOLVED={};ls("sp_solved",SOLVED);zeigen(AKT)}return}
+  if(t.closest("[data-neu]")){const c=document.querySelector('[data-u="0"]');c.innerHTML=uebung(AKT,0,UEB[AKT][0]);return}
+  const card=t.closest("[data-u]");if(!card)return;
+  const ui=+card.dataset.u,u=UEB[AKT][ui],item=t.closest("[data-i]"),i=item?+item.dataset.i:null,key=`${AKT}|${ui}|${i}`;
+  if(t.closest("[data-check]"))pruefInput(item,u,i,key);
+  else if(t.closest("[data-o]")){const it=u.items[i],k=+t.closest("[data-o]").dataset.o,ok=it.mo[k].ok;
+    item.querySelectorAll(".opt").forEach((b,j)=>{if(ok){b.disabled=true;if(it.mo[j].ok)b.classList.add("ok")}else if(j===k){b.classList.add("no");b.disabled=true}});
+    fb(item.querySelector(".fb"),ok,ok?it.e:"Leider nicht – versuch es noch einmal.");if(ok)markiere(key)}
+  else if(t.closest(".tiles [data-t]")){const tile=t.closest("[data-t]");tile.classList.add("used");
+    const z=document.createElement("button");z.className="tile";z.type="button";z.textContent=tile.textContent;z.dataset.back=tile.dataset.t;item.querySelector(".build").appendChild(z);
+    item.querySelector(".build").classList.remove("no")}
+  else if(t.closest(".build [data-back]")){const z=t.closest("[data-back]");item.querySelector(`[data-t="${z.dataset.back}"]`).classList.remove("used");z.remove()}
+  else if(t.closest("[data-bclear]")){item.querySelector(".build").innerHTML="";item.querySelectorAll(".tiles .tile").forEach(x=>x.classList.remove("used"))}
+  else if(t.closest("[data-bcheck]")){const it=u.items[i],bau=[...item.querySelectorAll(".build .tile")].map(x=>x.textContent);
+    if(!bau.length)return;const ok=bau.join(" ")===it.w.join(" ");const B=item.querySelector(".build");
+    if(ok){B.className="build ok";item.querySelector(".tiles").remove();t.closest(".row").remove();markiere(key)}else B.className="build no";
+    fb(item.querySelector(".fb"),ok,ok?it.e:(bau.some(w=>(it.x||[]).includes(w))?"Achtung, Falle: "+it.e:"Noch nicht richtig. Tipp: "+it.e))}
+  else if(t.closest("[data-scheck]")){let r=0,n=0;card.querySelectorAll("[data-s]").forEach(inp=>{n++;if(inp.disabled){r++;return}
+    const ok=norm(inp.value)===norm(inp.dataset.a);inp.classList.toggle("ok",ok);inp.classList.toggle("no",!ok&&inp.value.trim()!=="");
+    if(ok){r++;inp.disabled=true;markiere(`${AKT}|${ui}|${inp.dataset.s}`)}});
+    fb(card.querySelector("[data-sfb]"),r===n,r===n?"Alles richtig – Fall gelöst! 🕵️":`${r} von ${n} richtig. Die roten Lücken noch einmal versuchen.`)}
+});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target;
+  if(t.matches("[data-s]")){e.preventDefault();t.closest("[data-u]").querySelector("[data-scheck]").click();return}
+  if(t.matches(".inp")){e.preventDefault();const b=t.closest(".item").querySelector("[data-check]");if(b)b.click()}});
+function pruefInput(item,u,i,key){const inp=item.querySelector(".inp");if(!inp.value.trim())return;
+  let ok,exp;
+  if(u.typ==="irr"){const v=IRR.find(x=>x[0]===item.dataset.irr);const opts=v[1].split("/").map(s=>s.trim());
+    ok=opts.includes(norm(inp.value))||norm(inp.value)===norm(v[1])||norm(inp.value)==="was/were";exp=`${v[0]} → ${v[1]}`;
+    inp.classList.toggle("ok",ok);inp.classList.toggle("no",!ok);
+    fb(item.querySelector(".fb"),ok,ok?exp:`Richtig ist: ${exp}`);inp.disabled=true;item.querySelector("[data-check]").hidden=true;
+    if(ok)markiere(`unregelmaessig|0|${v[0]}`);return}
+  const it=u.items[i];ok=it.a.some(a=>norm(a)===norm(inp.value));
+  inp.classList.toggle("ok",ok);inp.classList.toggle("no",!ok);
+  if(ok){inp.disabled=true;item.querySelector("[data-check]").hidden=true;markiere(key)}
+  fb(item.querySelector(".fb"),ok,ok?it.e:"Noch nicht – versuch es noch einmal. Tipp: "+it.e)}
+
+/* irr zählt pro Verb, aber max. 10 */
+const _g=geloest;geloest=b=>b==="unregelmaessig"?Math.min(10,Object.keys(SOLVED).filter(k=>k.startsWith("unregelmaessig|0|")).length)+Object.keys(SOLVED).filter(k=>k.startsWith("unregelmaessig|")&&!k.startsWith("unregelmaessig|0|")).length:_g(b);
+
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(UEB[h]&&h!==AKT)zeigen(h)});
+const start=location.hash.slice(1);zeigen(UEB[start]?start:BEREICHE[0].id);
+</script>
+</body>
+</html>
