@@ -10,6 +10,15 @@
    "fach": "",
    "titel": "Letzter Schultag",
    "notiz": "Start 8:00\n1.+2. Stunde Fachunterricht\n3.+4. Stunde Klassenlehrerstunden\n11:35 Ende des Schultages"
+  },
+  {
+   "id": "mxhwdh1m",
+   "datum": "2026-12-19",
+   "bis": "2027-01-03",
+   "art": "frei",
+   "fach": "",
+   "titel": "Weihnachtsferien",
+   "notiz": ""
   }
  ]
 }
