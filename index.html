@@ -542,7 +542,7 @@ function chips(){const f=[...new Set(DATA.map(e=>e.fach).concat(TERMINE.map(t=>t
 /* ---------- Ansichten ---------- */
 function offeneHA(){return DATA.filter(e=>e.typ==="ha"&&(!e.ende||tage(e.ende)>=0)).sort((a,b)=>(a.ende||9e15)-(b.ende||9e15))}
 function datLive(e){return !!(e.start&&e.start<=heute&&(!e.ende||e.ende>=heute))}
-function istAktuell(e){return e.typ==="themen"&&(e.aktiv||datLive(e))}
+function istAktuell(e){return e.typ==="themen"&&!!e.aktiv}
 function laufend(){return DATA.filter(istAktuell)}
 function kommende(){return alleT().filter(t=>t.d&&t.b>=heute).sort((a,b)=>a.d-b.d)}
 
