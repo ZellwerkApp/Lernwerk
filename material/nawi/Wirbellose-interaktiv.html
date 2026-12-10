@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wirbellose – Gruppen, Bauplan und Entwicklung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff4; --surface:#f7fafc; --surface2:#dde6ee; --ink:#14283a; --muted:#56697a; --line:#cbd8e3;
+  --lightbox:#f1f6fa; --grid:rgba(27,111,168,.07); --hl:#ffc533; --accent:#1b6fa8;
+  --insekten:#d49a00; --spinnen:#8d47b5; --krebse:#d8443c; --tausend:#a8681a; --weich:#2b74cc; --ringel:#c4507a; --nessel:#14998a; --stachel:#d0602a;
+  --body:#c9965a; --body-o:#6b4a2b; --eye:#2e2318; --wing:rgba(120,180,230,.28); --wing-o:#5f8db0;
+  --worm:#dc8f8f; --worm-o:#9b4f55; --clit:#b8575f; --shell:#d39a45; --shell-o:#8a5a22; --snail:#cdb08a; --slime:#8ec9e6;
+  --muscle:#d64b45; --fluid:#8ec9e6; --skin:#f0c9a8; --bone:#f6efe0; --bone-o:#8c7b5b;
+  --ok:#14996f; --bad:#d8443c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1724; --surface:#13222f; --surface2:#1a2d3d; --ink:#e6eef5; --muted:#91a6b8; --line:#26405a;
+    --lightbox:#0f1e2c; --grid:rgba(120,180,230,.06); --hl:#ffcf4a; --accent:#5aa9e0;
+    --body-o:#e2c08f; --eye:#120d08; --wing:rgba(140,190,235,.22); --wing-o:#8fb8d8; --worm-o:#f0a3a8; --shell-o:#f0c27a; --bone-o:#a08d68;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1724; --surface:#13222f; --surface2:#1a2d3d; --ink:#e6eef5; --muted:#91a6b8; --line:#26405a;
+  --lightbox:#0f1e2c; --grid:rgba(120,180,230,.06); --hl:#ffcf4a; --accent:#5aa9e0;
+  --body-o:#e2c08f; --eye:#120d08; --wing:rgba(140,190,235,.22); --wing-o:#8fb8d8; --worm-o:#f0a3a8; --shell-o:#f0c27a; --bone-o:#a08d68;
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{max-width:1160px;margin:0 auto;padding:14px 18px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:15px}
+.tabs{max-width:1160px;margin:0 auto;padding:4px 12px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:10px 14px 12px;cursor:pointer;font-family:Fredoka,sans-serif;font-weight:500;font-size:17px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+main{max-width:1160px;margin:0 auto;padding:22px 18px 60px}
+.panel{display:none}.panel.active{display:block}
+.lead{max-width:68ch;margin:0 0 18px;color:var(--muted)}
+.lead strong{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px 6px 10px;font-size:15px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip.big{font-family:Fredoka,sans-serif;font-size:17px;padding:8px 16px 8px 12px}
+.wrap2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;align-items:start}
+.lightbox{background:var(--lightbox);border:1px solid var(--line);border-radius:18px;padding:10px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.lightbox svg{display:block;width:100%;height:auto}
+.info{position:sticky;top:calc(env(safe-area-inset-top,0px) + 120px);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.info h2{font-size:26px;margin:2px 0 8px}
+.info p{margin:0 0 10px}
+.kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.kicker i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted))}
+.small{font-size:15px;color:var(--muted)}
+.textbtn{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+
+/* tree */
+.tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.branch{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.branch h3{font-size:21px;margin-bottom:2px}
+.branch p{margin:0 0 10px}
+.groupcard{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+.groupcard h2{font-size:28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.groupcard h2 small{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:16px;color:var(--muted)}
+.feat{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 18px;margin:14px 0}
+.feat dt{font-weight:700;color:var(--muted)} .feat dd{margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;min-width:980px;width:100%;font-size:15px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font-family:Fredoka,sans-serif;font-size:17px;font-weight:600;border-bottom:3px solid var(--c,var(--line))}
+tbody th{color:var(--muted);white-space:nowrap}
+td.hi{background:color-mix(in srgb,var(--hl) 22%,transparent)}
+
+/* drawings */
+.shp{stroke-linejoin:round}
+.stk{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hl.shp{fill:var(--hl)!important}
+.hl.stk{stroke:var(--hl)!important}
+.dtl{fill:none;stroke-linecap:round}
+.lab{cursor:pointer}
+.lab line{stroke:var(--muted);stroke-width:1}
+.lab circle{fill:var(--muted)}
+.lab text{fill:var(--ink);font-size:13.5px;font-weight:700}
+.lab.sel text{fill:var(--accent)} .lab.sel line{stroke:var(--accent);stroke-width:1.6}
+[data-k]{cursor:pointer}
+
+/* motion */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:6px solid var(--c,var(--accent))}
+.card h3{font-size:21px}
+.card p{margin:0}
+.card .stage{background:var(--lightbox);border-radius:12px}
+.card .stage svg{width:100%;height:auto;display:block}
+.wide{grid-column:1/-1}
+.wide .stage svg{max-width:640px;margin:0 auto}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
+.play{border:1px solid var(--line);background:var(--surface2);border-radius:999px;width:40px;height:40px;cursor:pointer;flex:none;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{width:22px;height:12px;border-radius:4px;background:var(--worm);border:1px solid var(--worm-o)}
+.key i.thin{opacity:.5}
+.cap{font-size:12px;fill:var(--muted)}
+.state{font-size:15px;color:var(--muted);min-height:1.5em}
+
+/* development */
+.cycle{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:18px}
+.cycle h2{font-size:24px}
+.stages{display:flex;align-items:stretch;gap:6px;margin:12px 0;overflow-x:auto;padding-bottom:4px}
+.stg{flex:1 0 120px;border:2px solid var(--line);background:var(--lightbox);border-radius:14px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:Fredoka,sans-serif;font-size:16px}
+.stg svg{width:100%;max-width:130px;height:auto}
+.stg.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.arrow{align-self:center;color:var(--muted);font-size:22px;flex:none}
+.stagetext{background:var(--surface2);border-radius:12px;padding:12px 14px;min-height:3em}
+.stagetext p{margin:0}
+
+/* quiz */
+.quiz{max-width:760px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.qanimal{font-family:Fredoka,sans-serif;font-size:40px;font-weight:600;margin:6px 0 16px;display:flex;align-items:center;gap:12px}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.qbtn{border:2px solid var(--c);background:var(--surface);border-radius:12px;padding:11px 12px;cursor:pointer;font-family:Fredoka,sans-serif;font-size:17px;text-align:left}
+.qbtn:hover:not(:disabled){background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.qbtn.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.qbtn.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.qbtn:disabled{cursor:default}
+.qfb{margin-top:16px;min-height:3em}
+.qfb b.okt{color:var(--ok)} .qfb b.badt{color:var(--bad)}
+.qbar{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:16px}
+
+/* glossary */
+.search{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;max-width:520px;margin-bottom:12px}
+.gcount{color:var(--muted);font-size:15px;margin:0 0 10px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.entry h3{font-size:19px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.entry h3 em{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:14px;color:var(--muted)}
+.entry .cat{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.entry p{margin:0;font-size:16px}
+@media (max-width:820px){
+  .wrap2,.tree{grid-template-columns:1fr}
+  .info{position:static}
+  .brand h1{font-size:25px}
+  body{font-size:16px}
+  .qanimal{font-size:32px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>🐝 Wirbellose</h1><p>Biologie Klasse 6: Tiere ohne Wirbelsäule</p></div>
+  <nav class="tabs" aria-label="Bereiche">
+    <button class="tab active" data-tab="gruppen">Gruppen</button>
+    <button class="tab" data-tab="bauplan">Bauplan</button>
+    <button class="tab" data-tab="bewegung">Stützen und Bewegen</button>
+    <button class="tab" data-tab="entwicklung">Entwicklung</button>
+    <button class="tab" data-tab="quiz">Zuordnen</button>
+    <button class="tab" data-tab="glossar">Glossar</button>
+  </nav>
+</header>
+<main>
+
+<section id="gruppen" class="panel active">
+  <p class="lead">Wirbellose haben <strong>keine Wirbelsäule</strong>. Trotzdem sind sie die größte Gruppe im Tierreich: Etwa 95 von 100 Tierarten sind Wirbellose. Wähle eine Gruppe.</p>
+  <div class="tree" id="tree"></div>
+  <div id="groupCard"></div>
+  <h2 style="font-size:24px;margin:6px 0 12px">Alle Gruppen im Vergleich</h2>
+  <div class="tablewrap"><table id="cmp"></table></div>
+</section>
+
+<section id="bauplan" class="panel">
+  <p class="lead">So sind typische Wirbellose gebaut. Tippe auf eine Beschriftung oder ein Körperteil.</p>
+  <div class="legend" id="bodyChips"></div>
+  <div class="wrap2">
+    <div class="lightbox"><svg id="bodySvg" viewBox="-40 0 500 300" role="img"></svg></div>
+    <aside class="info" id="bodyInfo" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="bewegung" class="panel">
+  <p class="lead">Ohne Knochen braucht der Körper trotzdem eine Stütze, sonst können Muskeln nicht arbeiten. Wirbellose lösen das auf verschiedene Weise.</p>
+  <div class="cards" id="skelCards"></div>
+  <div class="cards">
+    <article class="card wide" style="--c:var(--ringel)">
+      <h3>Wie kriecht ein Regenwurm?</h3>
+      <div class="stage"><svg viewBox="0 0 420 120" id="st-wurm" role="img" aria-label="Animation Regenwurm"></svg></div>
+      <div class="key"><span><i></i>Längsmuskeln ziehen sich zusammen: Ringe werden kurz und dick, Borsten halten fest</span><span><i class="thin"></i>Ringmuskeln ziehen sich zusammen: Ringe werden lang und dünn, der Körper schiebt sich nach vorn</span></div>
+      <p>Der Regenwurm hat einen <b>Hautmuskelschlauch</b> mit Ring- und Längsmuskeln. Seine Leibeshöhle ist mit Flüssigkeit gefüllt. Weil sich Flüssigkeit nicht zusammendrücken lässt, wirkt sie wie ein Skelett (Hydroskelett). Die Muskelwellen laufen von vorne nach hinten über den Körper.</p>
+      <div class="ctrl"><button class="play" data-c="wurm" aria-label="Animation starten oder anhalten">❚❚</button><input type="range" min="0" max="1000" value="0" data-c="wurm" aria-label="Bewegung Regenwurm"></div>
+    </article>
+    <article class="card wide" style="--c:var(--insekten)">
+      <h3>Wie bewegt ein Insekt sein Bein?</h3>
+      <div class="stage"><svg viewBox="0 20 330 200" id="st-bein" role="img" aria-label="Animation Insektenbein"></svg></div>
+      <p class="state" id="beinState"></p>
+      <p>Bei Insekten liegen die Muskeln <b>innen</b> im hohlen Chitinpanzer, beim Menschen liegen sie <b>außen</b> am Knochen. Das Prinzip ist aber gleich: Ein Beuger und ein Strecker arbeiten als Gegenspieler.</p>
+      <div class="ctrl"><button class="play" data-c="bein" aria-label="Animation starten oder anhalten">❚❚</button><input type="range" min="0" max="1000" value="0" data-c="bein" aria-label="Bewegung Insektenbein"></div>
+    </article>
+  </div>
+</section>
+
+<section id="entwicklung" class="panel">
+  <p class="lead">Insekten wachsen nicht gleichmäßig, weil ihr Panzer nicht mitwächst. Sie häuten sich und verwandeln sich dabei. Es gibt zwei Arten der <strong>Metamorphose</strong>. Tippe auf ein Stadium.</p>
+  <div id="cycles"></div>
+</section>
+
+<section id="quiz" class="panel">
+  <p class="lead">Zu welcher Gruppe gehört das Tier? Zähle Beine und Körperabschnitte im Kopf mit.</p>
+  <div class="quiz" id="quizBox"></div>
+</section>
+
+<section id="glossar" class="panel">
+  <p class="lead">Alle Fachbegriffe von A bis Z. Suche nach einem Wort oder wähle ein Thema.</p>
+  <input class="search" id="gsearch" type="search" placeholder="Begriff suchen, z. B. Tracheen" aria-label="Begriff suchen">
+  <div class="legend" id="gchips"></div>
+  <p class="gcount" id="gcount"></p>
+  <div class="glist" id="glist"></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const r1=n=>Math.round(n*10)/10;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pts=a=>a.map(p=>`${r1(p[0])} ${r1(p[1])}`).join('L');
+const mir=a=>a.map(p=>[420-p[0],p[1]]);
+
+/* ---------- Gruppen ---------- */
+const GROUPS={
+ insekten:{name:'Insekten',sup:1,emoji:'🐝',body:'3 Abschnitte: Kopf, Brust, Hinterleib',legs:'6 Beine',extra:'1 Paar Fühler, meist 2 Paar Flügel, Facettenaugen',atem:'Tracheen (Luftröhren)',ex:'Biene, Marienkäfer, Ameise, Libelle, Schmetterling',
+   fact:'Insekten sind die artenreichste Tiergruppe überhaupt. Bekannt sind rund eine Million Arten.',bau:'insekt'},
+ spinnen:{name:'Spinnentiere',sup:1,emoji:'🕷️',body:'2 Abschnitte: Kopfbruststück und Hinterleib',legs:'8 Beine',extra:'keine Fühler, keine Flügel, Kieferklauen mit Gift',atem:'Fächerlungen und Tracheen',ex:'Kreuzspinne, Weberknecht, Zecke, Milbe, Skorpion',
+   fact:'Fast alle Spinnen haben Giftdrüsen in den Kieferklauen. Die Spinnen in Deutschland sind für Menschen aber harmlos.',bau:'spinne'},
+ krebse:{name:'Krebstiere',sup:1,emoji:'🦀',body:'Kopfbruststück und Hinterleib; Panzer oft durch Kalk verstärkt',legs:'viele Beine, oft 10, manche mit Scheren',extra:'2 Paar Fühler',atem:'Kiemen',ex:'Flusskrebs, Hummer, Krabbe, Wasserfloh, Kellerassel',
+   fact:'Die Kellerassel ist ein Krebstier, das an Land lebt. Sie atmet mit kiemenähnlichen Organen und braucht deshalb feuchte Verstecke.'},
+ tausend:{name:'Tausendfüßer',sup:1,emoji:'🐛',body:'Kopf und langer Rumpf aus vielen gleichen Ringen',legs:'viele Beinpaare: 1 Paar (Hundertfüßer) oder 2 Paar (Doppelfüßer) pro Ring',extra:'1 Paar Fühler',atem:'Tracheen',ex:'Steinläufer, Saftkugler, Schnurfüßer',
+   fact:'Lange hatte kein bekannter Tausendfüßer wirklich 1000 Beine. Erst 2021 wurde in Australien eine Art mit über 1300 Beinen entdeckt.'},
+ weich:{name:'Weichtiere',emoji:'🐌',body:'weicher Körper ohne Ringe: Kopf, Fuß, Eingeweidesack und Mantel',legs:'keine Beine, sondern ein muskulöser Fuß',extra:'oft Schale oder Gehäuse aus Kalk',atem:'Lunge (Landschnecken) oder Kiemen',ex:'Weinbergschnecke, Nacktschnecke, Miesmuschel, Tintenfisch, Krake',
+   fact:'Zu den Weichtieren gehören Schnecken, Muscheln und Kopffüßer. Der Krake gilt als besonders schlaues Tier.',bau:'schnecke'},
+ ringel:{name:'Ringelwürmer',emoji:'🪱',body:'langer Körper aus vielen gleichen Ringen (Segmenten)',legs:'keine Beine, kleine Borsten',extra:'Hautmuskelschlauch, Leibeshöhle mit Flüssigkeit',atem:'Hautatmung',ex:'Regenwurm, Blutegel, Wattwurm',
+   fact:'Regenwürmer ziehen Blätter in ihre Gänge, fressen sie und machen daraus fruchtbaren Humus. Ihre Gänge lockern und belüften den Boden.',bau:'wurm'},
+ nessel:{name:'Nesseltiere',emoji:'🪼',body:'sackförmiger Körper mit einer Öffnung, umgeben von Fangarmen',legs:'keine',extra:'Nesselzellen zum Beutefang; Formen: Polyp (festsitzend) und Qualle (schwimmend)',atem:'über die Körperoberfläche',ex:'Ohrenqualle, Feuerqualle, Koralle, Seeanemone, Süßwasserpolyp',
+   fact:'Korallenriffe werden von winzigen Korallenpolypen gebaut, die ein Kalkskelett bilden.'},
+ stachel:{name:'Stachelhäuter',emoji:'⭐',body:'meist fünfstrahlig gebaut',legs:'keine Beine, viele kleine Saugfüßchen',extra:'Kalkplatten unter der Haut, oft mit Stacheln',atem:'Hautkiemen und Saugfüßchen',ex:'Seestern, Seeigel, Seegurke',
+   fact:'Ein Seestern kann verlorene Arme wieder nachwachsen lassen.'}
+};
+const G_ORDER=['insekten','spinnen','krebse','tausend','weich','ringel','nessel','stachel'];
+let curGroup='insekten';
+function chipG(id){return `<button class="chip big" data-g="${id}" style="--c:var(--${id})"><i></i>${GROUPS[id].name}</button>`;}
+$('#tree').innerHTML=`<div class="branch"><h3>Gliederfüßer</h3><p class="small">gegliederte Beine, Außenskelett aus Chitin, Häutung</p><div class="legend">${G_ORDER.filter(g=>GROUPS[g].sup).map(chipG).join('')}</div></div>
+  <div class="branch"><h3>Weitere Gruppen</h3><p class="small">ohne gegliederte Beine</p><div class="legend">${G_ORDER.filter(g=>!GROUPS[g].sup).map(chipG).join('')}</div></div>`;
+function renderGroup(){const g=GROUPS[curGroup];
+  document.querySelectorAll('#tree .chip').forEach(c=>c.classList.toggle('on',c.dataset.g===curGroup));
+  $('#groupCard').innerHTML=`<article class="groupcard" style="--c:var(--${curGroup})"><h2>${g.emoji} ${g.name}${g.sup?' <small>(Gliederfüßer)</small>':''}</h2>
+   <dl class="feat"><dt>Körper</dt><dd>${g.body}</dd><dt>Beine</dt><dd>${g.legs}</dd><dt>Besonderheiten</dt><dd>${g.extra}</dd><dt>Atmung</dt><dd>${g.atem}</dd><dt>Beispiele</dt><dd>${g.ex}</dd></dl>
+   <p style="margin:0">${g.fact}</p>${g.bau?`<p style="margin:10px 0 0"><button class="textbtn" data-bau="${g.bau}">Bauplan ansehen</button></p>`:''}</article>`;
+  document.querySelectorAll('#cmp td').forEach(td=>td.classList.toggle('hi',td.dataset.g===curGroup));}
+$('#tree').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curGroup=b.dataset.g;renderGroup();});
+$('#groupCard').addEventListener('click',e=>{const b=e.target.closest('[data-bau]');if(!b)return;curBody=b.dataset.bau;curK=null;renderBody();showTab('bauplan');});
+const ROWS=[['body','Körper'],['legs','Beine'],['extra','Besonderheiten'],['atem','Atmung'],['ex','Beispiele']];
+$('#cmp').innerHTML=`<thead><tr><th></th>${G_ORDER.map(g=>`<th style="--c:var(--${g})">${GROUPS[g].name}</th>`).join('')}</tr></thead><tbody>`+
+  ROWS.map(([k,l])=>`<tr><th>${l}</th>${G_ORDER.map(g=>`<td data-g="${g}">${GROUPS[g][k]}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+/* ---------- Bauplan drawings ---------- */
+const BODIES={
+ insekt:{name:'Insekt',ex:'Biene oder Wespe, vereinfacht',group:'insekten',
+  parts:{fuehler:['Fühler','Mit den Fühlern (Antennen) riechen und tasten Insekten. Alle Insekten haben genau ein Paar Fühler.'],
+   augen:['Facettenauge','Ein Facettenauge besteht aus vielen kleinen Einzelaugen, bei Libellen sind es bis zu 30.000. Insekten erkennen damit Bewegungen besonders gut.'],
+   mund:['Mundwerkzeuge','Sie sind je nach Nahrung verschieden gebaut: beißend-kauend (Käfer, Heuschrecke), saugend (Schmetterling), leckend-saugend (Biene, Fliege) oder stechend-saugend (Mücke).'],
+   kopf:['Kopf','Am Kopf sitzen Fühler, Augen und Mundwerkzeuge. Hier liegt auch das Gehirn.'],
+   brust:['Brust','Die Brust besteht aus drei Ringen. An jedem Ring sitzt ein Beinpaar, an den hinteren beiden meist je ein Flügelpaar. In der Brust liegen die kräftigen Flugmuskeln.'],
+   beine:['6 Beine','Drei Beinpaare, alle an der Brust. Jedes Bein besteht aus mehreren Gliedern mit Gelenken dazwischen. Daher der Name Gliederfüßer.'],
+   fluegel:['Flügel','Die meisten Insekten haben zwei Flügelpaare. Käfer haben harte Deckflügel über den Hautflügeln, Fliegen haben nur ein Flügelpaar.'],
+   hinterleib:['Hinterleib','Im Hinterleib liegen Verdauung und Fortpflanzungsorgane. Er besteht aus vielen beweglichen Ringen. Bienen und Wespen haben hier ihren Stachel.'],
+   atem:['Atemöffnungen','Durch kleine Öffnungen an den Seiten strömt Luft in feine Röhren, die Tracheen. Sie bringen den Sauerstoff direkt zu den Organen. Insekten haben keine Lunge.'],
+   panzer:['Chitinpanzer','Insekten haben ein Außenskelett aus Chitin. Es schützt und stützt den Körper, wächst aber nicht mit. Deshalb muss sich ein junges Insekt häuten.']},
+  labels:[{k:'fuehler',ax:172,ay:20,lx:85,ly:24,a:'end'},{k:'augen',ax:187,ay:66,lx:85,ly:62,a:'end'},{k:'brust',ax:196,ay:112,lx:85,ly:110,a:'end'},
+   {k:'beine',ax:126,ay:141,lx:85,ly:160,a:'end'},{k:'atem',ax:185,ay:190,lx:85,ly:205,a:'end'},{k:'panzer',ax:184,ay:236,lx:85,ly:255,a:'end'},
+   {k:'mund',ax:212,ay:46,lx:312,ly:30,a:'start'},{k:'kopf',ax:228,ay:80,lx:340,ly:84,a:'start'},{k:'fluegel',ax:340,ay:186,lx:330,ly:236,a:'start'},{k:'hinterleib',ax:236,ay:238,lx:300,ly:282,a:'start'}],
+  draw(){
+   const legs=[[[190,104],[164,94],[142,72],[132,58]],[[187,121],[156,124],[128,140],[112,146]],[[190,138],[162,160],[142,198],[134,216]]];
+   const L=[...legs,...legs.map(mir)].map(l=>`<path class="stk k-beine" d="M${pts(l)}" stroke="var(--body-o)" stroke-width="3.5"/>`).join('');
+   let seg='';for(let y=166;y<=246;y+=14){const hw=30*Math.sqrt(Math.max(0,1-((y-205)/55)**2));seg+=`<path class="dtl" d="M${r1(210-hw)} ${y}Q210 ${y+7} ${r1(210+hw)} ${y}" stroke="var(--body-o)" stroke-width="1.2"/>`;}
+   let st='';for(const y of [172,190,208,226]){const hw=30*Math.sqrt(1-((y-205)/55)**2);st+=`<circle class="shp k-atem" cx="${r1(210-hw+5)}" cy="${y}" r="2.6" fill="var(--eye)"/><circle class="shp k-atem" cx="${r1(210+hw-5)}" cy="${y}" r="2.6" fill="var(--eye)"/>`;}
+   return `<defs><pattern id="facet" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#2e2318"/><circle cx="2" cy="2" r="1.1" fill="#7a6650"/></pattern></defs>${L}
+    <path class="shp k-fluegel" d="M232 108C290 92 370 110 384 140C372 160 300 150 234 124Z" fill="var(--wing)" stroke="var(--wing-o)" stroke-width="1.3"/>
+    <path class="shp k-fluegel" d="M232 132C280 140 352 170 356 200C330 214 270 186 232 146Z" fill="var(--wing)" stroke="var(--wing-o)" stroke-width="1.3"/>
+    <path class="dtl" d="M240 116L370 138M260 120L320 146M240 138L345 196M270 160L300 196" stroke="var(--wing-o)" stroke-width=".8"/>
+    <ellipse class="shp k-hinterleib k-panzer" cx="210" cy="205" rx="30" ry="55" fill="var(--body)" stroke="var(--body-o)" stroke-width="1.6"/>${seg}${st}
+    <ellipse class="shp k-brust k-panzer" cx="210" cy="120" rx="24" ry="28" fill="var(--body)" stroke="var(--body-o)" stroke-width="1.6"/>
+    <path class="dtl" d="M188 108Q210 114 232 108M187 132Q210 138 233 132" stroke="var(--body-o)" stroke-width="1.2"/>
+    <ellipse class="shp k-kopf k-panzer" cx="210" cy="72" rx="22" ry="19" fill="var(--body)" stroke="var(--body-o)" stroke-width="1.6"/>
+    <ellipse class="shp k-augen" cx="193" cy="68" rx="8" ry="11" fill="url(#facet)"/><ellipse class="shp k-augen" cx="227" cy="68" rx="8" ry="11" fill="url(#facet)"/>
+    <path class="stk k-fuehler" d="M202 56C192 36 178 22 164 8M218 56C228 36 242 22 256 8" stroke="var(--body-o)" stroke-width="2.4"/>
+    <path class="stk k-mund" d="M205 55C200 47 203 42 208 44M215 55C220 47 217 42 212 44" stroke="var(--body-o)" stroke-width="3"/>`;}},
+ spinne:{name:'Spinne',ex:'Kreuzspinne, vereinfacht',group:'spinnen',
+  parts:{taster:['Taster','Die Taster sehen aus wie kleine Beine. Damit tastet die Spinne und hält die Beute fest.'],
+   kiefer:['Kieferklauen','Mit den Kieferklauen beißt die Spinne zu und spritzt Gift in die Beute. Sie kann nicht kauen: Verdauungssaft löst die Beute auf, dann saugt die Spinne sie aus.'],
+   augen:['8 Augen','Die meisten Spinnen haben 8 einfache Punktaugen, keine Facettenaugen. Netzspinnen sehen schlecht und spüren ihre Beute über Erschütterungen im Netz.'],
+   kbs:['Kopfbruststück','Kopf und Brust sind zu einem Stück verwachsen. Daran sitzen die Beine, die Taster und die Kieferklauen.'],
+   beine:['8 Beine','Vier Beinpaare, alle am Kopfbruststück. Feine Haare an den Beinen spüren Erschütterungen und Gerüche.'],
+   stiel:['Stiel','Ein schmaler Stiel verbindet Kopfbruststück und Hinterleib. Dadurch ist der Hinterleib beweglich.'],
+   hinterleib:['Hinterleib','Im Hinterleib liegen Verdauungsorgane, Herz und die Fächerlungen. Er ist nicht in Ringe gegliedert.'],
+   spinn:['Spinnwarzen','Aus den Spinnwarzen kommt flüssige Spinnenseide, die an der Luft fest wird. Daraus baut die Spinne Netze, Wohnröhren und Hüllen für ihre Eier.'],
+   panzer:['Chitinpanzer','Auch Spinnen haben ein Außenskelett aus Chitin. Beim Wachsen häuten sie sich.']},
+  labels:[{k:'taster',ax:176,ay:58,lx:85,ly:40,a:'end'},{k:'kbs',ax:196,ay:114,lx:85,ly:118,a:'end'},{k:'beine',ax:151,ay:174,lx:85,ly:182,a:'end'},{k:'panzer',ax:180,ay:232,lx:85,ly:250,a:'end'},
+   {k:'kiefer',ax:207,ay:73,lx:345,ly:20,a:'start'},{k:'augen',ax:220,ay:91,lx:345,ly:62,a:'start'},{k:'stiel',ax:214,ay:144,lx:345,ly:122,a:'start'},
+   {k:'hinterleib',ax:246,ay:200,lx:345,ly:200,a:'start'},{k:'spinn',ax:215,ay:252,lx:345,ly:262,a:'start'}],
+  draw(){
+   const legs=[[[186,98],[152,70],[126,30],[120,16]],[[182,106],[140,94],[104,70],[92,60]],[[182,118],[140,132],[104,152],[92,164]],[[186,128],[158,160],[134,208],[128,226]]];
+   const L=[...legs,...legs.map(mir)].map(l=>`<path class="stk k-beine" d="M${pts(l)}" stroke="var(--body-o)" stroke-width="3.6"/>`).join('');
+   return `${L}<path class="stk k-taster" d="M194 88L178 68L174 56M226 88L242 68L246 56" stroke="var(--body-o)" stroke-width="3"/>
+    <rect class="shp k-stiel" x="204" y="134" width="12" height="20" rx="4" fill="var(--body)" stroke="var(--body-o)"/>
+    <ellipse class="shp k-hinterleib k-panzer" cx="210" cy="200" rx="40" ry="50" fill="var(--body)" stroke="var(--body-o)" stroke-width="1.6"/>
+    <path class="dtl" d="M210 168V222M196 184H224" stroke="#fff8e8" stroke-width="3" stroke-dasharray="1 5"/>
+    <ellipse class="shp k-spinn" cx="205" cy="250" rx="3.5" ry="4.5" fill="var(--body-o)"/><ellipse class="shp k-spinn" cx="215" cy="250" rx="3.5" ry="4.5" fill="var(--body-o)"/>
+    <path d="M210 255V298" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/>
+    <ellipse class="shp k-kbs k-panzer" cx="210" cy="110" rx="32" ry="28" fill="var(--body)" stroke="var(--body-o)" stroke-width="1.6"/>
+    <path class="stk k-kiefer" d="M203 84C199 74 203 70 208 73M217 84C221 74 217 70 212 73" stroke="var(--body-o)" stroke-width="4"/>
+    ${[[200,90,2.6],[206,89,2.6],[214,89,2.6],[220,90,2.6],[196,97,2],[204,96,2],[216,96,2],[224,97,2]].map(([x,y,r])=>`<circle class="shp k-augen" cx="${x}" cy="${y}" r="${r}" fill="var(--eye)"/>`).join('')}`;}},
+ wurm:{name:'Regenwurm',ex:'Tauwurm, vereinfacht',group:'ringel',
+  parts:{vorn:['Vorderende mit Mund','Am Vorderende liegt der Mund. Der Regenwurm hat keine Augen, spürt Licht aber mit Sinneszellen in der Haut.'],
+   guertel:['Gürtel','Der Gürtel ist ein verdickter Bereich. Er bildet eine Schleimhülle, in der die Eier abgelegt werden. Regenwürmer sind Zwitter: Jeder Wurm ist zugleich Männchen und Weibchen.'],
+   seg:['Segmente (Ringe)','Der Körper besteht aus über 100 gleichartigen Ringen. Daher der Name Ringelwurm.'],
+   hinten:['Hinterende mit After','Am Hinterende liegt der After. Hier kommt der Kot heraus, der fruchtbaren Humus bildet.'],
+   borsten:['Borsten','An jedem Ring sitzen kleine Borsten. Sie verankern den Wurm im Boden, damit er nicht zurückrutscht. Du spürst sie, wenn du vorsichtig von hinten nach vorne über den Wurm streichst.'],
+   haut:['Feuchte Haut','Der Regenwurm atmet durch die Haut. Dafür muss sie feucht sein. Bei Trockenheit zieht er sich tief in den Boden zurück.']},
+  labels:[{k:'guertel',ax:320,ay:132,lx:300,ly:60,a:'middle'},{k:'vorn',ax:410,ay:146,lx:432,ly:96,a:'end'},{k:'seg',ax:180,ay:139,lx:170,ly:82,a:'middle'},
+   {k:'hinten',ax:23,ay:146,lx:-15,ly:112,a:'start'},{k:'borsten',ax:120,ay:170,lx:150,ly:232,a:'middle'},{k:'haut',ax:250,ay:162,lx:290,ly:232,a:'middle'}],
+  draw(){
+   let seg='';for(let x=36;x<=402;x+=8){if(x>298&&x<342)continue;seg+=`<line class="stk k-seg" x1="${x}" y1="${x>380?140:138}" x2="${x}" y2="${x>380?160:162}" stroke="var(--worm-o)" stroke-width="1"/>`;}
+   let br='';for(let x=40;x<=396;x+=16)br+=`<path class="stk k-borsten" d="M${x} 164L${x-3} 171M${x+4} 164L${x+1} 171" stroke="var(--worm-o)" stroke-width="1.5"/>`;
+   return `<path d="M0 182H440" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 6"/>${br}
+    <path class="shp k-haut" d="M20 150C20 141 28 138 44 139L392 135C404 135 414 142 414 150C414 158 404 165 392 165L44 161C28 162 20 159 20 150Z" fill="var(--worm)" stroke="var(--worm-o)" stroke-width="1.5"/>${seg}
+    <rect class="shp k-guertel" x="300" y="131" width="40" height="38" rx="12" fill="var(--clit)" stroke="var(--worm-o)"/>
+    <ellipse class="shp k-vorn" cx="411" cy="150" rx="3" ry="3.5" fill="var(--worm-o)"/><ellipse class="shp k-hinten" cx="22" cy="150" rx="2.5" ry="3" fill="var(--worm-o)"/>
+    <text class="cap" x="420" y="210" text-anchor="end">vorne</text><text class="cap" x="0" y="210">hinten</text>`;}},
+ schnecke:{name:'Weinbergschnecke',ex:'Lungenschnecke, vereinfacht',group:'weich',
+  parts:{haus:['Gehäuse','Das Gehäuse besteht aus Kalk und wächst mit der Schnecke mit. Bei Gefahr und Trockenheit zieht sie sich hinein. Im Winter verschließt die Weinbergschnecke es mit einem Kalkdeckel.'],
+   augen:['Augen','Die Augen sitzen an den Spitzen der großen Fühler. Bei Berührung zieht die Schnecke die Fühler ein.'],
+   fuehler:['Große Fühler','Die großen Fühler tragen die Augen. Mit ihnen riecht die Schnecke auch.'],
+   kfuehler:['Kleine Fühler','Die kleinen Fühler dienen zum Tasten und Riechen.'],
+   mund:['Mund mit Raspelzunge','Im Mund liegt die Raspelzunge (Radula) mit tausenden winzigen Zähnchen. Damit raspelt die Schnecke Pflanzen ab.'],
+   atem:['Atemloch','Durch das Atemloch gelangt Luft in die Lunge. Landschnecken wie die Weinbergschnecke atmen mit einer Lunge. Man kann sehen, wie es sich öffnet und schließt.'],
+   sohle:['Kriechsohle mit Schleim','Die Schnecke kriecht auf ihrem muskulösen Fuß. Muskelwellen laufen über die Unterseite. Der Schleim schützt vor Verletzungen und hilft beim Gleiten.']},
+  labels:[{k:'haus',ax:150,ay:100,lx:100,ly:40,a:'middle'},{k:'fuehler',ax:366,ay:142,lx:250,ly:40,a:'middle'},{k:'augen',ax:378,ay:108,lx:345,ly:40,a:'middle'},
+   {k:'kfuehler',ax:402,ay:183,lx:432,ly:84,a:'end'},{k:'mund',ax:390,ay:212,lx:432,ly:270,a:'end'},{k:'sohle',ax:150,ay:233,lx:100,ly:276,a:'middle'},{k:'atem',ax:244,ay:206,lx:250,ly:294,a:'middle'}],
+  draw(){
+   let sp='';for(let i=0;i<=120;i++){const th=i/120*4*Math.PI,r=4+62*th/(4*Math.PI);sp+=(i?'L':'M')+r1(180+r*Math.cos(th))+' '+r1(150+r*Math.sin(th));}
+   return `<path class="stk k-sohle" d="M0 237H340" stroke="var(--slime)" stroke-width="4" opacity=".8"/>
+    <path class="stk k-fuehler" d="M346 180C350 154 352 136 356 120" stroke="var(--snail)" stroke-width="4"/>
+    <path class="stk k-fuehler" d="M354 178C362 150 368 130 378 112" stroke="var(--snail)" stroke-width="5"/>
+    <path class="stk k-kfuehler" d="M380 192C390 186 398 182 404 182" stroke="var(--snail)" stroke-width="3.5"/>
+    <path class="shp k-sohle" d="M50 232C52 214 80 206 130 205L300 202C326 186 346 172 366 172C384 172 394 188 392 204C390 222 370 232 340 232Z" fill="var(--snail)" stroke="var(--shell-o)" stroke-width="1.4"/>
+    <path class="stk k-sohle" d="M56 232H340" stroke="var(--shell-o)" stroke-width="3"/>
+    <circle class="shp k-augen" cx="378" cy="111" r="4.5" fill="var(--eye)"/><circle class="shp k-augen" cx="356" cy="119" r="3.5" fill="var(--eye)"/>
+    <ellipse class="shp k-mund" cx="390" cy="212" rx="3" ry="2.2" fill="var(--eye)"/>
+    <circle class="shp k-haus" cx="180" cy="150" r="70" fill="var(--shell)" stroke="var(--shell-o)" stroke-width="2"/><path class="dtl" d="${sp}" stroke="var(--shell-o)" stroke-width="2"/>
+    <ellipse class="shp k-atem" cx="244" cy="206" rx="4.5" ry="3" fill="var(--eye)"/>`;}}
+};
+const B_ORDER=['insekt','spinne','wurm','schnecke'];
+let curBody='insekt',curK=null;
+$('#bodyChips').innerHTML=B_ORDER.map(b=>`<button class="chip big" data-b="${b}" style="--c:var(--${BODIES[b].group})"><i></i>${BODIES[b].name}</button>`).join('');
+$('#bodyChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curBody=b.dataset.b;curK=null;renderBody();});
+function renderBody(){
+  const Bd=BODIES[curBody];
+  document.querySelectorAll('#bodyChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.b===curBody));
+  const labs=Bd.labels.map(l=>{const t=Bd.parts[l.k][0],dx=l.a==='end'?5:l.a==='start'?-5:0,dy=l.a==='middle'?(l.ly<l.ay?4:-14):-5;
+    return `<g class="lab" data-k="${l.k}"><line x1="${l.lx+dx}" y1="${l.ly+dy}" x2="${l.ax}" y2="${l.ay}"/><circle cx="${l.ax}" cy="${l.ay}" r="2.2"/><text x="${l.lx}" y="${l.ly}" text-anchor="${l.a}">${t}</text></g>`;}).join('');
+  const svg=$('#bodySvg');svg.setAttribute('aria-label','Bauplan '+Bd.name);
+  svg.innerHTML=Bd.draw()+labs;
+  svg.querySelectorAll('[class*="k-"]').forEach(el=>{const m=[...el.classList].find(c=>c.startsWith('k-'));if(m)el.dataset.k=m.slice(2);});
+  markK();
+}
+function markK(){
+  const svg=$('#bodySvg'),Bd=BODIES[curBody];
+  svg.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  svg.querySelectorAll('.lab').forEach(e=>e.classList.toggle('sel',e.dataset.k===curK));
+  if(curK)svg.querySelectorAll('.k-'+curK).forEach(e=>e.classList.add('hl'));
+  const g=GROUPS[Bd.group];
+  $('#bodyInfo').innerHTML=`<div class="kicker" style="--c:var(--${Bd.group})"><i></i>${g.name}</div><h2>${Bd.name}</h2>`+
+    (curK?`<h3 style="font-size:20px;margin:10px 0 6px">${Bd.parts[curK][0]}</h3><p>${Bd.parts[curK][1]}</p>`:
+     `<p class="small">${Bd.ex}</p><p>Tippe auf ein Körperteil oder eine Beschriftung.</p><p><b>Merkmale der Gruppe:</b> ${g.body}; ${g.legs}.</p>`);
+}
+$('#bodySvg').addEventListener('click',e=>{const t=e.target.closest('[data-k]');if(!t)return;curK=t.dataset.k;markK();});
+
+/* ---------- Skeleton types ---------- */
+const SKEL=[
+ {n:'Innenskelett',c:'accent',who:'Wirbeltiere',t:'Knochen liegen innen, die Muskeln außen daran. Das Skelett wächst mit.',
+  svg:`<rect x="10" y="26" width="140" height="38" rx="19" fill="var(--skin)" opacity=".6"/><ellipse cx="80" cy="36" rx="44" ry="8" fill="var(--muscle)" opacity=".75"/><ellipse cx="80" cy="56" rx="40" ry="6" fill="var(--muscle)" opacity=".55"/><line x1="24" y1="46" x2="136" y2="46" stroke="var(--bone-o)" stroke-width="9" stroke-linecap="round"/><line x1="24" y1="46" x2="136" y2="46" stroke="var(--bone)" stroke-width="6" stroke-linecap="round"/>`},
+ {n:'Außenskelett',c:'insekten',who:'Gliederfüßer',t:'Ein harter Panzer aus Chitin umhüllt den Körper, die Muskeln liegen innen. Der Panzer wächst nicht mit: Das Tier muss sich häuten.',
+  svg:`<rect x="10" y="24" width="140" height="42" rx="12" fill="var(--body)" stroke="var(--body-o)" stroke-width="2"/><rect x="18" y="31" width="124" height="28" rx="8" fill="var(--lightbox)"/><ellipse cx="80" cy="39" rx="50" ry="5" fill="var(--muscle)" opacity=".75"/><ellipse cx="80" cy="51" rx="50" ry="5" fill="var(--muscle)" opacity=".55"/>`},
+ {n:'Hydroskelett',c:'ringel',who:'Ringelwürmer',t:'Eine mit Flüssigkeit gefüllte Leibeshöhle, umgeben von einem Hautmuskelschlauch. Die Flüssigkeit gibt den Muskeln Halt.',
+  svg:`<ellipse cx="80" cy="45" rx="68" ry="24" fill="var(--worm)" stroke="var(--worm-o)" stroke-width="2"/><ellipse cx="80" cy="45" rx="56" ry="14" fill="var(--fluid)" opacity=".8"/>${[30,46,62,78,94,110,126].map(x=>`<line x1="${x}" y1="24" x2="${x}" y2="31" stroke="var(--muscle)" stroke-width="3"/><line x1="${x}" y1="59" x2="${x}" y2="66" stroke="var(--muscle)" stroke-width="3"/>`).join('')}`},
+ {n:'Kalkschale',c:'weich',who:'viele Weichtiere',t:'Ein Gehäuse oder eine Schale aus Kalk schützt den weichen Körper. Bewegt wird der Körper vom muskulösen Fuß.',
+  svg:`<path d="M20 72C24 60 50 56 90 56L130 54C140 48 150 50 150 60C150 70 140 74 120 74Z" fill="var(--snail)" stroke="var(--shell-o)"/><circle cx="76" cy="40" r="28" fill="var(--shell)" stroke="var(--shell-o)" stroke-width="2"/><path d="M76 40m-5 0a5 5 0 1 0 10 0a10 10 0 1 0-20 0a16 16 0 1 0 32 0" fill="none" stroke="var(--shell-o)" stroke-width="2"/>`}
+];
+$('#skelCards').innerHTML=SKEL.map(s=>`<article class="card" style="--c:var(--${s.c})"><h3>${s.n}</h3><div class="stage"><svg viewBox="0 0 160 90" aria-hidden="true">${s.svg}</svg></div><p class="small">${s.who}</p><p>${s.t}</p></article>`).join('');
+
+/* ---------- Motion ---------- */
+const MOVES={
+ wurm:{period:2.2,draw(t){
+   const N=34,segs=[];let x=398;
+   for(let i=0;i<N;i++){const ph=2*Math.PI*t-(i/N)*2*Math.PI*1.6,c=(1+Math.sin(ph))/2,len=7.6*(1.3-.55*c),h=8*(.78+.5*c)*(i>N-6?1-(i-N+6)*.1:1);segs.push({x0:x-len,len,h,c});x-=len;}
+   let g='';const off=(t*90)%36;for(let k=0;k<14;k++){const gx=k*36-off;g+=`<ellipse cx="${r1(gx)}" cy="${92+(k%3)*3}" rx="${3+(k%2)*2}" ry="2.5" fill="var(--muted)" opacity=".45"/>`;}
+   let w='';for(const s of segs.slice().reverse()){w+=`<rect x="${r1(s.x0)}" y="${r1(70-s.h)}" width="${r1(s.len+.6)}" height="${r1(2*s.h)}" rx="3" fill="var(--worm)" fill-opacity="${r1((.4+.6*s.c)*100)/100}" stroke="var(--worm-o)" stroke-width=".8"/>`;
+     if(s.c>.6){const xm=s.x0+s.len/2;w+=`<path d="M${r1(xm)} ${r1(70+s.h)}L${r1(xm-3)} ${r1(70+s.h+6)}" stroke="var(--worm-o)" stroke-width="1.4"/>`;}}
+   const hd=segs[0],tl=segs[N-1];
+   return `<line x1="0" y1="86" x2="420" y2="86" stroke="var(--muted)" stroke-dasharray="4 6"/>${g}<ellipse cx="${r1(tl.x0)}" cy="70" rx="5" ry="${r1(tl.h)}" fill="var(--worm)" stroke="var(--worm-o)" stroke-width=".8"/>${w}<ellipse cx="398" cy="70" rx="7" ry="${r1(hd.h)}" fill="var(--worm)" stroke="var(--worm-o)" stroke-width=".8"/><text class="cap" x="414" y="22" text-anchor="end">vorne</text><path d="M330 18H380M380 18l-6-4M380 18l-6 4" stroke="var(--muted)" fill="none" stroke-width="1.5"/>`;}},
+ bein:{period:2.6,draw(t){
+   const a=35-35*Math.cos(2*Math.PI*t),f=a/70,P=[205,80];
+   const rp=(x,y)=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180),dx=x-P[0],dy=y-P[1];return[P[0]+dx*c-dy*s,P[1]+dx*s+dy*c];};
+   const aF=rp(214,92),aE=rp(214,68);
+   $('#beinState').textContent=f>.5?'Der Beuger zieht sich zusammen (wird dick), der Strecker ist entspannt: Das Bein wird gebeugt.':'Der Strecker zieht sich zusammen (wird dick), der Beuger ist entspannt: Das Bein wird gestreckt.';
+   return `<rect x="30" y="58" width="178" height="44" rx="12" fill="var(--body)" stroke="var(--body-o)" stroke-width="2"/><rect x="38" y="65" width="162" height="30" rx="8" fill="var(--lightbox)"/>
+    <ellipse cx="98" cy="73" rx="54" ry="${r1(3+4*(1-f))}" fill="var(--muscle)" fill-opacity="${r1((.45+.5*(1-f))*100)/100}"/>
+    <ellipse cx="98" cy="87" rx="54" ry="${r1(3+4*f)}" fill="var(--muscle)" fill-opacity="${r1((.45+.5*f)*100)/100}"/>
+    <g transform="rotate(${r1(a)} 205 80)"><rect x="200" y="64" width="110" height="32" rx="10" fill="var(--body)" stroke="var(--body-o)" stroke-width="2"/><rect x="210" y="70" width="92" height="20" rx="6" fill="var(--lightbox)"/><path d="M310 74L318 70M310 86L318 92" stroke="var(--body-o)" stroke-width="3" stroke-linecap="round"/></g>
+    <path d="M152 73L${r1(aE[0])} ${r1(aE[1])}M152 87L${r1(aF[0])} ${r1(aF[1])}" stroke="var(--muscle)" stroke-width="2"/>
+    <circle cx="205" cy="80" r="4" fill="var(--body-o)"/>
+    <text x="98" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Strecker</text><line x1="98" y1="52" x2="98" y2="68" stroke="var(--muted)"/>
+    <text x="98" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Beuger</text><line x1="98" y1="110" x2="98" y2="92" stroke="var(--muted)"/>
+    <text x="30" y="150" class="cap">Chitinpanzer (hohl)</text><text x="228" y="40" class="cap" text-anchor="middle">Gelenk</text><line x1="226" y1="44" x2="208" y2="76" stroke="var(--muted)"/>`;}}
+};
+const mstate={wurm:{t:0,playing:!reduce},bein:{t:0,playing:!reduce}};
+document.querySelectorAll('#bewegung .play').forEach(b=>b.textContent=reduce?'▶':'❚❚');
+['wurm','bein'].forEach(k=>$('#st-'+k).innerHTML=MOVES[k].draw(0));
+$('#bewegung').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const s=mstate[b.dataset.c];s.playing=!s.playing;b.textContent=s.playing?'❚❚':'▶';});
+$('#bewegung').addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const k=r.dataset.c,s=mstate[k];s.playing=false;
+  document.querySelector(`#bewegung .play[data-c="${k}"]`).textContent='▶';s.t=r.value/1000;$('#st-'+k).innerHTML=MOVES[k].draw(s.t);});
+
+/* ---------- Development ---------- */
+const ICON={
+ eggs:`<path d="M10 70C40 40 90 40 110 70C80 82 40 82 10 70Z" fill="#7fb24a" opacity=".5"/>${[[42,60],[54,58],[66,60],[48,68],[60,68]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="6" fill="#f1ead0" stroke="#a89a6a"/>`).join('')}`,
+ raupe:`${[...Array(8)].map((_,i)=>`<circle cx="${18+i*10}" cy="${r1(54+4*Math.sin(i))}" r="8" fill="#6fae4b" stroke="#3f6e26"/><line x1="${18+i*10}" y1="${r1(62+4*Math.sin(i))}" x2="${18+i*10}" y2="${r1(67+4*Math.sin(i))}" stroke="#3f6e26" stroke-width="2"/>`).join('')}<circle cx="100" cy="48" r="9" fill="#3f6e26"/><circle cx="103" cy="45" r="2" fill="#fff"/>`,
+ puppe:`<line x1="60" y1="6" x2="60" y2="18" stroke="var(--muted)" stroke-width="2"/><path d="M60 18C76 24 80 50 70 74C66 82 54 82 50 74C40 50 44 24 60 18Z" fill="#b49a5c" stroke="#7a6436" stroke-width="1.5"/><path d="M50 40Q60 44 70 40M48 52Q60 56 72 52M50 64Q60 68 70 64" fill="none" stroke="#7a6436"/>`,
+ falter:`<ellipse cx="40" cy="36" rx="26" ry="18" transform="rotate(-20 40 36)" fill="#d8443c" stroke="#7a2420"/><ellipse cx="80" cy="36" rx="26" ry="18" transform="rotate(20 80 36)" fill="#d8443c" stroke="#7a2420"/><ellipse cx="44" cy="62" rx="18" ry="13" transform="rotate(20 44 62)" fill="#e07a33" stroke="#7a2420"/><ellipse cx="76" cy="62" rx="18" ry="13" transform="rotate(-20 76 62)" fill="#e07a33" stroke="#7a2420"/><circle cx="34" cy="34" r="6" fill="#2b74cc" stroke="#fff" stroke-width="2"/><circle cx="86" cy="34" r="6" fill="#2b74cc" stroke="#fff" stroke-width="2"/><ellipse cx="60" cy="48" rx="4" ry="22" fill="#3b2a1a"/><path d="M58 28L50 12M62 28L70 12" stroke="#3b2a1a" stroke-width="1.5" fill="none"/>`,
+ hopEggs:`<rect x="10" y="40" width="100" height="44" rx="6" fill="#a7825a" opacity=".45"/>${[[40,62],[50,58],[60,62],[70,58],[80,62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="7" fill="#e8d9a8" stroke="#8a7a50"/>`).join('')}`
+};
+const hop=(s,w)=>`<g transform="translate(60 50) scale(${s}) translate(-60 -50)"><path d="M98 42L114 18" stroke="#4d7a2a" stroke-width="1.5"/><ellipse cx="60" cy="52" rx="30" ry="9" fill="#7fb24a" stroke="#4d7a2a"/>${w===1?'<ellipse cx="64" cy="44" rx="10" ry="4" fill="#a7cf73" stroke="#4d7a2a"/>':''}${w===2?'<path d="M84 46C70 38 40 38 20 48C40 46 66 48 84 50Z" fill="#a7cf73" stroke="#4d7a2a"/>':''}<circle cx="92" cy="48" r="9" fill="#7fb24a" stroke="#4d7a2a"/><circle cx="95" cy="45" r="2.2" fill="#2e2318"/><path d="M68 56L38 34L56 68" fill="none" stroke="#4d7a2a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 59L84 72M72 60L72 72" stroke="#4d7a2a" stroke-width="2"/></g>`;
+const CYCLES=[
+ {title:'Vollständige Metamorphose',ex:'Beispiel: Tagpfauenauge (Schmetterling). Auch Käfer, Bienen und Fliegen entwickeln sich so.',
+  stages:[['Ei',ICON.eggs,'Das Weibchen legt die Eier auf eine Futterpflanze. Das Tagpfauenauge legt sie auf Brennnesseln.'],
+   ['Larve (Raupe)',ICON.raupe,'Die Raupe frisst sehr viel und wächst schnell. Weil ihr Panzer nicht mitwächst, häutet sie sich mehrmals. Sie sieht ganz anders aus als der Falter.'],
+   ['Puppe',ICON.puppe,'In der Puppe frisst und bewegt sich das Tier kaum. Innen wird der ganze Körper umgebaut. Das Puppenstadium ist das Kennzeichen der vollständigen Metamorphose.'],
+   ['Falter (Imago)',ICON.falter,'Der fertige Schmetterling schlüpft. Er wächst nicht mehr, saugt mit seinem Rüssel Nektar und legt neue Eier.']]},
+ {title:'Unvollständige Metamorphose',ex:'Beispiel: Heuschrecke. Auch Libellen und Wanzen entwickeln sich so.',
+  stages:[['Ei',ICON.hopEggs,'Die Eier werden in den Boden gelegt und überwintern dort.'],
+   ['junge Larve',hop(.6,0),'Die Larve sieht schon fast aus wie eine erwachsene Heuschrecke, ist aber klein und hat keine Flügel.'],
+   ['ältere Larve',hop(.8,1),'Mit jeder Häutung wird sie größer. Die Flügel wachsen als kleine Stummel heran.'],
+   ['Heuschrecke (Imago)',hop(1,2),'Nach der letzten Häutung hat sie fertige Flügel und kann sich fortpflanzen. Es gibt kein Puppenstadium.']]}
+];
+const cyc=[0,0];
+function renderCycles(){
+  $('#cycles').innerHTML=CYCLES.map((C,ci)=>`<article class="cycle"><h2>${C.title}</h2><p class="small" style="margin:4px 0 0">${C.ex}</p>
+    <div class="stages">${C.stages.map((s,si)=>`${si?'<span class="arrow" aria-hidden="true">›</span>':''}<button class="stg${cyc[ci]===si?' on':''}" data-c="${ci}" data-s="${si}"><svg viewBox="0 0 120 90" aria-hidden="true">${s[1]}</svg>${s[0]}</button>`).join('')}</div>
+    <div class="stagetext" aria-live="polite"><p><b>${C.stages[cyc[ci]][0]}:</b> ${C.stages[cyc[ci]][2]}</p></div></article>`).join('')+
+    `<div class="cycle"><h2>Der Unterschied</h2><p style="margin:8px 0 0">Bei der <b>vollständigen</b> Metamorphose gibt es ein <b>Puppenstadium</b>, und die Larve sieht ganz anders aus als das erwachsene Tier. Bei der <b>unvollständigen</b> Metamorphose fehlt die Puppe, und die Larve ähnelt schon dem erwachsenen Tier.</p></div>`;
+}
+$('#cycles').addEventListener('click',e=>{const b=e.target.closest('.stg');if(!b)return;cyc[+b.dataset.c]=+b.dataset.s;renderCycles();
+  document.querySelector(`.stg[data-c="${b.dataset.c}"][data-s="${b.dataset.s}"]`).focus();});
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+ {n:'Kreuzspinne',e:'🕷️',g:'spinnen',x:'8 Beine, 2 Körperabschnitte und Spinnwarzen.'},
+ {n:'Zecke',e:'',g:'spinnen',x:'Zecken gehören zu den Milben. Erwachsene Zecken haben 8 Beine.'},
+ {n:'Weberknecht',e:'',g:'spinnen',x:'Er hat 8 sehr lange Beine und ist ein Spinnentier, aber keine echte Spinne: Er hat weder Gift noch Spinnwarzen.'},
+ {n:'Skorpion',e:'🦂',g:'spinnen',x:'Skorpione haben 8 Beine und große Scheren, die umgebaute Taster sind.'},
+ {n:'Honigbiene',e:'🐝',g:'insekten',x:'6 Beine, 2 Flügelpaare, Kopf, Brust und Hinterleib.'},
+ {n:'Marienkäfer',e:'🐞',g:'insekten',x:'Käfer sind Insekten. Die roten Flügel sind harte Deckflügel.'},
+ {n:'Libelle',e:'',g:'insekten',x:'6 Beine, 4 Flügel und riesige Facettenaugen.'},
+ {n:'Ameise',e:'🐜',g:'insekten',x:'6 Beine und deutlich getrennte Körperabschnitte. Ameisen leben in Staaten.'},
+ {n:'Kellerassel',e:'',g:'krebse',x:'Überraschung: Die Kellerassel ist ein Krebstier, das an Land lebt. Sie hat 14 Beine und braucht Feuchtigkeit.'},
+ {n:'Hummer',e:'🦞',g:'krebse',x:'Panzer mit Kalk, 10 Beine (davon zwei mit großen Scheren) und Kiemen.'},
+ {n:'Wasserfloh',e:'',g:'krebse',x:'Der Wasserfloh ist kein Floh und kein Insekt, sondern ein winziges Krebstier.'},
+ {n:'Steinläufer',e:'',g:'tausend',x:'Ein Hundertfüßer mit einem Beinpaar an jedem Körperring.'},
+ {n:'Weinbergschnecke',e:'🐌',g:'weich',x:'Weicher Körper, Kriechfuß und ein Gehäuse aus Kalk.'},
+ {n:'Miesmuschel',e:'',g:'weich',x:'Muscheln haben zwei Kalkschalen und atmen mit Kiemen.'},
+ {n:'Krake',e:'🐙',g:'weich',x:'Kraken sind Kopffüßer und gehören zu den Weichtieren. Sie haben 8 Arme und keine äußere Schale.'},
+ {n:'Regenwurm',e:'🪱',g:'ringel',x:'Körper aus über 100 Ringen, Borsten und Hautatmung.'},
+ {n:'Blutegel',e:'',g:'ringel',x:'Blutegel sind Ringelwürmer mit Saugnäpfen an beiden Enden.'},
+ {n:'Ohrenqualle',e:'🪼',g:'nessel',x:'Quallen fangen Beute mit Nesselzellen an ihren Fangarmen.'},
+ {n:'Koralle',e:'🪸',g:'nessel',x:'Korallen sind winzige Polypen mit Nesselzellen, die ein Kalkskelett bauen.'},
+ {n:'Seestern',e:'⭐',g:'stachel',x:'Fünf Arme, Kalkplatten unter der Haut und viele Saugfüßchen.'},
+ {n:'Seeigel',e:'',g:'stachel',x:'Seeigel sind kugelförmige Stachelhäuter mit beweglichen Stacheln.'}
+];
+let qOrder=[],qi=0,qScore=0,qDone=false;
+function qStart(){qOrder=[...QUIZ].sort(()=>Math.random()-.5).slice(0,12);qi=0;qScore=0;qShow();}
+function qShow(){const box=$('#quizBox');
+  if(qi>=qOrder.length){box.innerHTML=`<h2 style="font-size:30px">Geschafft!</h2><p style="font-size:20px">${qScore} von ${qOrder.length} richtig.</p><button class="btn" id="qAgain">Noch einmal spielen</button>`;$('#qAgain').onclick=qStart;return;}
+  const q=qOrder[qi];qDone=false;
+  box.innerHTML=`<div class="qbar"><span>Tier ${qi+1} von ${qOrder.length}</span><span>${qScore} richtig</span></div><div class="qanimal">${q.e?`<span aria-hidden="true">${q.e}</span>`:''}${q.n}</div>
+    <div class="qbtns">${G_ORDER.map(g=>`<button class="qbtn" data-g="${g}" style="--c:var(--${g})">${GROUPS[g].name}</button>`).join('')}</div><div class="qfb" id="qfb" aria-live="polite"></div>`;}
+$('#quizBox').addEventListener('click',e=>{const b=e.target.closest('.qbtn');if(!b||qDone)return;qDone=true;const q=qOrder[qi],ok=b.dataset.g===q.g;if(ok)qScore++;
+  document.querySelectorAll('.qbtn').forEach(x=>{x.disabled=true;if(x.dataset.g===q.g)x.classList.add('right');else if(x===b)x.classList.add('wrong');});
+  $('#qfb').innerHTML=`<p>${ok?'<b class="okt">Richtig!</b>':`<b class="badt">Nicht ganz.</b> Es gehört zu den ${GROUPS[q.g].name}.`} ${q.x}</p><button class="btn" id="qNext">${qi+1<qOrder.length?'Nächstes Tier':'Ergebnis ansehen'}</button>`;
+  $('#qNext').onclick=()=>{qi++;qShow();};$('#qNext').focus();});
+
+/* ---------- Glossary ---------- */
+const GLOSS=[
+ {t:'Wirbellose',c:'Grundbegriffe',d:'Alle Tiere ohne Wirbelsäule. Etwa 95 von 100 Tierarten gehören dazu.'},
+ {t:'Wirbeltiere',c:'Grundbegriffe',d:'Tiere mit Wirbelsäule und Innenskelett: Fische, Amphibien, Reptilien, Vögel und Säugetiere.'},
+ {t:'Gliederfüßer',c:'Gruppen',d:'Wirbellose mit gegliederten Beinen und einem Außenskelett aus Chitin: Insekten, Spinnentiere, Krebstiere und Tausendfüßer.'},
+ {t:'Insekten',c:'Gruppen',d:'Gliederfüßer mit 3 Körperabschnitten (Kopf, Brust, Hinterleib), 6 Beinen, 1 Paar Fühlern und meist 4 Flügeln.'},
+ {t:'Spinnentiere',c:'Gruppen',d:'Gliederfüßer mit 2 Körperabschnitten (Kopfbruststück, Hinterleib), 8 Beinen und ohne Fühler. Dazu gehören Spinnen, Weberknechte, Milben, Zecken und Skorpione.'},
+ {t:'Krebstiere',c:'Gruppen',d:'Gliederfüßer mit 2 Paar Fühlern und Kiemen. Die meisten leben im Wasser, zum Beispiel Flusskrebs und Krabbe.'},
+ {t:'Tausendfüßer',c:'Gruppen',d:'Gliederfüßer mit einem langen Körper aus vielen Ringen und vielen Beinpaaren.'},
+ {t:'Weichtiere',f:'Mollusken',c:'Gruppen',d:'Wirbellose mit weichem, ungegliedertem Körper, oft mit Kalkschale. Schnecken, Muscheln und Kopffüßer.'},
+ {t:'Ringelwürmer',c:'Gruppen',d:'Würmer, deren Körper aus vielen gleichen Ringen besteht, zum Beispiel Regenwurm und Blutegel.'},
+ {t:'Nesseltiere',c:'Gruppen',d:'Wassertiere mit Fangarmen und Nesselzellen, zum Beispiel Quallen, Korallen und Seeanemonen.'},
+ {t:'Stachelhäuter',c:'Gruppen',d:'Meerestiere mit Kalkplatten in der Haut, meist fünfstrahlig, zum Beispiel Seestern und Seeigel.'},
+ {t:'Kopffüßer',c:'Gruppen',d:'Weichtiere, bei denen die Arme direkt am Kopf sitzen, zum Beispiel Krake und Tintenfisch.'},
+ {t:'Außenskelett',c:'Körperbau',d:'Harte Hülle außen um den Körper. Die Muskeln sitzen innen daran. Es wächst nicht mit.'},
+ {t:'Chitin',c:'Körperbau',d:'Fester, leichter Stoff, aus dem der Panzer der Gliederfüßer besteht. Bei Krebstieren ist er zusätzlich mit Kalk verstärkt.'},
+ {t:'Häutung',c:'Entwicklung',d:'Der alte, zu eng gewordene Panzer platzt auf und wird abgestreift. Der neue Panzer ist zuerst weich, dehnt sich und härtet dann aus.'},
+ {t:'Hydroskelett',c:'Körperbau',d:'Stütze aus Flüssigkeit in einer geschlossenen Leibeshöhle. Die Muskeln drücken gegen die Flüssigkeit. Typisch für Würmer.'},
+ {t:'Hautmuskelschlauch',c:'Körperbau',d:'Haut, Ringmuskeln und Längsmuskeln bilden beim Regenwurm einen Schlauch um die Leibeshöhle.'},
+ {t:'Ringmuskeln',c:'Bewegung',d:'Muskeln, die ringförmig um den Körper laufen. Ziehen sie sich zusammen, wird der Wurm lang und dünn.'},
+ {t:'Längsmuskeln',c:'Bewegung',d:'Muskeln, die der Länge nach durch den Körper laufen. Ziehen sie sich zusammen, wird der Wurm kurz und dick.'},
+ {t:'Gegenspieler',f:'Antagonisten',c:'Bewegung',d:'Zwei Muskeln mit entgegengesetzter Wirkung, zum Beispiel Beuger und Strecker im Insektenbein oder Ring- und Längsmuskeln beim Regenwurm.'},
+ {t:'Segment',f:'Ring',c:'Körperbau',d:'Einer von vielen gleichartigen Körperabschnitten, zum Beispiel beim Regenwurm oder am Hinterleib eines Insekts.'},
+ {t:'Borsten',c:'Körperbau',d:'Kleine, harte Haken am Regenwurm. Sie verankern ihn beim Kriechen im Boden.'},
+ {t:'Gürtel',f:'Clitellum',c:'Körperbau',d:'Verdickter Bereich am Regenwurm. Er bildet eine Schleimhülle für die Eier.'},
+ {t:'Zwitter',c:'Entwicklung',d:'Ein Tier, das männliche und weibliche Geschlechtsorgane hat, zum Beispiel Regenwurm und Weinbergschnecke.'},
+ {t:'Fühler',f:'Antennen',c:'Körperbau',d:'Sinnesorgane am Kopf zum Riechen und Tasten. Insekten haben 1 Paar, Krebstiere 2 Paar, Spinnen keine.'},
+ {t:'Facettenauge',f:'Komplexauge',c:'Körperbau',d:'Auge aus vielen kleinen Einzelaugen. Typisch für Insekten und Krebstiere.'},
+ {t:'Punktauge',c:'Körperbau',d:'Einfaches kleines Auge. Spinnen haben meist 8 Punktaugen.'},
+ {t:'Mundwerkzeuge',c:'Körperbau',d:'Teile am Mund der Insekten. Je nach Nahrung beißend-kauend, saugend, leckend-saugend oder stechend-saugend.'},
+ {t:'Kopfbruststück',c:'Körperbau',d:'Bei Spinnen und Krebsen sind Kopf und Brust zu einem Abschnitt verwachsen.'},
+ {t:'Kieferklauen',f:'Cheliceren',c:'Körperbau',d:'Klauen am Mund der Spinnentiere. Bei Spinnen enthalten sie Giftdrüsen.'},
+ {t:'Taster',c:'Körperbau',d:'Kleine beinähnliche Anhänge am Kopf der Spinnentiere. Damit tasten und halten sie.'},
+ {t:'Spinnwarzen',c:'Körperbau',d:'Organe am Hinterleib der Spinne, aus denen Spinnenseide kommt.'},
+ {t:'Gehäuse',c:'Körperbau',d:'Schützende Hülle aus Kalk bei Schnecken. Es wächst mit dem Tier mit.'},
+ {t:'Kriechsohle',c:'Bewegung',d:'Die muskulöse Unterseite des Schneckenfußes. Muskelwellen und Schleim lassen die Schnecke gleiten.'},
+ {t:'Raspelzunge',f:'Radula',c:'Körperbau',d:'Zunge der Schnecke mit tausenden winzigen Zähnchen. Damit raspelt sie Nahrung ab.'},
+ {t:'Nesselzellen',c:'Körperbau',d:'Zellen der Nesseltiere mit einem aufgerollten Giftfaden, der bei Berührung herausschießt.'},
+ {t:'Polyp',c:'Körperbau',d:'Festsitzende Form der Nesseltiere, zum Beispiel Koralle und Seeanemone.'},
+ {t:'Qualle',f:'Meduse',c:'Körperbau',d:'Frei schwimmende, glockenförmige Form der Nesseltiere.'},
+ {t:'Saugfüßchen',c:'Bewegung',d:'Viele kleine Füßchen an der Unterseite von Seesternen und Seeigeln. Damit bewegen sie sich und halten sich fest.'},
+ {t:'Tracheen',c:'Atmung',d:'Feine, verzweigte Luftröhren im Körper der Insekten. Sie bringen Sauerstoff direkt zu den Organen.'},
+ {t:'Atemöffnungen',f:'Stigmen',c:'Atmung',d:'Kleine Löcher an den Seiten des Insektenkörpers. Durch sie gelangt Luft in die Tracheen.'},
+ {t:'Fächerlungen',f:'Buchlungen',c:'Atmung',d:'Atmungsorgane der Spinnen im Hinterleib. Sie bestehen aus vielen dünnen Blättchen wie die Seiten eines Buches.'},
+ {t:'Kiemen',c:'Atmung',d:'Atmungsorgane im Wasser, zum Beispiel bei Krebsen und Muscheln.'},
+ {t:'Hautatmung',c:'Atmung',d:'Sauerstoff wird durch die feuchte Haut aufgenommen. Der Regenwurm atmet nur so.'},
+ {t:'Lungenschnecke',c:'Atmung',d:'Schnecke, die mit einer Lunge Luft atmet, zum Beispiel die Weinbergschnecke. Die Luft gelangt durch das Atemloch hinein.'},
+ {t:'Metamorphose',f:'Verwandlung',c:'Entwicklung',d:'Umwandlung von der Larve zum erwachsenen Tier.'},
+ {t:'Vollständige Metamorphose',c:'Entwicklung',d:'Entwicklung mit Puppenstadium: Ei, Larve, Puppe, erwachsenes Tier. Zum Beispiel Schmetterling, Käfer, Biene.'},
+ {t:'Unvollständige Metamorphose',c:'Entwicklung',d:'Entwicklung ohne Puppenstadium: Ei, Larve, erwachsenes Tier. Die Larve ähnelt schon dem erwachsenen Tier. Zum Beispiel Heuschrecke, Libelle.'},
+ {t:'Larve',c:'Entwicklung',d:'Jugendform eines Tieres, die anders aussieht als das erwachsene Tier.'},
+ {t:'Raupe',c:'Entwicklung',d:'Die Larve von Schmetterlingen.'},
+ {t:'Puppe',c:'Entwicklung',d:'Ruhestadium bei der vollständigen Metamorphose. In der Puppe wird der Körper umgebaut.'},
+ {t:'Imago',c:'Entwicklung',d:'Das fertige, erwachsene Insekt. Es wächst nicht mehr.'},
+ {t:'Insektenstaat',c:'Grundbegriffe',d:'Große Gemeinschaft mit Arbeitsteilung, zum Beispiel bei Bienen, Ameisen und Wespen. Meist gibt es eine Königin, die Eier legt.'},
+ {t:'Bestäubung',c:'Grundbegriffe',d:'Insekten wie Bienen tragen Blütenstaub von Blüte zu Blüte. So können Pflanzen Früchte und Samen bilden.'}
+];
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t,'de'));
+const GCATS=['Grundbegriffe','Gruppen','Körperbau','Bewegung','Atmung','Entwicklung'];let gcat=null;
+function renderGloss(){const q=$('#gsearch').value.trim().toLowerCase();
+  const list=GLOSS.filter(g=>(!gcat||g.c===gcat)&&(!q||(g.t+' '+(g.f||'')+' '+g.d).toLowerCase().includes(q)));
+  $('#gcount').textContent=list.length===1?'1 Begriff':`${list.length} Begriffe`;
+  $('#glist').innerHTML=list.length?list.map(g=>`<article class="entry"><h3>${g.t}${g.f?`<em>${g.f}</em>`:''}</h3><div class="cat">${g.c}</div><p>${g.d}</p></article>`).join(''):`<p>Kein Begriff gefunden. Versuche ein kürzeres Wort oder wähle „Alle“.</p>`;}
+$('#gchips').innerHTML=`<button class="chip on" data-c="">Alle</button>`+GCATS.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('');
+$('#gchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;gcat=b.dataset.c||null;document.querySelectorAll('#gchips .chip').forEach(c=>c.classList.toggle('on',c===b));renderGloss();});
+$('#gsearch').addEventListener('input',renderGloss);
+
+/* ---------- Tabs and loop ---------- */
+let tab='gruppen';
+function showTab(t){tab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===t));window.scrollTo({top:0});}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showTab(b.dataset.tab);});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tab==='bewegung')['wurm','bein'].forEach(k=>{const s=mstate[k];if(!s.playing)return;s.t=(s.t+dt/MOVES[k].period)%1;$('#st-'+k).innerHTML=MOVES[k].draw(s.t);
+    const r=document.querySelector(`#bewegung input[data-c="${k}"]`);if(r)r.value=Math.round(s.t*1000);});
+  requestAnimationFrame(loop);}
+renderGroup();renderBody();renderCycles();qStart();renderGloss();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Das Skelett – Knochen, Gelenke und Bewegung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff4; --surface:#f7fafc; --surface2:#dde6ee; --ink:#14283a; --muted:#56697a; --line:#cbd8e3;
+  --lightbox:#f1f6fa; --grid:rgba(27,111,168,.07);
+  --bone:#f6efe0; --bone-o:#8c7b5b; --hole:#3e4a55; --hl:#ffc533; --accent:#1b6fa8;
+  --kugel:#d8443c; --scharnier:#2b74cc; --sattel:#8d47b5; --dreh:#14996f; --ei:#dc8300; --platte:#64758b; --verbindung:#9a8c76;
+  --cart:#6dbde6; --syn:#f0c13b; --caps:#8d47b5; --band:#14998a; --muscle:#d64b45;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1724; --surface:#13222f; --surface2:#1a2d3d; --ink:#e6eef5; --muted:#91a6b8; --line:#26405a;
+    --lightbox:#0f1e2c; --grid:rgba(120,180,230,.06);
+    --bone:#efe6d2; --bone-o:#a08d68; --hole:#1d2a36; --hl:#ffcf4a; --accent:#5aa9e0;
+    --cart:#5fb4e0; --syn:#e6b934; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1724; --surface:#13222f; --surface2:#1a2d3d; --ink:#e6eef5; --muted:#91a6b8; --line:#26405a;
+  --lightbox:#0f1e2c; --grid:rgba(120,180,230,.06);
+  --bone:#efe6d2; --bone-o:#a08d68; --hole:#1d2a36; --hl:#ffcf4a; --accent:#5aa9e0;
+  --cart:#5fb4e0; --syn:#e6b934; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{max-width:1160px;margin:0 auto;padding:14px 18px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:15px}
+.tabs{max-width:1160px;margin:0 auto;padding:4px 12px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:10px 14px 12px;cursor:pointer;font-family:Fredoka,sans-serif;font-weight:500;font-size:17px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+
+main{max-width:1160px;margin:0 auto;padding:22px 18px 60px}
+.panel{display:none}
+.panel.active{display:block}
+.lead{max-width:68ch;margin:0 0 18px;color:var(--muted)}
+.lead strong{color:var(--ink)}
+
+/* Controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;align-items:center;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg span{padding:0 8px 0 10px;color:var(--muted);font-size:15px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--accent);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px 5px 9px;font-size:14px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* Skeleton */
+.skelwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;align-items:start}
+.lightbox{background:var(--lightbox);border:1px solid var(--line);border-radius:18px;padding:10px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.lightbox svg{display:block;width:100%;height:auto;max-width:100%}
+.info{position:sticky;top:calc(env(safe-area-inset-top,0px) + 120px);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.info h2{font-size:26px;margin:2px 0 8px}
+.info p{margin:0 0 10px}
+.kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.kicker i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted))}
+.small{font-size:15px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:14px;cursor:pointer}
+.pill:hover{border-color:var(--accent)}
+.textbtn{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.numlist{columns:2 210px;column-gap:20px;padding:0;margin:16px 0 0;list-style:none}
+.numlist li{break-inside:avoid;padding:3px 0;cursor:pointer;font-size:15px}
+.numlist b{display:inline-block;min-width:26px;color:var(--accent)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.fact{border-left:4px solid var(--accent);padding:4px 12px}
+.fact strong{display:block;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.fact span{color:var(--muted);font-size:15px}
+
+/* SVG skeleton styles */
+.o{stroke:var(--bone-o);stroke-linecap:round;stroke-linejoin:round}
+.f{stroke:var(--bone);stroke-linecap:round;stroke-linejoin:round}
+.oc{fill:var(--bone-o)} .fc{fill:var(--bone)}
+.s{fill:var(--bone);stroke:var(--bone-o);stroke-width:1.4;stroke-linejoin:round}
+.faint{opacity:.55}
+.hole{fill:var(--hole)}
+.detail{stroke:var(--bone-o);stroke-width:1;fill:none;stroke-linecap:round}
+.bone{cursor:pointer}
+.bone:hover .f{stroke:#fff4cf} .bone:hover .fc,.bone:hover .s{fill:#fff4cf}
+.bone.sel .f{stroke:var(--hl)} .bone.sel .fc,.bone.sel .s{fill:var(--hl)}
+.bone.sel .faint{opacity:.9}
+.joint{cursor:pointer}
+.joint circle.dot{stroke:var(--lightbox);stroke-width:2}
+.joint .ring{fill:none;stroke-width:2.5;opacity:0}
+.joint.sel .ring{opacity:1;animation:pulse 1.4s ease-in-out infinite}
+.joint.dim{opacity:.12;pointer-events:none}
+@keyframes pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
+.lab{cursor:pointer}
+.lab line{stroke:var(--muted);stroke-width:1}
+.lab .end{fill:var(--muted)}
+.lab text{fill:var(--ink);font-size:14px;font-weight:700;font-family:"Atkinson Hyperlegible",sans-serif}
+.lab .lat{fill:var(--muted);font-size:11.5px;font-style:italic;font-weight:400}
+.lab.sel text{fill:var(--accent)}
+.lab.sel line{stroke:var(--accent);stroke-width:1.6}
+.num circle{fill:var(--accent);stroke:var(--lightbox);stroke-width:1.5}
+.num text{fill:#fff;font-size:11px;text-anchor:middle}
+.num.sel circle{fill:var(--hl)} .num.sel text{fill:#14283a}
+
+/* Joint types */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:6px solid var(--c)}
+.card h3{font-size:22px}
+.card .stage{background:var(--lightbox);border-radius:12px;aspect-ratio:1/1;max-height:240px;align-self:center;width:100%;max-width:240px}
+.card .stage svg{width:100%;height:100%;display:block}
+.axes{color:var(--muted);font-size:15px}
+.card p{margin:0}
+.card .ex{font-size:15px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
+.play{border:1px solid var(--line);background:var(--surface2);border-radius:999px;width:40px;height:40px;cursor:pointer;flex:none;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.card.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 6px var(--hl)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Aufbau */
+.aufwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:20px;align-items:start}
+.aufbau .hl.s{fill:var(--hl)}
+.aufbau .hl:not(.s){stroke:var(--hl)!important}
+.aufbau .p-hoehle.hl{fill:var(--hl)!important;fill-opacity:.35}
+.alab{cursor:pointer}
+.alab line{stroke:var(--muted);stroke-width:1}
+.alab circle{fill:var(--muted)}
+.alab text{fill:var(--ink);font-size:14px;font-weight:700}
+.alab.sel text{fill:var(--accent)} .alab.sel line{stroke:var(--accent)}
+.steps{margin:14px 0 0;padding-left:20px}
+.steps li{margin-bottom:6px}
+
+/* Movement */
+.movewrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,1fr);gap:20px;align-items:start}
+.ground{stroke:var(--muted);stroke-width:2;stroke-dasharray:6 6}
+.mlab{font-size:11px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--lightbox);stroke-width:3px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.slider label{font-weight:700;font-size:15px}
+.slider .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+.slider .t{grid-column:1/-1;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.slider .t i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.slider input{grid-column:1/-1}
+.musc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
+.bar{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:3px 0 10px}
+.bar div{height:100%;background:var(--muscle);border-radius:6px;transition:width .1s}
+.musc p{margin:0 0 8px;font-size:15px}
+
+/* Glossary */
+.gtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 260px;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.gcount{color:var(--muted);font-size:15px;margin:0 0 10px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.entry h3{font-size:19px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.entry h3 em{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:14px;color:var(--muted)}
+.entry .cat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin:2px 0 6px}
+.entry .cat i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--line))}
+.entry p{margin:0;font-size:16px}
+
+@media (max-width:820px){
+  .skelwrap,.aufwrap,.movewrap{grid-template-columns:1fr}
+  .info{position:static}
+  .brand h1{font-size:25px}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  .joint.sel .ring{animation:none}
+  .card.flash{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>🦴 Das Skelett</h1>
+    <p>Biologie Klasse 6: Knochen, Gelenke und Bewegung</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab active" data-tab="skelett" role="tab">Skelett</button>
+    <button class="tab" data-tab="arten" role="tab">Gelenkarten</button>
+    <button class="tab" data-tab="aufbau" role="tab">Aufbau eines Gelenks</button>
+    <button class="tab" data-tab="bewegung" role="tab">Bewegung</button>
+    <button class="tab" data-tab="glossar" role="tab">Glossar</button>
+  </nav>
+</header>
+
+<main>
+<!-- SKELETT -->
+<section id="skelett" class="panel active">
+  <p class="lead">Tippe auf einen <strong>Knochen</strong> oder auf einen <strong>farbigen Punkt</strong> (ein Gelenk). Die Farbe zeigt dir die Gelenkart. Mit „Aus (Test)“ kannst du dich selbst abfragen.</p>
+  <div class="toolbar">
+    <div class="seg" id="labmode" role="group" aria-label="Beschriftung">
+      <span>Beschriftung</span>
+      <button data-m="names">Namen</button>
+      <button data-m="nums">Nummern</button>
+      <button data-m="off">Aus (Test)</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="showJ" checked> Gelenke zeigen</label>
+    <label class="chk"><input type="checkbox" id="showLat"> Lateinische Namen</label>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="skelwrap">
+    <div class="lightbox"><svg id="skel" viewBox="0 0 560 820" role="img" aria-label="Skelett des Menschen von vorne"></svg></div>
+    <aside class="info" id="info" aria-live="polite"></aside>
+  </div>
+  <ol class="numlist" id="numlist" hidden></ol>
+  <div class="facts">
+    <div class="fact"><strong>ca. 206 Knochen</strong><span>hat ein Erwachsener. Ein Baby hat mehr, weil manche Knochen erst später zusammenwachsen.</span></div>
+    <div class="fact"><strong>Stützen, Schützen, Bewegen</strong><span>Das sind die drei Aufgaben des Skeletts.</span></div>
+    <div class="fact"><strong>Größter Knochen</strong><span>Oberschenkelknochen. Der kleinste ist der Steigbügel im Ohr (etwa 3 mm).</span></div>
+    <div class="fact"><strong>Hand und Fuß</strong><span>Eine Hand hat 27 Knochen, ein Fuß 26. Hier sind sie vereinfacht gezeichnet.</span></div>
+  </div>
+</section>
+
+<!-- GELENKARTEN -->
+<section id="arten" class="panel">
+  <p class="lead">Gelenke unterscheiden sich durch die <strong>Form ihrer Gelenkflächen</strong>. Die Form bestimmt, in wie viele Richtungen (Achsen) sich ein Gelenk bewegen kann. Starte die Animation oder bewege den Regler selbst.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<!-- AUFBAU -->
+<section id="aufbau" class="panel">
+  <p class="lead">Fast alle beweglichen Gelenke sind <strong>gleich aufgebaut</strong>. Tippe auf einen Begriff, um das Teil hervorzuheben.</p>
+  <div class="aufwrap">
+    <div class="lightbox"><svg id="aufsvg" class="aufbau" viewBox="0 0 460 420" role="img" aria-label="Aufbau eines Gelenks"></svg></div>
+    <aside class="info" id="aufinfo" aria-live="polite">
+      <h2>So funktioniert ein Gelenk</h2>
+      <ol class="steps">
+        <li>Der <b>Gelenkkopf</b> passt genau in die <b>Gelenkpfanne</b>.</li>
+        <li>Beide Flächen sind mit glattem <b>Gelenkknorpel</b> überzogen.</li>
+        <li>Im <b>Gelenkspalt</b> liegt die <b>Gelenkschmiere</b>. Sie wirkt wie Öl in einem Fahrradlager: Die Knochen gleiten fast ohne Reibung.</li>
+        <li>Die <b>Gelenkkapsel</b> umschließt alles und bildet die Gelenkschmiere.</li>
+        <li><b>Bänder</b> halten die Knochen zusammen, damit das Gelenk nicht auseinanderrutscht.</li>
+      </ol>
+      <div id="aufdetail"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- BEWEGUNG -->
+<section id="bewegung" class="panel">
+  <p class="lead">Knochen bewegen sich nicht von allein. <strong>Muskeln</strong> ziehen über <strong>Sehnen</strong> an den Knochen, und die <strong>Gelenke</strong> lassen die Bewegung zu. Probiere die Bewegungen aus oder stelle jedes Gelenk mit den Reglern ein.</p>
+  <div class="movewrap">
+    <div class="lightbox"><svg id="fig" viewBox="0 -70 360 510" role="img" aria-label="Bewegliches Skelett von der Seite"></svg></div>
+    <div>
+      <div class="presets" id="presets">
+        <button class="btn" data-a="walk">Gehen</button>
+        <button class="btn" data-a="squat">Kniebeuge</button>
+        <button class="btn" data-a="arm">Arm beugen</button>
+        <button class="btn" data-a="nod">Nicken</button>
+        <button class="btn" data-a="reset">Stopp und zurücksetzen</button>
+      </div>
+      <div id="sliders"></div>
+      <div class="musc">
+        <h3 style="font-size:19px;margin-bottom:8px">Gegenspieler am Oberarm</h3>
+        <p><b>Bizeps</b> (Beuger): <span id="bizT"></span></p>
+        <div class="bar"><div id="bizB"></div></div>
+        <p><b>Trizeps</b> (Strecker): <span id="triT"></span></p>
+        <div class="bar"><div id="triB"></div></div>
+        <p class="small">Muskeln können nur ziehen, nicht drücken. Deshalb braucht jedes Gelenk zwei Muskeln, die gegeneinander arbeiten: einen Beuger und einen Strecker. Man nennt sie <b>Gegenspieler</b> (Antagonisten). Beim Knie ist der große vordere Oberschenkelmuskel der Strecker, die hinteren Oberschenkelmuskeln sind die Beuger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSAR -->
+<section id="glossar" class="panel">
+  <p class="lead">Alle Fachbegriffe von A bis Z. Suche nach einem Wort oder wähle ein Thema.</p>
+  <div class="gtools">
+    <input class="search" id="gsearch" type="search" placeholder="Begriff suchen, z. B. Knorpel" aria-label="Begriff suchen">
+  </div>
+  <div class="legend" id="gchips"></div>
+  <p class="gcount" id="gcount"></p>
+  <div class="glist" id="glist"></div>
+</section>
+</main>
+
+<script>
+const W=560;
+const $=s=>document.querySelector(s);
+const r1=n=>Math.round(n*10)/10;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Gelenkarten ---------- */
+const TYPES={
+  kugel:{name:'Kugelgelenk',axes:'3 Achsen',short:'Bewegung in alle Richtungen',
+    text:'Ein kugelförmiger Gelenkkopf sitzt in einer schalenförmigen Gelenkpfanne. Man kann den Körperteil nach vorne, hinten und zur Seite bewegen, drehen und sogar kreisen lassen.',
+    ex:'Schultergelenk, Hüftgelenk'},
+  scharnier:{name:'Scharniergelenk',axes:'1 Achse',short:'nur Beugen und Strecken',
+    text:'Funktioniert wie das Scharnier einer Tür. Eine walzenförmige Rolle liegt in einer passenden Rinne, deshalb ist nur Beugen und Strecken möglich.',
+    ex:'Ellenbogengelenk, Kniegelenk, Fingergelenke, Zehengelenke, oberes Sprunggelenk'},
+  sattel:{name:'Sattelgelenk',axes:'2 Achsen',short:'zwei Richtungen, wie ein Reiter im Sattel',
+    text:'Beide Gelenkflächen sind geformt wie ein Pferdesattel. Der Knochen kann vor und zurück sowie zur Seite kippen. Kombiniert man beides, kann man kreisen.',
+    ex:'Daumensattelgelenk'},
+  dreh:{name:'Drehgelenk',axes:'1 Achse',short:'Drehen um die Längsachse',
+    text:'Ein Knochenzapfen dreht sich in einem Ring aus Knochen und Bändern. Möglich ist nur eine Drehung.',
+    ex:'unteres Kopfgelenk (Kopf schütteln), Gelenk zwischen Elle und Speiche (Hand drehen)'},
+  ei:{name:'Eigelenk',axes:'2 Achsen',short:'zwei Richtungen, aber kein Drehen',
+    text:'Ein ovaler (eiförmiger) Gelenkkopf liegt in einer ovalen Pfanne. Man kann in zwei Richtungen bewegen, aber nicht um die eigene Achse drehen.',
+    ex:'Handgelenk, oberes Kopfgelenk (Kopf nicken)'},
+  platte:{name:'Plattengelenk',aka:'Gleitgelenk',axes:'kleine Verschiebung',short:'kleine Gleitbewegungen',
+    text:'Zwei fast flache Gelenkflächen gleiten ein kleines Stück gegeneinander. Viele Plattengelenke zusammen machen Hand, Fuß und Wirbelsäule beweglich.',
+    ex:'zwischen den Handwurzelknochen und Fußwurzelknochen, kleine Wirbelgelenke'},
+  verbindung:{name:'Unechte Knochenverbindung',axes:'unbeweglich oder kaum beweglich',short:'kein echtes Gelenk',
+    text:'Hier sind Knochen durch Knorpel oder Bindegewebe fest verbunden. Es gibt keinen Gelenkspalt.',
+    ex:'Schädelnähte, Bandscheiben'}
+};
+const TYPE_ORDER=['kugel','scharnier','sattel','dreh','ei','platte','verbindung'];
+
+/* ---------- Drawing helpers ---------- */
+function Lb(x1,y1,x2,y2,w,knob=true){
+  const a=`x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"`;
+  let o=`<line class="o" ${a} stroke-width="${r1(w+2.6)}"/>`, f=`<line class="f" ${a} stroke-width="${w}"/>`;
+  if(knob){const k=w*.62;
+    o+=`<circle class="oc" cx="${r1(x1)}" cy="${r1(y1)}" r="${r1(k+1.3)}"/><circle class="oc" cx="${r1(x2)}" cy="${r1(y2)}" r="${r1(k+1.3)}"/>`;
+    f+=`<circle class="fc" cx="${r1(x1)}" cy="${r1(y1)}" r="${r1(k)}"/><circle class="fc" cx="${r1(x2)}" cy="${r1(y2)}" r="${r1(k)}"/>`;}
+  return [o,f];
+}
+const Pb=(d,w)=>[`<path class="o" d="${d}" fill="none" stroke-width="${r1(w+2.6)}"/>`,`<path class="f" d="${d}" fill="none" stroke-width="${w}"/>`];
+const Cb=(x,y,r)=>[`<circle class="oc" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r+1.3)}"/>`,`<circle class="fc" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>`];
+const Sb=m=>['',m];
+function B(...parts){let o='',f='';for(const p of parts){o+=p[0];f+=p[1];}return o+f;}
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- Knochen ---------- */
+const BONES=[
+ {id:'schaedel',name:'Schädel',latin:'Cranium',mid:1,joints:['naehte','kiefer','kopfoben'],
+  info:'Der Schädel schützt das Gehirn und die Sinnesorgane wie Augen und Ohren. Er besteht aus über 20 Knochen, die durch Schädelnähte fest verbunden sind.',
+  lab:{side:'L',y:40,ax:250,ay:44},
+  draw:()=>B(Sb(`<path class="s" d="M240 62C240 26 258 14 280 14C302 14 320 26 320 62C320 80 314 92 308 100L302 108H258L252 100C246 92 240 80 240 62Z"/><ellipse class="hole" cx="265" cy="70" rx="10" ry="9"/><ellipse class="hole" cx="295" cy="70" rx="10" ry="9"/><path class="hole" d="M280 80L274 94H286Z"/><path class="detail" d="M264 104H296M268 100V108M274 100V108M280 100V108M286 100V108M292 100V108"/>`))},
+ {id:'unterkiefer',name:'Unterkiefer',latin:'Mandibula',mid:1,joints:['kiefer'],
+  info:'Der einzige bewegliche Knochen des Schädels. Er trägt die unteren Zähne und bewegt sich beim Sprechen und Kauen.',
+  lab:{side:'L',y:112,ax:262,ay:118},
+  draw:()=>B(Sb(`<path class="s" d="M252 96C254 116 264 128 280 130C296 128 306 116 308 96L302 98C300 112 292 120 280 121C268 120 260 112 258 98Z"/>`))},
+ {id:'hws',name:'Halswirbelsäule',latin:'7 Halswirbel (Vertebrae cervicales)',mid:1,joints:['kopfoben','kopfunten','wirbel','bandscheibe'],
+  info:'Sie besteht aus 7 Halswirbeln. Sie trägt den Kopf und ist der beweglichste Teil der Wirbelsäule.',
+  lab:{side:'R',y:140,ax:288,ay:146},
+  draw:()=>{let s='';for(let i=0;i<7;i++)s+=`<rect class="s" x="272" y="${126+i*6}" width="16" height="4.6" rx="2"/>`;return s;}},
+ {id:'bws',name:'Brustwirbelsäule',latin:'12 Brustwirbel (Vertebrae thoracicae)',mid:1,joints:['wirbel','bandscheibe'],
+  info:'12 Brustwirbel. An ihnen sind hinten die Rippen befestigt. Von vorne liegen sie größtenteils hinter dem Brustbein.',
+  lab:{side:'R',y:176,ax:288,ay:172},
+  draw:()=>{let s='';for(let i=0;i<12;i++)s+=`<rect class="s" x="271" y="${170+i*11}" width="18" height="9" rx="2.5"/>`;return s;}},
+ {id:'lws',name:'Lendenwirbelsäule',latin:'5 Lendenwirbel (Vertebrae lumbales)',mid:1,joints:['wirbel','bandscheibe'],
+  info:'5 Lendenwirbel. Sie sind die größten Wirbel, weil sie das meiste Gewicht des Oberkörpers tragen.',
+  lab:{side:'R',y:318,ax:291,ay:330},
+  draw:()=>{let s='';for(let i=0;i<5;i++)s+=`<rect class="s" x="269" y="${304+i*13}" width="22" height="11" rx="3"/>`;return s;}},
+ {id:'kreuzbein',name:'Kreuzbein',latin:'Os sacrum',mid:1,joints:['iliosakral'],
+  info:'Besteht aus 5 Wirbeln, die zu einem Knochen zusammengewachsen sind. Es bildet mit dem Becken eine feste Einheit. Darunter liegt das kleine Steißbein.',
+  lab:{side:'R',y:400,ax:284,ay:392},
+  draw:()=>B(Sb(`<path class="s" d="M268 368C274 366 286 366 292 368L286 400L280 412L274 400Z"/><path class="detail" d="M273 378H287M275 388H285M277 398H283"/>`))},
+ {id:'schluesselbein',name:'Schlüsselbein',latin:'Clavicula',joints:[],
+  info:'Verbindet das Brustbein mit dem Schulterblatt. Es hält die Schulter auf Abstand zum Brustkorb.',
+  lab:{side:'L',y:160,ax:236,ay:166},
+  draw:()=>B(Pb('M272 172C256 177 238 160 210 168',5))},
+ {id:'schulterblatt',name:'Schulterblatt',latin:'Scapula',joints:['schulter'],
+  info:'Ein flacher, dreieckiger Knochen auf dem Rücken (hier durchscheinend gezeichnet). Er trägt die Gelenkpfanne des Schultergelenks.',
+  lab:{side:'L',y:206,ax:238,ay:210},
+  draw:()=>`<path class="s faint" d="M214 176L262 186L248 258L228 216Z"/>`},
+ {id:'brustbein',name:'Brustbein',latin:'Sternum',mid:1,joints:[],
+  info:'Ein flacher Knochen vorne in der Brust. Die oberen Rippen sind über Knorpel daran befestigt.',
+  lab:{side:'R',y:212,ax:286,ay:220},
+  draw:()=>B(Sb(`<path class="s" d="M272 176H288L290 196L286 200V252L280 266L274 252V200L270 196Z"/>`))},
+ {id:'rippen',name:'Rippen',latin:'Costae',joints:[],
+  info:'12 Rippenpaare bilden mit Brustbein und Brustwirbeln den Brustkorb. Er schützt Herz und Lunge und hebt und senkt sich beim Atmen.',
+  lab:{side:'R',y:262,ax:346,ay:272},
+  draw:()=>{const p=[];for(let i=0;i<12;i++){const y=180+i*10.5,w=38+Math.min(i,7)*4;
+     let d=`M277 ${r1(y)}C${r1(280-w)} ${r1(y-8)} ${r1(280-w-6)} ${r1(y+24)} ${r1(280-w*.55)} ${r1(y+36)}`;
+     if(i<10){const ex=i<7?274:274-(i-6)*8, ey=i<7?y+26:y+20; d+=`C${r1(280-w*.3)} ${r1(y+42)} ${r1(ex-4)} ${r1(ey+8)} ${r1(ex)} ${r1(ey)}`;}
+     p.push(Pb(d,3.2));} return B(...p);}},
+ {id:'becken',name:'Becken',latin:'Pelvis',mid:1,joints:['huefte','iliosakral'],
+  info:'Ein ringförmiger Knochen. Er trägt den Oberkörper, schützt die Organe im Unterleib und enthält die Pfannen der Hüftgelenke.',
+  lab:{side:'R',y:362,ax:328,ay:378},
+  draw:()=>B(Sb(`<path class="s" d="M280 372C255 356 222 352 222 380C222 404 238 414 248 422L263 436C270 444 290 444 297 436L312 422C322 414 338 404 338 380C338 352 305 356 280 372Z"/><ellipse class="hole" cx="264" cy="427" rx="6" ry="5"/><ellipse class="hole" cx="296" cy="427" rx="6" ry="5"/>`))},
+ {id:'oberarm',name:'Oberarmknochen',latin:'Humerus',joints:['schulter','ellenbogen'],
+  info:'Ein langer Röhrenknochen. Oben bildet er mit dem Schulterblatt das Schultergelenk, unten mit Elle und Speiche das Ellenbogengelenk.',
+  lab:{side:'L',y:250,ax:199,ay:242},
+  draw:()=>B(Lb(206,186,192,298,10),Cb(207,183,9))},
+ {id:'elle',name:'Elle',latin:'Ulna',joints:['ellenbogen','ellespeiche'],
+  info:'Unterarmknochen auf der Seite des kleinen Fingers. Am Ellenbogen bildet sie die Spitze, die du fühlen kannst.',
+  lab:{side:'L',y:345,ax:194,ay:362},
+  draw:()=>B(Lb(197,309,190,414,5))},
+ {id:'speiche',name:'Speiche',latin:'Radius',joints:['ellenbogen','ellespeiche','hand'],
+  info:'Unterarmknochen auf der Daumenseite. Die Speiche kann sich um die Elle drehen. So drehst du die Handfläche nach oben oder unten.',
+  lab:{side:'L',y:378,ax:180,ay:388},
+  draw:()=>B(Lb(186,310,177,412,5.5))},
+ {id:'handwurzel',name:'Handwurzelknochen',latin:'Ossa carpi',joints:['hand','handwurzel','daumen'],
+  info:'8 kleine Knochen in zwei Reihen. Sie machen das Handgelenk beweglich.',
+  lab:{side:'L',y:425,ax:178,ay:427},
+  draw:()=>B(Cb(176,424,3.6),Cb(183,422,3.6),Cb(190,424,3.6),Cb(177,431,3.6),Cb(184,430,3.6),Cb(191,431,3.6))},
+ {id:'mittelhand',name:'Mittelhandknochen',latin:'Ossa metacarpi',joints:['daumen','finger'],
+  info:'5 Knochen, die die Handfläche bilden.',
+  lab:{side:'L',y:456,ax:174,ay:452},
+  draw:()=>{const p=[Lb(175,435,165,452,3)];for(let j=0;j<4;j++)p.push(Lb(179+j*4.2,437,174+j*6.5,467,3));return B(...p);}},
+ {id:'finger',name:'Fingerknochen',latin:'Phalanges',joints:['finger'],
+  info:'Der Daumen hat 2 Fingerglieder, alle anderen Finger haben 3. Zusammen sind es 14 Fingerknochen pro Hand.',
+  lab:{side:'L',y:496,ax:171,ay:490},
+  draw:()=>{const p=[Lb(164,455,161,462,2.6),Lb(160,465,157,472,2.6)];const len=[28,32,30,24];
+    for(let j=0;j<4;j++){const x0=174+j*6.5,y0=471,x1=172+j*7,y1=y0+len[j];
+      for(let k=0;k<3;k++){const a=k/3+.03,b=(k+1)/3-.03;p.push(Lb(lerp(x0,x1,a),lerp(y0,y1,a),lerp(x0,x1,b),lerp(y0,y1,b),2.6));}}
+    return B(...p);}},
+ {id:'oberschenkel',name:'Oberschenkelknochen',latin:'Femur',joints:['huefte','knie'],
+  info:'Der längste und stärkste Knochen des Körpers. Oben sitzt sein Kopf in der Hüftpfanne, unten bildet er das Kniegelenk.',
+  lab:{side:'L',y:540,ax:251,ay:530},
+  draw:()=>B(Pb('M250 414L238 430',9),Lb(238,430,256,566,12),Cb(250,414,9),Cb(235,428,6))},
+ {id:'kniescheibe',name:'Kniescheibe',latin:'Patella',joints:['knie'],
+  info:'Ein kleiner, flacher Knochen vorne am Knie. Er liegt in der Sehne des großen Oberschenkelmuskels, schützt das Kniegelenk und lenkt die Kraft des Muskels um.',
+  lab:{side:'L',y:584,ax:254,ay:574},
+  draw:()=>B(Sb(`<ellipse class="s" cx="257" cy="574" rx="7" ry="9"/>`))},
+ {id:'schienbein',name:'Schienbein',latin:'Tibia',joints:['knie','sprung'],
+  info:'Der kräftige vordere Unterschenkelknochen. Er trägt das Körpergewicht. Vorne kannst du ihn direkt unter der Haut fühlen.',
+  lab:{side:'L',y:640,ax:256,ay:650},
+  draw:()=>B(Lb(257,592,256,740,11))},
+ {id:'wadenbein',name:'Wadenbein',latin:'Fibula',joints:['sprung'],
+  info:'Der dünne Unterschenkelknochen an der Außenseite. Er trägt kaum Gewicht, stabilisiert aber das Sprunggelenk.',
+  lab:{side:'L',y:684,ax:246,ay:690},
+  draw:()=>B(Lb(245,598,247,738,5))},
+ {id:'fusswurzel',name:'Fußwurzelknochen',latin:'Ossa tarsi',joints:['sprung','fusswurzel'],
+  info:'7 Knochen, darunter das Fersenbein (der größte) und das Sprungbein. Von vorne siehst du nur einen Teil davon.',
+  lab:{side:'L',y:740,ax:250,ay:756},
+  draw:()=>B(Cb(250,757,6.5),Cb(259,757,6),Cb(254,765,5))},
+ {id:'mittelfuss',name:'Mittelfußknochen',latin:'Ossa metatarsi',joints:['zehen'],
+  info:'5 lange Knochen. Mit den Fußwurzelknochen bilden sie das Fußgewölbe, das beim Gehen federt.',
+  lab:{side:'L',y:772,ax:244,ay:774},
+  draw:()=>{const p=[];for(let i=0;i<5;i++)p.push(Lb(244+i*4.5,768,238+i*7.5,786,i===4?3.6:2.8));return B(...p);}},
+ {id:'zehen',name:'Zehenknochen',latin:'Phalanges',joints:['zehen'],
+  info:'Die große Zehe hat 2 Glieder, die anderen Zehen haben 3.',
+  lab:{side:'L',y:804,ax:239,ay:796},
+  draw:()=>{const p=[];for(let i=0;i<5;i++)p.push(Lb(238+i*7.5,790,236+i*8,800+(i===4?2:0),i===4?3.2:2.4));return B(...p);}},
+];
+const BY=Object.fromEntries(BONES.map(b=>[b.id,b]));
+const DRAW_ORDER=['schulterblatt','hws','bws','lws','rippen','brustbein','schluesselbein','becken','kreuzbein','schaedel','unterkiefer','oberarm','elle','speiche','handwurzel','mittelhand','finger','oberschenkel','schienbein','wadenbein','kniescheibe','fusswurzel','mittelfuss','zehen'];
+
+/* ---------- Gelenke ---------- */
+const JOINTS=[
+ {id:'naehte',name:'Schädelnähte',type:'verbindung',mid:1,x:280,y:24,
+  info:'Die Schädelknochen sind durch zackige Nähte fest verbunden. Bei Babys sind sie noch weich (Fontanellen), damit der Kopf wachsen kann.'},
+ {id:'kiefer',name:'Kiefergelenk',type:'scharnier',x:254,y:96,
+  info:'Öffnet und schließt den Mund wie ein Scharnier. Zusätzlich kann der Unterkiefer etwas nach vorne und zur Seite gleiten. Das ist wichtig zum Kauen, deshalb ist es ein besonderes, kombiniertes Gelenk.'},
+ {id:'kopfoben',name:'Oberes Kopfgelenk',type:'ei',mid:1,x:272,y:127,
+  info:'Zwischen dem Schädel und dem 1. Halswirbel (Atlas). Damit nickst du mit dem Kopf („Ja“).'},
+ {id:'kopfunten',name:'Unteres Kopfgelenk',type:'dreh',mid:1,x:288,y:134,
+  info:'Zwischen dem 1. Halswirbel (Atlas) und dem 2. Halswirbel (Axis). Der Atlas dreht sich um einen Zapfen des Axis. So schüttelst du den Kopf („Nein“).'},
+ {id:'schulter',name:'Schultergelenk',type:'kugel',x:207,y:183,
+  info:'Der Kopf des Oberarmknochens sitzt in einer kleinen, flachen Pfanne am Schulterblatt. Deshalb ist die Schulter das beweglichste Gelenk. Sie kann aber auch leichter ausrenken.'},
+ {id:'ellenbogen',name:'Ellenbogengelenk',type:'scharnier',x:192,y:303,
+  info:'Verbindet den Oberarmknochen mit Elle und Speiche. Es ist vor allem ein Scharniergelenk: Arm beugen und strecken.'},
+ {id:'ellespeiche',name:'Gelenk zwischen Elle und Speiche',type:'dreh',x:183,y:320,
+  info:'Die Speiche dreht sich um die Elle. So kannst du die Handfläche nach oben oder unten drehen, zum Beispiel beim Aufschließen mit einem Schlüssel.'},
+ {id:'hand',name:'Handgelenk',type:'ei',x:183,y:417,
+  info:'Das Gelenk zwischen Speiche und Handwurzel ist ein Eigelenk. Die Hand kann nach oben und unten und zur Seite bewegt werden.'},
+ {id:'handwurzel',name:'Gelenke der Handwurzel',type:'platte',x:192,y:432,
+  info:'Die 8 kleinen Handwurzelknochen gleiten ein wenig gegeneinander. Das macht die Hand geschmeidig.'},
+ {id:'daumen',name:'Daumensattelgelenk',type:'sattel',x:172,y:439,
+  info:'Durch dieses Sattelgelenk kann der Daumen den anderen Fingern gegenübergestellt werden. So können wir greifen, zum Beispiel einen Stift halten.'},
+ {id:'finger',name:'Fingergelenke',type:'scharnier',x:183,y:484,
+  info:'Die Mittel- und Endgelenke der Finger sind Scharniergelenke: beugen und strecken.'},
+ {id:'wirbel',name:'Kleine Wirbelgelenke',type:'platte',mid:1,x:292,y:322,
+  info:'Zwischen den Wirbeln liegen kleine Gelenke. Jedes bewegt sich nur wenig, aber zusammen machen sie die Wirbelsäule biegsam.'},
+ {id:'bandscheibe',name:'Bandscheiben',type:'verbindung',mid:1,x:268,y:340,
+  info:'Knorpelscheiben zwischen den Wirbelkörpern. Sie federn Stöße ab wie Stoßdämpfer. Sie sind keine echten Gelenke.'},
+ {id:'iliosakral',name:'Kreuzbein-Darmbein-Gelenk',type:'platte',x:271,y:384,
+  info:'Verbindet Kreuzbein und Becken. Es wird von sehr starken Bändern gehalten und ist fast unbeweglich (ein straffes Gelenk).'},
+ {id:'huefte',name:'Hüftgelenk',type:'kugel',x:250,y:414,
+  info:'Der Kopf des Oberschenkelknochens sitzt tief in der Hüftpfanne des Beckens. Es ist sehr stabil, weil es das Körpergewicht tragen muss.'},
+ {id:'knie',name:'Kniegelenk',type:'scharnier',x:257,y:580,
+  info:'Das größte Gelenk des Körpers. Vor allem beugen und strecken; im gebeugten Zustand ist auch ein wenig Drehen möglich. Die Kniescheibe schützt es von vorne.'},
+ {id:'sprung',name:'Oberes Sprunggelenk',type:'scharnier',x:255,y:745,
+  info:'Zwischen Schienbein, Wadenbein und Sprungbein. Damit hebst und senkst du den Fuß, zum Beispiel wenn du dich auf die Zehenspitzen stellst.'},
+ {id:'fusswurzel',name:'Gelenke der Fußwurzel',type:'platte',x:264,y:760,
+  info:'Viele kleine Gelenke zwischen den Fußwurzelknochen. Sie passen den Fuß an unebenen Boden an.'},
+ {id:'zehen',name:'Zehengelenke',type:'scharnier',x:243,y:794,
+  info:'Die Zehen können gebeugt und gestreckt werden. Das ist wichtig beim Abrollen des Fußes.'},
+];
+const JBY=Object.fromEntries(JOINTS.map(j=>[j.id,j]));
+const JOINT_BONES={};
+BONES.forEach(b=>b.joints.forEach(j=>{(JOINT_BONES[j]=JOINT_BONES[j]||[]).push(b.id);}));
+
+/* ---------- Skeleton build ---------- */
+const skel=$('#skel');
+let labMode=window.matchMedia('(max-width:640px)').matches?'nums':'names';
+let showLat=false, showJ=true, typeFilter=null, selected=null;
+const numOrder=[...BONES].sort((a,b)=>a.lab.y-b.lab.y||(a.lab.side==='L'?-1:1));
+const NUM={};numOrder.forEach((b,i)=>NUM[b.id]=i+1);
+
+function buildSkeleton(){
+  let bones='';
+  for(const id of DRAW_ORDER){const b=BY[id];const m=b.draw();
+    bones+=`<g class="bone" data-kind="bone" data-id="${id}"><title>${b.name}</title>${m}${b.mid?'':`<g transform="translate(${W} 0) scale(-1 1)">${m}</g>`}</g>`;}
+  skel.innerHTML=`<g id="bonesL">${bones}</g><g id="labelsL"></g><g id="jointsL"></g>`;
+  renderLabels();renderJoints();
+}
+function renderLabels(){
+  let s='';
+  if(labMode==='names'){
+    for(const b of BONES){const L=b.lab,left=L.side==='L',tx=left?140:420;
+      s+=`<g class="lab" data-kind="bone" data-id="${b.id}"><line x1="${left?tx+5:tx-5}" y1="${L.y-5}" x2="${L.ax}" y2="${L.ay}"/><circle class="end" cx="${L.ax}" cy="${L.ay}" r="2.2"/><text x="${tx}" y="${L.y}" text-anchor="${left?'end':'start'}">${b.name}${showLat?`<tspan class="lat" x="${tx}" dy="13">${b.latin.replace(/^.*\((.*)\)$/,'$1')}</tspan>`:''}</text></g>`;}
+  }else if(labMode==='nums'){
+    for(const b of BONES){const L=b.lab;
+      s+=`<g class="lab num" data-kind="bone" data-id="${b.id}"><circle cx="${L.ax}" cy="${L.ay}" r="9"/><text x="${L.ax}" y="${L.ay+3.8}">${NUM[b.id]}</text></g>`;}
+  }
+  $('#labelsL').innerHTML=s;
+  const nl=$('#numlist');
+  nl.hidden=labMode!=='nums';
+  nl.innerHTML=numOrder.map(b=>`<li data-kind="bone" data-id="${b.id}"><b>${NUM[b.id]}</b>${b.name}${showLat?` <span class="small"><i>(${b.latin})</i></span>`:''}</li>`).join('');
+  document.querySelectorAll('#labmode button').forEach(x=>x.classList.toggle('on',x.dataset.m===labMode));
+  markSel();
+}
+function renderJoints(){
+  let s='';
+  if(showJ) for(const j of JOINTS){
+    const pts=[[j.x,j.y]];if(!j.mid)pts.push([W-j.x,j.y]);
+    const dim=typeFilter&&typeFilter!==j.type?' dim':'';
+    s+=`<g class="joint${dim}" data-kind="joint" data-id="${j.id}"><title>${j.name}</title>`+
+      pts.map(([x,y])=>`<circle class="ring" cx="${x}" cy="${y}" r="11" style="stroke:var(--${j.type})"/><circle class="dot" cx="${x}" cy="${y}" r="6.5" style="fill:var(--${j.type})"/>`).join('')+'</g>';
+  }
+  $('#jointsL').innerHTML=s;markSel();
+}
+function markSel(){
+  document.querySelectorAll('#skelett .sel').forEach(e=>e.classList.remove('sel'));
+  if(!selected)return;
+  document.querySelectorAll(`#skelett [data-kind="${selected.kind}"][data-id="${selected.id}"]`).forEach(e=>e.classList.add('sel'));
+}
+function select(kind,id){
+  selected={kind,id};markSel();
+  const info=$('#info');
+  if(kind==='bone'){const b=BY[id];
+    info.innerHTML=`<div class="kicker">Knochen${showLat||labMode!=='names'?'':''}</div><h2>${b.name}</h2><p class="small"><i>${b.latin}</i></p><p>${b.info}</p>`+
+      (b.joints.length?`<p class="small" style="margin-bottom:4px">Gelenke an diesem Knochen:</p><div class="pills">${b.joints.map(j=>`<button class="pill" data-joint="${j}">${JBY[j].name}</button>`).join('')}</div>`:'');
+  }else{const j=JBY[id],t=TYPES[j.type];
+    info.innerHTML=`<div class="kicker" style="--c:var(--${j.type})"><i></i>${t.name}, ${t.axes}</div><h2>${j.name}</h2><p>${j.info}</p>`+
+      (JOINT_BONES[id]?`<p class="small" style="margin-bottom:4px">Beteiligte Knochen:</p><div class="pills">${JOINT_BONES[id].map(b=>`<button class="pill" data-bone="${b}">${BY[b].name}</button>`).join('')}</div>`:'')+
+      `<p style="margin-top:12px"><button class="textbtn" data-gotype="${j.type}">${j.type==='verbindung'?'Was ist eine unechte Knochenverbindung?':'So funktioniert ein '+t.name}</button></p>`;
+  }
+}
+function defaultInfo(){
+  $('#info').innerHTML=`<h2>Wähle etwas aus</h2><p>Tippe auf einen Knochen oder einen farbigen Gelenkpunkt. Hier erscheinen dann der Name, der Fachbegriff und eine Erklärung.</p><p class="small">Die Gelenke sind für beide Körperseiten markiert. Von vorne kannst du nicht alle Knochen sehen, zum Beispiel liegen die Brustwirbel hinter dem Brustbein.</p>`;
+}
+skel.addEventListener('click',e=>{const t=e.target.closest('[data-kind]');if(t)select(t.dataset.kind,t.dataset.id);});
+$('#numlist').addEventListener('click',e=>{const t=e.target.closest('[data-kind]');if(t)select('bone',t.dataset.id);});
+$('#info').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.joint)select('joint',t.dataset.joint);
+  if(t.dataset.bone)select('bone',t.dataset.bone);
+  if(t.dataset.gotype)goType(t.dataset.gotype);
+});
+$('#labmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;labMode=b.dataset.m;renderLabels();});
+$('#showLat').addEventListener('change',e=>{showLat=e.target.checked;renderLabels();if(selected)select(selected.kind,selected.id);});
+$('#showJ').addEventListener('change',e=>{showJ=e.target.checked;renderJoints();});
+function buildLegend(){
+  $('#legend').innerHTML=`<button class="chip on" data-t="">Alle Gelenke</button>`+TYPE_ORDER.map(t=>`<button class="chip" data-t="${t}" style="--c:var(--${t})"><i></i>${TYPES[t].name}</button>`).join('');
+}
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  typeFilter=b.dataset.t||null;
+  document.querySelectorAll('#legend .chip').forEach(c=>c.classList.toggle('on',c===b));
+  if(!showJ){showJ=true;$('#showJ').checked=true;}
+  renderJoints();});
+
+/* ---------- Joint-type animations ---------- */
+const ANIM={
+  kugel:{period:4.5,draw:t=>{
+    const a=t*2*Math.PI,tilt=.6,cx=100,cy=80,L=92;
+    const dx=Math.sin(tilt)*Math.cos(a),dy=Math.cos(tilt),dz=Math.sin(tilt)*Math.sin(a);
+    const ex=cx+dx*L,ey=cy+(dy*.9+dz*.32)*L;
+    const tr=`<ellipse cx="${cx}" cy="${r1(cy+dy*.9*L)}" rx="${r1(Math.sin(tilt)*L)}" ry="${r1(.32*Math.sin(tilt)*L)}" fill="none" stroke="var(--kugel)" stroke-width="2" stroke-dasharray="4 5"/>`;
+    return tr+`<path class="s" d="M30 16H170V80H132A32 32 0 0 0 68 80H30Z"/><path d="M130 80A30 30 0 0 0 70 80" fill="none" stroke="var(--cart)" stroke-width="4"/>`+B(Lb(cx,cy,ex,ey,20),Cb(cx,cy,24))+`<circle cx="${r1(ex)}" cy="${r1(ey)}" r="4" fill="var(--kugel)"/>`;}},
+  scharnier:{period:3,draw:t=>{
+    const a=65-65*Math.cos(2*Math.PI*t);
+    return `<path d="M100 90L100 195" stroke="var(--line)" stroke-dasharray="3 4"/><g transform="rotate(${r1(a)} 100 90)"><path class="s" d="M70 90H74A26 26 0 0 0 126 90H130C130 120 114 124 112 130V192H88V130C86 124 70 120 70 90Z"/><path d="M76 92A24 24 0 0 0 124 92" fill="none" stroke="var(--cart)" stroke-width="3"/></g>`+
+      B(Lb(100,-10,100,78,26,false),Cb(100,90,21))+`<circle cx="100" cy="90" r="4" fill="var(--scharnier)"/><text x="108" y="70" font-size="11" fill="var(--muted)">Achse</text>`;}},
+  sattel:{period:4.5,draw:t=>{
+    const a=2*Math.PI*t,al=26*Math.sin(a),s=.8+.2*Math.cos(a);
+    return `<path class="s" d="M44 118C70 96 130 96 156 118L148 196H52Z"/><path d="M46 116C70 96 130 96 154 116" fill="none" stroke="var(--cart)" stroke-width="4"/>`+
+      `<g transform="translate(100 102) rotate(${r1(al)}) scale(1 ${r1(s*100)/100}) translate(-100 -102)"><path class="s" d="M44 108C70 86 130 86 156 108L144 14H56Z"/></g>`+
+      `<path d="M30 150Q100 178 170 150" fill="none" stroke="var(--sattel)" stroke-width="2" stroke-dasharray="4 4"/><path d="M182 60V140" stroke="var(--sattel)" stroke-width="2" stroke-dasharray="4 4"/>`;}},
+  dreh:{period:3,draw:t=>{
+    const th=70*Math.sin(2*Math.PI*t);
+    return `<text x="100" y="22" text-anchor="middle" font-size="12" fill="var(--muted)">Blick von oben</text><path d="M115.7 61.8A46 46 0 0 1 115.7 148.2" fill="none" stroke="var(--dreh)" stroke-width="2" stroke-dasharray="4 4"/>`+
+      `<g transform="rotate(${r1(th)} 100 105)">${B(Lb(126,105,184,105,18))}<circle cx="100" cy="105" r="28" fill="none" class="o" stroke-width="16"/><circle cx="100" cy="105" r="28" fill="none" class="f" stroke-width="12"/><circle cx="100" cy="77" r="4" fill="var(--dreh)"/></g>`+
+      B(Cb(100,105,16))+`<circle cx="100" cy="105" r="16" fill="none" stroke="var(--cart)" stroke-width="3"/><circle cx="100" cy="105" r="3" fill="var(--dreh)"/>`;}},
+  ei:{period:4.5,draw:t=>{
+    const a=2*Math.PI*t,al=28*Math.sin(a)*Math.PI/180,s=.8+.2*Math.cos(a);
+    const ex=100+Math.sin(al)*92,ey=84+Math.cos(al)*92*s;
+    return `<path class="s" d="M30 16H170V82H140A40 22 0 0 0 60 82H30Z"/><path d="M137 82A37 19.5 0 0 0 63 82" fill="none" stroke="var(--cart)" stroke-width="4"/>`+
+      B(Lb(100,84,ex,ey,20))+`<ellipse class="s" cx="100" cy="84" rx="33" ry="17" transform="rotate(${r1(al*180/Math.PI*.3)} 100 84)"/><circle cx="${r1(ex)}" cy="${r1(ey)}" r="4" fill="var(--ei)"/>`;}},
+  platte:{period:2.4,draw:t=>{
+    const dx=12*Math.sin(2*Math.PI*t);
+    return `<rect class="s" x="40" y="108" width="120" height="56" rx="8"/><rect x="42" y="104" width="116" height="5" rx="2" fill="var(--cart)"/>`+
+      `<g transform="translate(${r1(dx)} 0)"><rect class="s" x="40" y="40" width="120" height="56" rx="8"/><rect x="42" y="96" width="116" height="5" rx="2" fill="var(--cart)"/></g>`+
+      `<line x1="${r1(46+dx)}" y1="88" x2="46" y2="116" stroke="var(--band)" stroke-width="4" stroke-linecap="round"/><line x1="${r1(154+dx)}" y1="88" x2="154" y2="116" stroke="var(--band)" stroke-width="4" stroke-linecap="round"/>`+
+      `<path d="M70 184H130M70 184l8-5M70 184l8 5M130 184l-8-5M130 184l-8 5" stroke="var(--platte)" stroke-width="2" fill="none"/>`;}},
+  verbindung:{draw:()=>`<path class="s" d="M20 40H96L104 55L94 70L106 85L96 100L106 115L96 130L104 145L96 160H20Z"/><path class="s" d="M180 40H104L112 55L102 70L114 85L104 100L114 115L104 130L112 145L104 160H180Z"/><text x="100" y="186" text-anchor="middle" font-size="12" fill="var(--muted)">Schädelnaht: fest verzahnt</text>`}
+};
+const cardState={};
+function buildCards(){
+  $('#cards').innerHTML=TYPE_ORDER.map(t=>{const T=TYPES[t],A=ANIM[t];
+    return `<article class="card" id="card-${t}" style="--c:var(--${t})"><h3>${T.name}${T.aka?` <span class="small">(${T.aka})</span>`:''}</h3>
+      <div class="axes">${T.axes}: ${T.short}</div>
+      <div class="stage"><svg viewBox="0 0 200 200" id="st-${t}" aria-label="Animation ${T.name}"></svg></div>
+      <p>${T.text}</p><p class="ex"><b>Beispiele:</b> ${T.ex}</p>
+      ${A.period?`<div class="ctrl"><button class="play" data-t="${t}" aria-label="Animation starten oder anhalten">${reduce?'▶':'❚❚'}</button><input type="range" min="0" max="1000" value="0" data-t="${t}" aria-label="Bewegung ${T.name}"></div>`:''}
+    </article>`;}).join('');
+  TYPE_ORDER.forEach(t=>{cardState[t]={t:0,playing:!reduce&&!!ANIM[t].period};$('#st-'+t).innerHTML=ANIM[t].draw(0);});
+}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const s=cardState[b.dataset.t];s.playing=!s.playing;b.textContent=s.playing?'❚❚':'▶';});
+$('#cards').addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const t=r.dataset.t,s=cardState[t];
+  s.playing=false;document.querySelector(`.play[data-t="${t}"]`).textContent='▶';s.t=r.value/1000;$('#st-'+t).innerHTML=ANIM[t].draw(s.t);});
+function goType(t){
+  showTab('arten');
+  const c=$('#card-'+t);
+  requestAnimationFrame(()=>{c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');});
+}
+
+/* ---------- Aufbau ---------- */
+const PARTS={
+  knochen:{t:'Knochen',sel:'.p-knochen'},kopf:{t:'Gelenkkopf',sel:'.p-kopf'},pfanne:{t:'Gelenkpfanne',sel:'.p-pfanne'},
+  knorpel:{t:'Gelenkknorpel',sel:'.p-knorpel'},spalt:{t:'Gelenkspalt',sel:'.p-spalt'},schmiere:{t:'Gelenkschmiere',sel:'.p-spalt'},
+  kapsel:{t:'Gelenkkapsel',sel:'.p-kapsel'},hoehle:{t:'Gelenkhöhle',sel:'.p-hoehle'},band:{t:'Band',sel:'.p-band'}
+};
+const ALAB=[
+  {p:'knochen',side:'L',y:52,ax:228,ay:50},{p:'kopf',side:'L',y:112,ax:214,ay:140},{p:'band',side:'L',y:160,ax:149,ay:189},
+  {p:'knorpel',side:'L',y:200,ax:200,ay:195},{p:'spalt',side:'L',y:240,ax:203,ay:207},
+  {p:'hoehle',side:'R',y:112,ax:281,ay:150},{p:'kapsel',side:'R',y:160,ax:298,ay:181},{p:'schmiere',side:'R',y:200,ax:268,ay:198},
+  {p:'knorpel',side:'R',y:236,ax:260,ay:213},{p:'pfanne',side:'R',y:276,ax:282,ay:228},{p:'knochen',side:'R',y:340,ax:230,ay:336}
+];
+function buildAufbau(){
+  const svg=$('#aufsvg');
+  const labs=ALAB.map(l=>{const left=l.side==='L',tx=left?118:342;
+    return `<g class="alab" data-p="${l.p}"><line x1="${left?tx+5:tx-5}" y1="${l.y-5}" x2="${l.ax}" y2="${l.ay}"/><circle cx="${l.ax}" cy="${l.ay}" r="2.3"/><text x="${tx}" y="${l.y}" text-anchor="${left?'end':'start'}">${PARTS[l.p].t}</text></g>`;}).join('');
+  svg.innerHTML=`
+    <path class="p-hoehle" d="M200 112C150 130 148 230 198 262H262C312 230 310 130 260 112Z" fill="var(--caps)" fill-opacity=".08"/>
+    <path class="s p-knochen p-pfanne" d="M165 170L175.5 179.8A58 58 0 0 0 284.5 179.8L295 170V232C282 242 266 248 262 258V420H198V258C194 248 178 242 165 232Z"/>
+    <path class="s p-knochen p-kopf" d="M200 0H260V120A50 50 0 1 1 200 120Z"/>
+    <path class="p-knorpel" d="M275.3 168A46 46 0 0 1 184.7 168" fill="none" stroke="var(--cart)" stroke-width="7"/>
+    <path class="p-knorpel" d="M172.2 181A61.5 61.5 0 0 0 287.8 181" fill="none" stroke="var(--cart)" stroke-width="6"/>
+    <path class="p-spalt" d="M282.2 174A54 54 0 0 1 177.8 174" fill="none" stroke="var(--syn)" stroke-width="6" stroke-opacity=".85"/>
+    <path class="p-kapsel" d="M200 112C150 130 148 230 198 262M260 112C310 130 312 230 262 262" fill="none" stroke="var(--caps)" stroke-width="4" stroke-linecap="round"/>
+    <path class="p-band" d="M204 95C130 140 130 235 200 290M256 95C330 140 330 235 260 290" fill="none" stroke="var(--band)" stroke-width="6" stroke-linecap="round"/>
+    ${labs}`;
+  svg.addEventListener('click',e=>{const g=e.target.closest('.alab');if(g)selectPart(g.dataset.p);});
+}
+function selectPart(p){
+  const svg=$('#aufsvg');
+  svg.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  svg.querySelectorAll('.alab').forEach(e=>e.classList.toggle('sel',e.dataset.p===p));
+  svg.querySelectorAll(PARTS[p].sel).forEach(e=>e.classList.add('hl'));
+  const g=GLOSS.find(x=>x.t===PARTS[p].t);
+  $('#aufdetail').innerHTML=g?`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><h3 style="font-size:21px">${g.t}${g.f?` <span class="small">(${g.f})</span>`:''}</h3><p style="margin:6px 0 0">${g.d}</p></div>`:'';
+}
+
+/* ---------- Bewegung ---------- */
+const D2R=Math.PI/180;
+const dir=a=>[Math.sin(a*D2R),Math.cos(a*D2R)];
+const fwd=a=>[Math.cos(a*D2R),-Math.sin(a*D2R)];
+const add=(p,v,l)=>[p[0]+v[0]*l,p[1]+v[1]*l];
+const SL=[
+  {k:'head',name:'Kopf nicken',joint:'Oberes Kopfgelenk',type:'ei',min:-30,max:40},
+  {k:'shoulder',name:'Arm heben',joint:'Schultergelenk',type:'kugel',min:-40,max:170},
+  {k:'elbow',name:'Arm beugen',joint:'Ellenbogengelenk',type:'scharnier',min:0,max:145},
+  {k:'hip',name:'Bein heben',joint:'Hüftgelenk',type:'kugel',min:-25,max:120},
+  {k:'knee',name:'Knie beugen',joint:'Kniegelenk',type:'scharnier',min:0,max:140},
+  {k:'ankle',name:'Fuß heben und senken',joint:'Oberes Sprunggelenk',type:'scharnier',min:-35,max:25}
+];
+const NEUTRAL={head:0,shoulder:0,elbow:8,hip:0,knee:0,ankle:0};
+let near={...NEUTRAL},far={...NEUTRAL},anim=null,animT=0;
+
+function legPts(st){
+  const H=[170,235],K=add(H,dir(st.hip),92),ts=st.hip-st.knee,A=add(K,dir(ts),88),phi=ts+90+st.ankle;
+  return {H,K,A,ts,T:add(A,dir(phi),42),Hl:add(A,dir(phi-160),15)};
+}
+function legSvg(st,p){
+  const bk=fwd(p.ts).map(v=>-v),fd=dir(p.ts);
+  const f1=add(add(p.K,bk,5),fd,10),f2=add(add(p.A,bk,5),fd,-6);
+  const pat=add(p.K,fwd(st.hip),8);
+  return B(Lb(...p.H,...p.K,11),Lb(...f1,...f2,4),Lb(...p.K,...p.A,9),Lb(...p.Hl,...p.T,7),Cb(...p.A,6),Cb(...p.H,8))+`<circle class="s" cx="${r1(pat[0])}" cy="${r1(pat[1])}" r="5.5"/>`;
+}
+function armPts(st){
+  const S=[172,108],E=add(S,dir(st.shoulder),66),fa=st.shoulder+st.elbow,Wr=add(E,dir(fa),60),Hd=add(Wr,dir(fa),26);
+  return {S,E,fa,Wr,Hd};
+}
+function armSvg(p){
+  const pf=fwd(p.fa),fd=dir(p.fa);
+  const a1=add(add(p.E,pf,2.5),fd,6),a2=add(p.Wr,pf,2.5),b1=add(add(p.E,pf,-2.5),fd,4),b2=add(p.Wr,pf,-2.5);
+  const fin=add(p.Hd,dir(p.fa+12),14);
+  return B(Lb(...p.S,...p.E,9),Lb(...a1,...a2,4),Lb(...b1,...b2,4),Lb(...p.Wr,...p.Hd,5),Lb(...p.Hd,...fin,3),Cb(...p.S,8));
+}
+function belly(O,I,side,bulge,op){
+  const vx=I[0]-O[0],vy=I[1]-O[1],len=Math.hypot(vx,vy)||1,px=vy/len*side,py=-vx/len*side,mx=(O[0]+I[0])/2,my=(O[1]+I[1])/2;
+  const c1=[mx+px*bulge*2,my+py*bulge*2],c2=[mx+px*2,my+py*2];
+  return {d:`M${r1(O[0])} ${r1(O[1])}Q${r1(c1[0])} ${r1(c1[1])} ${r1(I[0])} ${r1(I[1])}Q${r1(c2[0])} ${r1(c2[1])} ${r1(O[0])} ${r1(O[1])}Z`,
+    lx:mx+px*(bulge+16),ly:my+py*(bulge+16),op};
+}
+function muscles(st,a){
+  const flex=Math.min(1,Math.max(0,st.elbow/145)),up=dir(st.shoulder),upF=fwd(st.shoulder),fd=dir(a.fa),faF=fwd(a.fa);
+  const bi=belly(add(add(a.S,up,12),upF,7),add(add(a.E,fd,13),faF,4),1,6+10*flex,.3+.55*flex);
+  const tr=belly(add(add(a.S,up,12),upF,-8),add(add(a.E,fd,-6),faF,-4),-1,12-6*flex,.3+.55*(1-flex));
+  return [bi,tr].map((m,i)=>`<path d="${m.d}" fill="var(--muscle)" fill-opacity="${r1(m.op*100)/100}" stroke="var(--muscle)" stroke-width="1.2"/>`).join('')+
+    `<text class="mlab" x="${r1(bi.lx)}" y="${r1(bi.ly)}" text-anchor="middle">Bizeps</text><text class="mlab" x="${r1(tr.lx)}" y="${r1(tr.ly)}" text-anchor="middle">Trizeps</text>`;
+}
+function headSvg(a){
+  return `<g transform="rotate(${r1(a)} 166 88)"><path class="s" d="M146 52C146 28 162 18 180 20C198 22 208 36 206 54L204 62L198 64L196 72L190 76L176 78C160 78 146 70 146 52Z"/><circle class="hole" cx="190" cy="48" r="6"/><path class="hole" d="M201 56L197 63H203Z"/><path class="s" d="M168 78L172 90C176 96 192 97 198 92V84H190L188 80H176Z"/></g>`;
+}
+function renderFig(){
+  const lf=legPts(far),ln=legPts(near),af=armPts(far),an=armPts(near);
+  const maxY=Math.max(lf.A[1],lf.T[1],lf.Hl[1],ln.A[1],ln.T[1],ln.Hl[1])+4;
+  const dy=432-maxY;
+  let ribs='';for(let k=0;k<6;k++){const y=122+k*12;ribs+=`<path class="detail" d="M161 ${y}C186 ${y-4} 202 ${y+4} ${r1(206-k*1.5)} ${y+14}"/>`;}
+  $('#fig').innerHTML=`<line class="ground" x1="10" y1="432" x2="350" y2="432"/><g transform="translate(0 ${r1(dy)})">
+    <g opacity=".42">${legSvg(far,lf)}${armSvg(af)}</g>
+    <path class="s faint" d="M150 106L174 104L160 162Z"/>
+    <path class="s" d="M146 214C160 200 192 206 194 226C194 244 178 254 162 250C150 246 142 230 146 214Z"/>
+    ${B(Pb('M158 232C150 200 168 168 160 136C156 118 160 100 166 84',9))}
+    <path class="s faint" d="M160 112C196 104 214 140 206 178C200 198 178 204 160 196Z"/>${ribs}
+    ${B(Pb('M166 104L186 102',4))}
+    ${legSvg(near,ln)}${headSvg(near.head)}${armSvg(an)}${muscles(near,an)}</g>`;
+  const flex=Math.min(1,Math.max(0,near.elbow/145));
+  $('#bizB').style.width=Math.round(flex*100)+'%';$('#triB').style.width=Math.round((1-flex)*100)+'%';
+  $('#bizT').textContent=flex>.4?'zieht sich zusammen, wird kürzer und dicker':'ist entspannt und wird lang';
+  $('#triT').textContent=flex>.4?'ist entspannt und wird gedehnt':'zieht sich zusammen und streckt den Arm';
+}
+function buildSliders(){
+  $('#sliders').innerHTML=SL.map(s=>`<div class="slider"><label for="sl-${s.k}">${s.name}</label><span class="val" id="v-${s.k}">${near[s.k]}°</span>
+    <div class="t" style="--c:var(--${s.type})"><i></i>${s.joint} (${TYPES[s.type].name})</div>
+    <input type="range" id="sl-${s.k}" min="${s.min}" max="${s.max}" value="${near[s.k]}" data-k="${s.k}"></div>`).join('');
+}
+function syncSliders(){SL.forEach(s=>{const v=Math.round(near[s.k]);$('#sl-'+s.k).value=v;$('#v-'+s.k).textContent=v+'°';});}
+$('#sliders').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;setAnim(null);near[k]=+e.target.value;far[k]=near[k];$('#v-'+k).textContent=near[k]+'°';renderFig();});
+function setAnim(a){anim=a;animT=0;document.querySelectorAll('#presets .btn').forEach(b=>b.classList.toggle('on',b.dataset.a===a));}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('.btn');if(!b)return;
+  if(b.dataset.a==='reset'){setAnim(null);near={...NEUTRAL};far={...NEUTRAL};syncSliders();renderFig();return;}
+  setAnim(anim===b.dataset.a?null:b.dataset.a);if(!anim){near={...NEUTRAL};far={...NEUTRAL};syncSliders();renderFig();}});
+function walkPose(p){return{head:0,shoulder:-20*Math.sin(p),elbow:18+14*Math.max(0,-Math.sin(p)),hip:24*Math.sin(p),knee:6+48*Math.max(0,Math.sin(p+.7)),ankle:10*Math.sin(p-.6)};}
+function stepAnim(dt){
+  animT+=dt;const T=animT;
+  if(anim==='walk'){const p=T*2*Math.PI/1.5;near=walkPose(p);far=walkPose(p+Math.PI);}
+  else if(anim==='squat'){const s=(1-Math.cos(2*Math.PI*T/3.2))/2;near={head:-5*s,shoulder:85*s,elbow:5,hip:100*s,knee:125*s,ankle:28*s};far={...near};}
+  else if(anim==='arm'){const s=(1-Math.cos(2*Math.PI*T/2.8))/2;near={...NEUTRAL,elbow:140*s+3};far={...near};}
+  else if(anim==='nod'){near={...NEUTRAL,head:30*Math.sin(2*Math.PI*T/2)};far={...near};}
+  syncSliders();renderFig();
+}
+
+/* ---------- Glossar ---------- */
+const GLOSS=[
+ {t:'Skelett',c:'Grundbegriffe',d:'Das Knochengerüst des Körpers. Es stützt den Körper, schützt die Organe und ermöglicht zusammen mit den Muskeln Bewegung. Ein Erwachsener hat etwa 206 Knochen.'},
+ {t:'Knochen',c:'Grundbegriffe',d:'Harter, aber lebendiger Teil des Skeletts. Kalk macht ihn hart, elastische Fasern machen ihn etwas biegsam. Knochen wachsen und können nach einem Bruch wieder zusammenwachsen.'},
+ {t:'Knorpel',c:'Grundbegriffe',d:'Glattes, elastisches Gewebe, weicher als Knochen. Du findest es zum Beispiel an Nase und Ohr und als Überzug auf den Gelenkflächen.'},
+ {t:'Knochenmark',c:'Grundbegriffe',d:'Weiches Gewebe im Inneren vieler Knochen. Im roten Knochenmark werden Blutzellen gebildet.'},
+ {t:'Knochenhaut',c:'Grundbegriffe',d:'Dünne Haut, die den Knochen außen umgibt. Sie enthält Nerven und Blutgefäße. Darum tut ein Stoß gegen das Schienbein so weh.'},
+ {t:'Röhrenknochen',c:'Grundbegriffe',d:'Langer Knochen mit hohlem Schaft, zum Beispiel Oberarm- oder Oberschenkelknochen. Die Röhrenform macht ihn leicht und trotzdem stabil.'},
+ {t:'Bewegungsapparat',c:'Grundbegriffe',d:'Alles, was für Bewegung nötig ist. Passiver Bewegungsapparat: Knochen, Gelenke, Bänder. Aktiver Bewegungsapparat: Muskeln und Sehnen.'},
+ {t:'Wirbel',c:'Grundbegriffe',d:'Einzelner Knochen der Wirbelsäule. Durch das Wirbelloch verläuft das Rückenmark.'},
+ {t:'Wirbelsäule',c:'Grundbegriffe',d:'Die Achse des Körpers aus 33 bis 34 Wirbeln. Ihre doppelte S-Form federt Stöße beim Gehen und Springen ab. Sie schützt das Rückenmark.'},
+ {t:'Rückenmark',c:'Grundbegriffe',d:'Nervenstrang im Inneren der Wirbelsäule. Er leitet Signale zwischen Gehirn und Körper.'},
+ {t:'Brustkorb',c:'Grundbegriffe',d:'Gebildet aus Rippen, Brustbein und Brustwirbeln. Er schützt Herz und Lunge.'},
+ {t:'Gelenk',c:'Gelenkaufbau',d:'Bewegliche Verbindung zwischen zwei oder mehr Knochen. Zwischen den Knochen liegt ein Gelenkspalt.'},
+ {t:'Gelenkkopf',c:'Gelenkaufbau',d:'Der nach außen gewölbte Teil eines Gelenks. Er passt genau in die Gelenkpfanne.'},
+ {t:'Gelenkpfanne',c:'Gelenkaufbau',d:'Die nach innen gewölbte Gegenfläche, in der der Gelenkkopf liegt.'},
+ {t:'Gelenkknorpel',c:'Gelenkaufbau',d:'Glatte Knorpelschicht auf Gelenkkopf und Gelenkpfanne. Sie verringert die Reibung und federt Stöße ab.'},
+ {t:'Gelenkspalt',c:'Gelenkaufbau',d:'Schmaler Raum zwischen Gelenkkopf und Gelenkpfanne. Er ist mit Gelenkschmiere gefüllt.'},
+ {t:'Gelenkschmiere',f:'Synovia',c:'Gelenkaufbau',d:'Zähe Flüssigkeit im Gelenkspalt. Sie schmiert das Gelenk wie Öl ein Fahrradlager und versorgt den Knorpel mit Nährstoffen.'},
+ {t:'Gelenkkapsel',c:'Gelenkaufbau',d:'Hülle aus Bindegewebe, die das Gelenk umschließt. Ihre Innenhaut bildet die Gelenkschmiere.'},
+ {t:'Gelenkhöhle',c:'Gelenkaufbau',d:'Der Raum, den die Gelenkkapsel umschließt.'},
+ {t:'Band',f:'Mehrzahl: Bänder',c:'Gelenkaufbau',d:'Fester, kaum dehnbarer Strang aus Bindegewebe. Bänder verbinden Knochen miteinander und halten Gelenke stabil.'},
+ {t:'Muskel',c:'Bewegung',d:'Organ, das sich zusammenziehen kann. Dabei wird er kürzer und dicker und zieht über eine Sehne an einem Knochen.'},
+ {t:'Sehne',c:'Bewegung',d:'Fester Strang, der einen Muskel mit einem Knochen verbindet. Beispiel: die Achillessehne an der Ferse.'},
+ {t:'Beuger',c:'Bewegung',d:'Muskel, der ein Gelenk beugt, zum Beispiel der Bizeps am Oberarm.'},
+ {t:'Strecker',c:'Bewegung',d:'Muskel, der ein Gelenk streckt, zum Beispiel der Trizeps am Oberarm.'},
+ {t:'Gegenspieler',f:'Antagonisten',c:'Bewegung',d:'Zwei Muskeln, die entgegengesetzt wirken, zum Beispiel Bizeps und Trizeps. Weil Muskeln nur ziehen können, braucht jede Bewegung einen Gegenspieler, der sie wieder rückgängig macht.'},
+ {t:'Bizeps',f:'zweiköpfiger Oberarmmuskel',c:'Bewegung',d:'Liegt vorne am Oberarm und beugt das Ellenbogengelenk.'},
+ {t:'Trizeps',f:'dreiköpfiger Oberarmmuskel',c:'Bewegung',d:'Liegt hinten am Oberarm und streckt das Ellenbogengelenk.'},
+ {t:'Bewegungsachse',c:'Bewegung',d:'Gedachte Linie, um die sich ein Gelenk bewegt. Je mehr Achsen ein Gelenk hat, desto beweglicher ist es.'},
+ {t:'Beugen',c:'Bewegung',d:'Den Winkel im Gelenk verkleinern, zum Beispiel den Arm anwinkeln.'},
+ {t:'Strecken',c:'Bewegung',d:'Den Winkel im Gelenk vergrößern, zum Beispiel den Arm ausstrecken.'},
+ {t:'Drehen',f:'Rotation',c:'Bewegung',d:'Bewegung um die Längsachse eines Knochens, zum Beispiel die Hand drehen.'},
+ {t:'Abspreizen',f:'Abduktion',c:'Bewegung',d:'Einen Körperteil von der Körpermitte wegbewegen, zum Beispiel den Arm seitlich heben.'},
+ {t:'Heranführen',f:'Adduktion',c:'Bewegung',d:'Einen Körperteil zur Körpermitte hinbewegen.'},
+ {t:'Verstauchung',c:'Verletzungen',d:'Die Bänder eines Gelenks werden überdehnt. Das Gelenk schwillt an und schmerzt, typisch beim Umknicken.'},
+ {t:'Verrenkung',f:'Luxation',c:'Verletzungen',d:'Der Gelenkkopf springt aus der Gelenkpfanne. Das passiert besonders oft an der Schulter.'},
+ {t:'Knochenbruch',f:'Fraktur',c:'Verletzungen',d:'Ein Knochen bricht. Er wird ruhiggestellt, zum Beispiel mit einem Gips, und wächst wieder zusammen.'},
+];
+TYPE_ORDER.forEach(t=>GLOSS.push({t:TYPES[t].name,f:TYPES[t].aka,c:'Gelenkarten',type:t,d:`${TYPES[t].text} Beispiele: ${TYPES[t].ex}.`}));
+BONES.forEach(b=>GLOSS.push({t:b.name,f:b.latin,c:'Knochen',bone:b.id,d:b.info}));
+JOINTS.forEach(j=>GLOSS.push({t:j.name,f:TYPES[j.type].name,c:'Gelenke',joint:j.id,type:j.type,d:j.info}));
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t,'de'));
+const GCATS=['Grundbegriffe','Gelenkaufbau','Gelenkarten','Bewegung','Verletzungen','Knochen','Gelenke'];
+let gcat=null;
+function renderGloss(){
+  const q=$('#gsearch').value.trim().toLowerCase();
+  const list=GLOSS.filter(g=>(!gcat||g.c===gcat)&&(!q||(g.t+' '+(g.f||'')+' '+g.d).toLowerCase().includes(q)));
+  $('#gcount').textContent=list.length===1?'1 Begriff':`${list.length} Begriffe`;
+  $('#glist').innerHTML=list.length?list.map(g=>`<article class="entry"><h3>${g.t}${g.f?`<em>${g.f}</em>`:''}</h3>
+    <div class="cat" ${g.type?`style="--c:var(--${g.type})"`:''}><i></i>${g.c}</div><p>${g.d}</p>
+    ${g.bone?`<button class="textbtn" data-bone="${g.bone}">Im Skelett zeigen</button>`:''}${g.joint?`<button class="textbtn" data-joint="${g.joint}">Im Skelett zeigen</button>`:''}${g.type&&g.c==='Gelenkarten'?`<button class="textbtn" data-gotype="${g.type}">Animation ansehen</button>`:''}</article>`).join('')
+    :`<p>Kein Begriff gefunden. Versuche ein kürzeres Wort oder wähle „Alle“.</p>`;
+}
+$('#gchips').innerHTML=`<button class="chip on" data-c="">Alle</button>`+GCATS.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('');
+$('#gchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;gcat=b.dataset.c||null;document.querySelectorAll('#gchips .chip').forEach(c=>c.classList.toggle('on',c===b));renderGloss();});
+$('#gsearch').addEventListener('input',renderGloss);
+$('#glist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gotype){goType(b.dataset.gotype);return;}
+  showTab('skelett');select(b.dataset.bone?'bone':'joint',b.dataset.bone||b.dataset.joint);
+  if(b.dataset.joint&&!showJ){showJ=true;$('#showJ').checked=true;renderJoints();}
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
+
+/* ---------- Tabs and loop ---------- */
+let tab='skelett';
+function showTab(t){tab=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===t));
+  if(t==='bewegung')renderFig();}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){showTab(b.dataset.tab);window.scrollTo({top:0});}});
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tab==='arten')TYPE_ORDER.forEach(t=>{const s=cardState[t],A=ANIM[t];if(!A.period||!s.playing)return;
+    s.t=(s.t+dt/A.period)%1;$('#st-'+t).innerHTML=A.draw(s.t);const r=document.querySelector(`input[data-t="${t}"]`);if(r)r.value=Math.round(s.t*1000);});
+  if(tab==='bewegung'&&anim)stepAnim(dt);
+  requestAnimationFrame(loop);
+}
+
+buildLegend();buildSkeleton();defaultInfo();buildCards();buildAufbau();buildSliders();renderFig();renderGloss();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

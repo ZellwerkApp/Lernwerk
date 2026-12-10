@@ -1,5 +1,62 @@
 {
  "format": "lernwerk-eintraege",
  "v": 1,
- "eintraege": []
+ "aktualisiert": "2026-12-10",
+ "eintraege": [
+  {
+   "id": "nawi1",
+   "typ": "themen",
+   "fach": "NaWi",
+   "titel": "Skelett des Menschen",
+   "beschreibung": "Knochen, Gelenke und Bewegung. Interaktive Seite zum Wiederholen: Knochen beschriften, Gelenktypen ansehen, Bewegungen ausprobieren, Glossar.",
+   "start": "",
+   "ende": "",
+   "material": "Das Skelett – interaktiv|nawi/Skelett-interaktiv.html",
+   "lehrkraft": ""
+  },
+  {
+   "id": "nawi2",
+   "typ": "themen",
+   "fach": "NaWi",
+   "titel": "Wirbeltiere",
+   "beschreibung": "Gemeinsamer Bauplan, die fünf Wirbeltierklassen im Vergleich und wie sie sich bewegen. Mit Quiz zum Üben.",
+   "start": "",
+   "ende": "",
+   "material": "Wirbeltiere – interaktiv|nawi/Wirbeltiere-interaktiv.html",
+   "lehrkraft": ""
+  },
+  {
+   "id": "nawi3",
+   "typ": "themen",
+   "fach": "NaWi",
+   "titel": "Wirbellose",
+   "beschreibung": "Gliederfüßer, Weichtiere, Ringelwürmer & Co.: Baupläne, Skelett-Arten und Metamorphose. Mit Quiz zum Üben.",
+   "start": "",
+   "ende": "",
+   "material": "Wirbellose – interaktiv|nawi/Wirbellose-interaktiv.html",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng1",
+   "typ": "themen",
+   "fach": "Englisch",
+   "titel": "Simple past",
+   "beschreibung": "Regelmäßige und unregelmäßige Verben, Fragen mit did, Kurzantworten, was/were.",
+   "start": "",
+   "ende": "",
+   "material": "Arbeitsblatt Detective Simple Past|englisch/Detective-Simple-Past-Arbeitsblatt.pdf; Arbeitsblatt Detective Did (Fragen)|englisch/Detective-Did-Arbeitsblatt-Simple-Past.pdf",
+   "lehrkraft": ""
+  },
+  {
+   "id": "eng2",
+   "typ": "themen",
+   "fach": "Englisch",
+   "titel": "Pronouns & verbs",
+   "beschreibung": "Personalpronomen und he/she/it – das s muss mit. Interaktive Seite zum Üben.",
+   "start": "",
+   "ende": "",
+   "material": "Pronouns & Verbs – interaktiv|englisch/Pronouns-and-Verbs-interaktiv.html",
+   "lehrkraft": ""
+  }
+ ]
 }

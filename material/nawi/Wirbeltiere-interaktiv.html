@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wirbeltiere – Bauplan, Klassen und Bewegung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff4; --surface:#f7fafc; --surface2:#dde6ee; --ink:#14283a; --muted:#56697a; --line:#cbd8e3;
+  --lightbox:#f1f6fa; --grid:rgba(27,111,168,.07); --sil:rgba(27,111,168,.09);
+  --bone:#f6efe0; --bone-o:#8c7b5b; --hole:#3e4a55; --hl:#ffc533; --accent:#1b6fa8;
+  --fische:#2b74cc; --amphibien:#14996f; --reptilien:#b0731a; --voegel:#d8443c; --saeuger:#8d47b5;
+  --c-schaedel:#e0a100; --c-wirbel:#2b74cc; --c-rippen:#14998a; --c-vorn:#d8443c; --c-hinten:#8d47b5; --c-flosse:#7d8a9b;
+  --ok:#14996f; --bad:#d8443c;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1724; --surface:#13222f; --surface2:#1a2d3d; --ink:#e6eef5; --muted:#91a6b8; --line:#26405a;
+    --lightbox:#0f1e2c; --grid:rgba(120,180,230,.06); --sil:rgba(150,200,240,.08);
+    --bone:#efe6d2; --bone-o:#a08d68; --hole:#1d2a36; --hl:#ffcf4a; --accent:#5aa9e0; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1724; --surface:#13222f; --surface2:#1a2d3d; --ink:#e6eef5; --muted:#91a6b8; --line:#26405a;
+  --lightbox:#0f1e2c; --grid:rgba(120,180,230,.06); --sil:rgba(150,200,240,.08);
+  --bone:#efe6d2; --bone-o:#a08d68; --hole:#1d2a36; --hl:#ffcf4a; --accent:#5aa9e0; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:Fredoka,"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{max-width:1160px;margin:0 auto;padding:14px 18px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:15px}
+.tabs{max-width:1160px;margin:0 auto;padding:4px 12px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:10px 14px 12px;cursor:pointer;font-family:Fredoka,sans-serif;font-weight:500;font-size:17px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+main{max-width:1160px;margin:0 auto;padding:22px 18px 60px}
+.panel{display:none}.panel.active{display:block}
+.lead{max-width:68ch;margin:0 0 18px;color:var(--muted)}
+.lead strong{color:var(--ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px 6px 10px;font-size:15px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted));flex:none}
+.chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip.big{font-family:Fredoka,sans-serif;font-size:17px;padding:8px 16px 8px 12px}
+.wrap2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;align-items:start}
+.lightbox{background:var(--lightbox);border:1px solid var(--line);border-radius:18px;padding:10px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.lightbox svg{display:block;width:100%;height:auto}
+.info{position:sticky;top:calc(env(safe-area-inset-top,0px) + 120px);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.info h2{font-size:26px;margin:2px 0 8px}
+.info p{margin:0 0 10px}
+.kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.kicker i{width:12px;height:12px;border-radius:50%;background:var(--c,var(--muted))}
+.small{font-size:15px;color:var(--muted)}
+.textbtn{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.allgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.allgrid figure{margin:0}
+.allgrid figcaption{font-family:Fredoka,sans-serif;font-size:18px;padding:2px 6px 4px}
+
+/* skeleton */
+.o{stroke:var(--bone-o);stroke-linecap:round;stroke-linejoin:round}
+.f{stroke:var(--bone);stroke-linecap:round;stroke-linejoin:round}
+.oc{fill:var(--bone-o)}.fc{fill:var(--bone)}
+.s{fill:var(--bone);stroke:var(--bone-o);stroke-width:1.3;stroke-linejoin:round}
+.hole{fill:var(--hole)}
+.detail{stroke:var(--bone-o);stroke-width:1;fill:none;stroke-linecap:round}
+.sil{fill:var(--sil)}
+.ground{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 6}
+.part{cursor:pointer;transition:opacity .2s}
+.colored .part .f{stroke:color-mix(in srgb,var(--pc) 62%,var(--bone))}
+.colored .part .fc,.colored .part .s{fill:color-mix(in srgb,var(--pc) 62%,var(--bone))}
+svg.focus .part{opacity:.16}
+svg.focus .part.on{opacity:1}
+.lab{cursor:pointer}
+.lab line{stroke:var(--muted);stroke-width:1}
+.lab circle{fill:var(--muted)}
+.lab text{fill:var(--ink);font-size:13px;font-weight:700}
+.lab.sel text{fill:var(--accent)} .lab.sel line{stroke:var(--accent);stroke-width:1.6}
+
+/* classes */
+.classcard{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+.classcard h2{font-size:28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.classcard h2 small{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:16px;color:var(--muted)}
+.feat{display:grid;grid-template-columns:minmax(130px,auto) 1fr;gap:6px 18px;margin:14px 0}
+.feat dt{font-weight:700;color:var(--muted)}
+.feat dd{margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;min-width:820px;width:100%;font-size:15px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font-family:Fredoka,sans-serif;font-size:17px;font-weight:600;border-bottom:3px solid var(--c,var(--line))}
+tbody th{color:var(--muted);white-space:nowrap}
+td.hi{background:color-mix(in srgb,var(--hl) 22%,transparent)}
+
+/* motion cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:6px solid var(--c)}
+.card h3{font-size:22px}
+.card .stage{background:var(--lightbox);border-radius:12px;width:100%}
+.card .stage svg{width:100%;height:auto;display:block}
+.card p{margin:0}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
+.play{border:1px solid var(--line);background:var(--surface2);border-radius:999px;width:40px;height:40px;cursor:pointer;flex:none;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.spine{fill:none;stroke:var(--bone-o);stroke-width:1.6;stroke-dasharray:3 2}
+.cap{font-size:11px;fill:var(--muted)}
+
+/* quiz */
+.quiz{max-width:720px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.qanimal{font-family:Fredoka,sans-serif;font-size:40px;font-weight:600;margin:6px 0 16px;display:flex;align-items:center;gap:12px}
+.qbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.qbtn{border:2px solid var(--c);background:var(--surface);border-radius:12px;padding:12px;cursor:pointer;font-family:Fredoka,sans-serif;font-size:18px;text-align:left}
+.qbtn:hover:not(:disabled){background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.qbtn.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.qbtn.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.qbtn:disabled{cursor:default}
+.qfb{margin-top:16px;min-height:3em}
+.qfb b.okt{color:var(--ok)} .qfb b.badt{color:var(--bad)}
+.qbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:15px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:16px}
+
+/* glossary */
+.search{flex:1 1 260px;font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;max-width:520px;margin-bottom:12px}
+.gcount{color:var(--muted);font-size:15px;margin:0 0 10px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.entry h3{font-size:19px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.entry h3 em{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:14px;color:var(--muted)}
+.entry .cat{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.entry p{margin:0;font-size:16px}
+@media (max-width:820px){
+  .wrap2{grid-template-columns:1fr}
+  .info{position:static}
+  .brand h1{font-size:25px}
+  body{font-size:16px}
+  .qanimal{font-size:32px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>🐟 Wirbeltiere</h1><p>Biologie Klasse 6: ein Bauplan, fünf Klassen</p></div>
+  <nav class="tabs" aria-label="Bereiche">
+    <button class="tab active" data-tab="bauplan">Bauplan</button>
+    <button class="tab" data-tab="klassen">Fünf Klassen</button>
+    <button class="tab" data-tab="bewegung">Bewegung</button>
+    <button class="tab" data-tab="quiz">Zuordnen</button>
+    <button class="tab" data-tab="glossar">Glossar</button>
+  </nav>
+</header>
+<main>
+
+<section id="bauplan" class="panel active">
+  <p class="lead">Alle Wirbeltiere haben ein <strong>Innenskelett</strong> mit Schädel und <strong>Wirbelsäule</strong>. Auch die Gliedmaßen folgen demselben Grundbauplan, obwohl sie ganz verschieden aussehen. Gleiche Teile haben hier die gleiche Farbe. Tippe auf ein Teil oder eine Beschriftung.</p>
+  <div class="legend" id="animalChips"></div>
+  <div class="toolbar">
+    <label class="chk"><input type="checkbox" id="colorOn" checked> Gleiche Teile gleich färben</label>
+  </div>
+  <div class="legend" id="partChips"></div>
+  <div id="bauView"></div>
+</section>
+
+<section id="klassen" class="panel">
+  <p class="lead">Wirbeltiere werden nach gemeinsamen <strong>Merkmalen</strong> in fünf Klassen eingeteilt. Wähle eine Klasse. In der Tabelle darunter kannst du alle vergleichen.</p>
+  <div class="legend" id="classChips"></div>
+  <div id="classCard"></div>
+  <h2 style="font-size:24px;margin:6px 0 12px">Alle Klassen im Vergleich</h2>
+  <div class="tablewrap"><table id="cmp"></table></div>
+</section>
+
+<section id="bewegung" class="panel">
+  <p class="lead">Der Körperbau passt zur Art der Fortbewegung. Starte die Animationen oder bewege den Regler selbst.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section id="quiz" class="panel">
+  <p class="lead">Zu welcher Klasse gehört das Tier? Achtung: Manche Tiere sehen aus wie eine andere Klasse.</p>
+  <div class="quiz" id="quizBox"></div>
+</section>
+
+<section id="glossar" class="panel">
+  <p class="lead">Alle Fachbegriffe von A bis Z. Suche nach einem Wort oder wähle ein Thema.</p>
+  <input class="search" id="gsearch" type="search" placeholder="Begriff suchen, z. B. wechselwarm" aria-label="Begriff suchen">
+  <div class="legend" id="gchips"></div>
+  <p class="gcount" id="gcount"></p>
+  <div class="glist" id="glist"></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const r1=n=>Math.round(n*10)/10;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const D=Math.PI/180;
+
+function Lb(x1,y1,x2,y2,w,knob=true){
+  const a=`x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"`;
+  let o=`<line class="o" ${a} stroke-width="${r1(w+2.4)}"/>`,f=`<line class="f" ${a} stroke-width="${w}"/>`;
+  if(knob){const k=w*.6;
+    o+=`<circle class="oc" cx="${r1(x1)}" cy="${r1(y1)}" r="${r1(k+1.2)}"/><circle class="oc" cx="${r1(x2)}" cy="${r1(y2)}" r="${r1(k+1.2)}"/>`;
+    f+=`<circle class="fc" cx="${r1(x1)}" cy="${r1(y1)}" r="${r1(k)}"/><circle class="fc" cx="${r1(x2)}" cy="${r1(y2)}" r="${r1(k)}"/>`;}
+  return [o,f];
+}
+const Pb=(d,w)=>[`<path class="o" d="${d}" fill="none" stroke-width="${r1(w+2.4)}"/>`,`<path class="f" d="${d}" fill="none" stroke-width="${w}"/>`];
+const Cb=(x,y,r)=>[`<circle class="oc" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r+1.2)}"/>`,`<circle class="fc" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>`];
+const Sb=m=>['',m];
+function B(...p){let o='',f='';for(const x of p){o+=x[0];f+=x[1];}return o+f;}
+const G=(p,...items)=>`<g class="part" data-p="${p}" style="--pc:var(--c-${p})">${B(...items)}</g>`;
+const fan=(x,y,pts,w=1.5)=>pts.map(([a,b])=>Lb(x,y,a,b,w,false));
+const vr=(x,y,w,h)=>Sb(`<rect class="s" x="${r1(x-w/2)}" y="${r1(y-h/2)}" width="${w}" height="${h}" rx="2"/>`);
+
+/* ---------- Parts ---------- */
+const PARTS={
+  schaedel:{name:'Schädel',gen:'Alle Wirbeltiere haben einen knöchernen Schädel. Er schützt das Gehirn und die Sinnesorgane.'},
+  wirbel:{name:'Wirbelsäule',gen:'Die Wirbelsäule aus vielen einzelnen Wirbeln gibt den Wirbeltieren ihren Namen. Sie stützt den Körper und schützt das Rückenmark.'},
+  rippen:{name:'Rippen',gen:'Die Rippen sitzen an der Wirbelsäule und schützen die inneren Organe.'},
+  vorn:{name:'Vordergliedmaßen',gen:'Schultergürtel mit Vordergliedmaßen. Brustflosse, Vorderbein, Flügel und Arm sehen verschieden aus, sind aber nach demselben Grundbauplan gebaut.'},
+  hinten:{name:'Hintergliedmaßen',gen:'Beckengürtel mit Hintergliedmaßen. Bei Fischen sind das die Bauchflossen, bei Landwirbeltieren die Hinterbeine.'},
+  flosse:{name:'Unpaare Flossen',gen:'Rücken-, After- und Schwanzflosse gibt es nur bei Fischen. Sie gehören nicht zu den Gliedmaßen.'}
+};
+const PART_ORDER=['schaedel','wirbel','rippen','vorn','hinten','flosse'];
+
+/* ---------- Animals ---------- */
+const ANIMALS={
+fisch:{name:'Fisch',ex:'Barsch',cls:'fische',
+ info:{schaedel:'Schädel mit Kiemendeckel. Darunter liegen die Kiemen, mit denen der Fisch Sauerstoff aus dem Wasser holt.',
+   wirbel:'Viele Wirbel bis in die Schwanzflosse. Die Wirbelsäule ist sehr biegsam, denn der Fisch schwimmt durch seitliches Schlängeln.',
+   rippen:'Die Rippen nennt man beim Fisch Gräten. Zusätzlich gibt es feine Gräten im Muskelfleisch.',
+   vorn:'Die Brustflossen entsprechen unseren Armen. Sie dienen zum Steuern und Bremsen.',
+   hinten:'Die Bauchflossen entsprechen unseren Beinen. Sie halten den Fisch im Gleichgewicht.',
+   flosse:'Die Schwanzflosse treibt den Fisch an. Rücken- und Afterflosse verhindern, dass er umkippt.'},
+ labels:[{p:'schaedel',t:'Schädel',ax:330,ay:142,lx:405,ly:204,a:'end'},{p:'wirbel',t:'Wirbelsäule',ax:180,ay:130,lx:160,ly:26,a:'middle'},
+   {p:'flosse',t:'Rückenflosse',ax:222,ay:80,lx:270,ly:26,a:'middle'},{p:'flosse',t:'Schwanzflosse',ax:50,ay:110,lx:52,ly:26,a:'middle'},
+   {p:'flosse',t:'Afterflosse',ax:150,ay:180,lx:60,ly:214,a:'middle'},{p:'rippen',t:'Rippen (Gräten)',ax:222,ay:160,lx:150,ly:244,a:'middle'},
+   {p:'hinten',t:'Bauchflosse',ax:214,ay:190,lx:240,ly:254,a:'middle'},{p:'vorn',t:'Brustflosse',ax:272,ay:182,lx:330,ly:244,a:'middle'}],
+ draw(){
+  const v=[];for(let x=292;x>=96;x-=9)v.push(vr(x,130,7,9));
+  for(let x=140;x<=280;x+=14)v.push(Lb(x,125,x-6,94+Math.abs(x-225)*.13,1.6,false));
+  for(let x=100;x<=136;x+=12)v.push(Lb(x,135,x-6,152,1.4,false));
+  const rb=[];for(let x=150;x<=284;x+=12)rb.push(Pb(`M${x} 135Q${x+9} 152 ${x+3} ${r1(172-Math.abs(x-220)*.12)}`,1.8));
+  const tail=[];for(let i=0;i<9;i++)tail.push([44+Math.abs(i-4)*1.5,86+i*11.5]);
+  const fins=[...fan(92,130,tail)];
+  for(let x=195;x<=255;x+=10)fins.push(Lb(x,97,x-14,62+(x-195)*.4,1.4,false));
+  for(let x=140;x<=172;x+=8)fins.push(Lb(x,163,x-12,188,1.4,false));
+  return `<path class="sil" d="M368 130C352 94 300 80 230 85C170 88 120 105 92 122L40 82L54 130L40 180L92 138C120 158 170 176 230 178C300 180 352 166 368 130Z"/>
+   <path class="sil" d="M195 97L181 62L241 86L255 96Z"/><path class="sil" d="M140 163L128 188L160 190L172 165Z"/><path class="sil" d="M294 152L262 176L279 190Z"/>`+
+   G('flosse',...fins)+G('wirbel',...v)+G('rippen',...rb)+
+   G('hinten',Lb(240,160,226,170,2.5),...fan(226,170,[[204,190],[209,195],[216,197],[223,196]]))+
+   G('vorn',Pb('M298 108C292 125 292 145 297 160',3),...fan(294,152,[[262,176],[266,182],[272,186],[279,188]]))+
+   G('schaedel',Sb(`<path class="s" d="M300 104C326 94 352 108 364 130C352 152 326 162 300 156C296 140 296 120 300 104Z"/><circle class="hole" cx="336" cy="122" r="8"/><path class="detail" d="M310 106C320 120 320 142 308 154M352 140L362 132"/>`));
+ }},
+frosch:{name:'Frosch',ex:'Grasfrosch',cls:'amphibien',
+ info:{schaedel:'Breiter, flacher Schädel mit großen Augenhöhlen.',
+   wirbel:'Nur etwa 9 Wirbel und ein langer Steißstab. Die kurze, steife Wirbelsäule macht den Körper stabil für Sprünge.',
+   rippen:'Frösche haben keine echten Rippen. Sie atmen, indem sie Luft mit dem Mundboden in die Lunge pumpen, und zusätzlich über die feuchte Haut.',
+   vorn:'Kurze Vorderbeine mit vier Fingern. Sie fangen die Landung ab.',
+   hinten:'Sehr lange Hinterbeine mit verlängertem Fuß. Sie sind zum Springen und Schwimmen gebaut, zwischen den Zehen liegen Schwimmhäute.',
+   flosse:'Ein erwachsener Frosch hat keine Flossen. Die Kaulquappe hat aber einen Ruderschwanz mit Flossensaum.'},
+ labels:[{p:'schaedel',t:'Schädel',ax:322,ay:126,lx:405,ly:70,a:'end'},{p:'wirbel',t:'Wirbelsäule',ax:236,ay:118,lx:240,ly:50,a:'middle'},
+   {p:'wirbel',t:'Steißstab',ax:170,ay:132,lx:140,ly:80,a:'middle'},{p:'hinten',t:'Becken',ax:182,ay:132,lx:95,ly:122,a:'end'},
+   {p:'hinten',t:'Hinterbein',ax:136,ay:188,lx:90,ly:244,a:'middle'},{p:'vorn',t:'Vorderbein',ax:281,ay:190,lx:330,ly:246,a:'middle'},
+   {p:'vorn',t:'Schultergürtel',ax:259,ay:134,lx:410,ly:168,a:'end'}],
+ draw(){
+  const v=[];for(let i=0;i<8;i++)v.push(vr(262-i*9,119,8,8));v.push(Lb(195,122,150,140,4));
+  return `<path class="sil" d="M354 122C342 98 300 94 262 102C220 110 178 116 150 136C138 150 150 168 176 170C212 172 252 160 286 150C316 142 346 136 354 122Z"/><line class="ground" x1="20" y1="216" x2="400" y2="216"/>`+
+   G('wirbel',...v)+G('rippen')+
+   G('hinten',Lb(205,122,152,146,3.5),Lb(152,146,198,172,6),Lb(198,172,130,190,5.5),Lb(130,190,168,204,4),...fan(168,204,[[214,211],[212,206],[208,214]],2))+
+   G('vorn',Lb(262,118,256,146,4),Lb(256,146,272,178,4.5),Lb(272,178,290,204,4),...fan(290,204,[[304,212],[300,214],[296,214]],1.8))+
+   G('schaedel',Sb(`<path class="s" d="M268 108C300 98 336 106 354 122C338 132 300 136 270 132C264 124 264 114 268 108Z"/><circle class="hole" cx="306" cy="113" r="9"/><path class="detail" d="M300 130L350 123"/>`));
+ }},
+eidechse:{name:'Eidechse',ex:'Zauneidechse',cls:'reptilien',
+ info:{schaedel:'Schädel mit vielen kleinen, spitzen Zähnen.',
+   wirbel:'Lange Wirbelsäule mit vielen Schwanzwirbeln. Bei Gefahr kann die Eidechse ihren Schwanz abwerfen. Er wächst teilweise wieder nach.',
+   rippen:'Viele Rippen am Rumpf bilden einen Brustkorb. Eidechsen atmen mit Lungen.',
+   vorn:'Die Beine stehen seitlich vom Körper ab. Der Bauch ist dicht über dem Boden.',
+   hinten:'Fünf Zehen mit Krallen. Auch die Hinterbeine stehen seitlich ab.',
+   flosse:'Reptilien haben keine Flossen. Bei Meeresschildkröten sind die Beine aber zu flossenartigen Paddeln umgebaut.'},
+ labels:[{p:'schaedel',t:'Schädel',ax:356,ay:130,lx:405,ly:80,a:'end'},{p:'wirbel',t:'Wirbelsäule',ax:262,ay:124,lx:262,ly:60,a:'middle'},
+   {p:'wirbel',t:'Schwanzwirbel',ax:90,ay:142,lx:90,ly:96,a:'middle'},{p:'hinten',t:'Becken',ax:202,ay:130,lx:182,ly:60,a:'middle'},
+   {p:'rippen',t:'Rippen',ax:246,ay:148,lx:250,ly:234,a:'middle'},{p:'vorn',t:'Vorderbein',ax:302,ay:160,lx:345,ly:234,a:'middle'},
+   {p:'hinten',t:'Hinterbein',ax:186,ay:160,lx:160,ly:234,a:'middle'}],
+ draw(){
+  const v=[];for(let x=322;x>=196;x-=9)v.push(vr(x,125,7,7));
+  for(let i=0;i<20;i++){const u=i/19;v.push(vr(lerp(190,26,u),lerp(128,151,u),lerp(6.5,2.5,u),lerp(6.5,2.5,u)));}
+  const rb=[];for(let x=210;x<=318;x+=12)rb.push(Pb(`M${x} 130Q${x+8} 142 ${x+2} 152`,1.8));
+  return `<path class="sil" d="M384 126C372 114 350 112 330 118C300 116 240 116 200 122C160 126 110 136 18 152C110 144 160 142 200 142C240 148 300 148 330 136C350 140 372 138 384 126Z"/><line class="ground" x1="10" y1="184" x2="410" y2="184"/>`+
+   G('wirbel',...v)+G('rippen',...rb)+
+   G('hinten',Lb(206,126,196,136,4),Lb(198,134,180,156,5),Lb(180,156,192,176,4),...fan(192,176,[[208,181],[205,183],[201,183],[197,183]],1.5))+
+   G('vorn',Lb(312,124,308,134,3.5),Lb(308,134,296,156,4.5),Lb(296,156,308,176,3.5),...fan(308,176,[[322,181],[320,183],[316,183],[312,183]],1.5))+
+   G('schaedel',Sb(`<path class="s" d="M328 118C346 110 370 114 384 126C370 136 346 140 328 134C324 128 324 123 328 118Z"/><circle class="hole" cx="352" cy="123" r="5"/><path class="detail" d="M340 132L378 127"/>`));
+ }},
+vogel:{name:'Vogel',ex:'Taube',cls:'voegel',
+ info:{schaedel:'Leichter Schädel mit einem zahnlosen Hornschnabel.',
+   wirbel:'Ein langer, sehr beweglicher Hals. Die Rückenwirbel sind miteinander verwachsen. Das macht den Rumpf steif und stabil für den Flug.',
+   rippen:'Das Brustbein hat einen großen Kiel. Daran setzen die kräftigen Flugmuskeln an.',
+   vorn:'Die Flügel sind umgebaute Vordergliedmaßen: Oberarm, Unterarm mit Elle und Speiche und eine verkürzte Hand. Die Knochen sind hohl und mit Luft gefüllt. Das macht sie leicht.',
+   hinten:'Vögel laufen auf den Zehen. Der lange „Lauf“ besteht aus verwachsenen Fußknochen.',
+   flosse:'Vögel haben keine Flossen. Pinguine benutzen ihre Flügel aber wie Flossen zum Schwimmen.'},
+ labels:[{p:'schaedel',t:'Schädel mit Schnabel',ax:322,ay:86,lx:410,ly:40,a:'end'},{p:'wirbel',t:'Halswirbel',ax:292,ay:108,lx:410,ly:132,a:'end'},
+   {p:'vorn',t:'Flügel',ax:180,ay:55,lx:120,ly:20,a:'middle'},{p:'wirbel',t:'Wirbelsäule',ax:222,ay:127,lx:56,ly:104,a:'middle'},
+   {p:'rippen',t:'Brustbein mit Kiel',ax:228,ay:180,lx:266,ly:210,a:'start'},{p:'hinten',t:'Bein',ax:212,ay:190,lx:160,ly:206,a:'end'},
+   {p:'hinten',t:'Becken',ax:196,ay:134,lx:110,ly:160,a:'end'}],
+ draw(){
+  const v=[];for(let i=0;i<10;i++){const u=i/9,x=(1-u)*(1-u)*306+2*(1-u)*u*300+u*u*262,y=(1-u)*(1-u)*96+2*(1-u)*u*124+u*u*118;v.push(Cb(x,y,3.2));}
+  v.push(Lb(262,118,182,138,6,false),Lb(182,138,160,134,4));
+  const rb=[];for(let x=250;x>=202;x-=12){const y0=120+(262-x)*.25;rb.push(Pb(`M${x} ${r1(y0)}Q${x+6} ${r1(y0+20)} ${x-4} 160`,1.8));}
+  return `<path class="sil" d="M302 92C292 110 270 118 250 118C215 118 180 128 160 136L140 150L170 150C200 168 240 170 262 150C280 135 296 116 305 98Z"/><path class="sil" d="M252 112L232 68L170 46L116 34L98 44L126 62L162 80L202 102Z"/><line class="ground" x1="40" y1="234" x2="380" y2="234"/>`+
+   G('wirbel',...v)+G('rippen',...rb,Sb(`<path class="s" d="M262 150C258 176 236 190 204 180C220 176 236 168 246 152Z"/>`))+
+   G('hinten',Lb(222,126,178,140,5),Lb(212,134,226,166,5.5),Lb(226,166,204,202,5),Lb(204,202,214,228,4),Lb(214,228,244,232,2.2),Lb(214,228,236,234,2.2),Lb(214,228,194,232,2.2))+
+   G('vorn',Lb(258,118,262,150,4),Lb(256,116,232,72,6),Lb(232,72,172,50,3.5),Lb(230,77,174,55,2.5),Lb(172,50,120,38,3.5),Lb(172,50,150,40,2))+
+   G('schaedel',Sb(`<path class="s" d="M300 80C300 64 316 58 328 64C336 68 338 76 336 82L372 90L336 95C330 100 312 100 304 94C300 90 300 85 300 80Z"/><circle class="hole" cx="318" cy="76" r="6"/>`));
+ }},
+hund:{name:'Säugetier',ex:'Hund',cls:'saeuger',
+ info:{schaedel:'Schädel mit einem Gebiss aus verschiedenen Zahnarten: Schneide-, Eck- und Backenzähne.',
+   wirbel:'Fast alle Säugetiere haben genau 7 Halswirbel, auch die Giraffe mit ihrem langen Hals.',
+   rippen:'Der Brustkorb schützt Herz und Lunge. Darunter liegt das Zwerchfell, ein wichtiger Atemmuskel.',
+   vorn:'Die Beine stehen senkrecht unter dem Körper und tragen ihn gut. So können Säugetiere ausdauernd laufen.',
+   hinten:'Der Hund ist ein Zehengänger: Die Ferse ist hochgestellt, er läuft nur auf den Zehen.',
+   flosse:'Landsäugetiere haben keine Flossen. Bei Walen und Delfinen sind die Vorderbeine zu Flossen umgebaut.'},
+ labels:[{p:'schaedel',t:'Schädel',ax:332,ay:76,lx:405,ly:30,a:'end'},{p:'wirbel',t:'Wirbelsäule',ax:210,ay:100,lx:214,ly:40,a:'middle'},
+   {p:'wirbel',t:'Schwanzwirbel',ax:96,ay:122,lx:70,ly:80,a:'middle'},{p:'hinten',t:'Becken',ax:146,ay:110,lx:150,ly:62,a:'middle'},
+   {p:'rippen',t:'Brustkorb',ax:232,ay:138,lx:218,ly:244,a:'middle'},{p:'vorn',t:'Vorderbein',ax:276,ay:180,lx:330,ly:244,a:'middle'},
+   {p:'hinten',t:'Hinterbein',ax:152,ay:166,lx:110,ly:244,a:'middle'},{p:'vorn',t:'Schulterblatt',ax:270,ay:112,lx:306,ly:152,a:'start'}],
+ draw(){
+  const v=[];for(let i=0;i<5;i++)v.push(vr(lerp(310,286,i/4),lerp(80,98,i/4),7,7));
+  for(let x=280;x>=134;x-=9)v.push(vr(x,98+Math.pow((x-210)/80,2)*4,7,8));
+  for(let i=0;i<9;i++){const u=i/8;v.push(Cb(lerp(128,72,u),lerp(106,134,u),lerp(3.4,1.6,u)));}
+  const rb=[];for(let x=194;x<=272;x+=11)rb.push(Pb(`M${x} 106Q${x+10} 128 ${x+2} ${r1(150-(x-194)*.15)}`,1.8));
+  return `<path class="sil" d="M376 72C360 54 330 46 314 62C300 76 290 92 270 96C230 96 170 96 140 100C120 102 100 110 70 134L74 138C100 120 122 114 140 118C150 140 150 175 146 210L160 210C164 180 166 150 168 132C200 136 240 136 262 128C268 150 270 180 266 210L282 210C284 180 284 150 288 120C300 100 320 90 340 90L380 86C390 82 386 76 376 72Z"/><line class="ground" x1="40" y1="214" x2="390" y2="214"/>`+
+   G('wirbel',...v)+G('rippen',...rb)+
+   G('hinten',Lb(156,100,136,120,5),Lb(144,114,162,150,6),Lb(162,150,140,184,5),Lb(140,184,148,206,4),Lb(148,206,162,210,3.5))+
+   G('vorn',Sb(`<path class="s" d="M262 98L282 100L270 132Z"/>`),Lb(270,130,280,160,5.5),Lb(280,160,268,202,4.5),Lb(268,202,284,210,3.5))+
+   G('schaedel',Sb(`<path class="s" d="M310 70C312 56 330 50 344 56L384 74C388 80 384 86 376 86L346 88C334 92 316 88 310 78Z"/><path class="s" d="M346 88L380 88C376 94 360 96 340 94Z"/><circle class="hole" cx="334" cy="66" r="5"/>`));
+ }}
+};
+const A_ORDER=['fisch','frosch','eidechse','vogel','hund'];
+const CLS_OF={fisch:'Fische',frosch:'Amphibien',eidechse:'Reptilien',vogel:'Vögel',hund:'Säugetiere'};
+
+let curAnimal='fisch',curPart=null,colorOn=true;
+function animalSvg(id,labels){
+  const A=ANIMALS[id];
+  const labs=labels?A.labels.map(l=>{const tx=l.lx,ty=l.ly,dx=l.a==='end'?5:l.a==='start'?-5:0,dy=l.a==='middle'?(ty<l.ay?4:-14):-5;
+    return `<g class="lab" data-p="${l.p}"><line x1="${tx+dx}" y1="${ty+dy}" x2="${l.ax}" y2="${l.ay}"/><circle cx="${l.ax}" cy="${l.ay}" r="2.2"/><text x="${tx}" y="${ty}" text-anchor="${l.a}">${l.t}</text></g>`;}).join(''):'';
+  return `<svg viewBox="0 0 420 260" class="${colorOn?'colored':''}" role="img" aria-label="Skelett ${A.name}">${A.draw()}${labs}</svg>`;
+}
+function renderBau(){
+  document.querySelectorAll('#animalChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.a===curAnimal));
+  document.querySelectorAll('#partChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===curPart));
+  const v=$('#bauView');
+  if(curAnimal==='alle'){
+    v.innerHTML=`<div class="allgrid">${A_ORDER.map(id=>`<figure class="lightbox"><figcaption>${CLS_OF[id]}: ${ANIMALS[id].ex}</figcaption>${animalSvg(id,false)}</figure>`).join('')}</div>`+
+      `<div class="info" style="position:static;margin-top:16px" id="bauInfo"></div>`;
+  }else{
+    v.innerHTML=`<div class="wrap2"><div class="lightbox">${animalSvg(curAnimal,true)}</div><aside class="info" id="bauInfo" aria-live="polite"></aside></div>`;
+  }
+  applyFocus();renderBauInfo();
+}
+function applyFocus(){
+  document.querySelectorAll('#bauView svg').forEach(svg=>{
+    svg.classList.toggle('focus',!!curPart);
+    svg.querySelectorAll('.part').forEach(g=>g.classList.toggle('on',g.dataset.p===curPart));
+    svg.querySelectorAll('.lab').forEach(g=>g.classList.toggle('sel',g.dataset.p===curPart));
+  });
+}
+function renderBauInfo(){
+  const box=$('#bauInfo');if(!box)return;
+  if(curAnimal==='alle'){
+    box.innerHTML=curPart?`<div class="kicker" style="--c:var(--c-${curPart})"><i></i>Vergleich</div><h2>${PARTS[curPart].name}</h2><p>${PARTS[curPart].gen}</p>`+
+      A_ORDER.map(id=>`<p><b>${CLS_OF[id]}:</b> ${ANIMALS[id].info[curPart]}</p>`).join(''):
+      `<h2>Ein Bauplan für alle</h2><p>Wähle oben ein Körperteil. Dann siehst du, wie es bei allen fünf Klassen aussieht.</p>`;
+    return;
+  }
+  const A=ANIMALS[curAnimal];
+  box.innerHTML=`<div class="kicker" style="--c:var(--${A.cls})"><i></i>${CLS_OF[curAnimal]}</div><h2>${A.name} (${A.ex})</h2>`+
+    (curPart?`<h3 style="font-size:20px;margin:10px 0 6px;color:var(--c-${curPart})">${PARTS[curPart].name}</h3><p>${A.info[curPart]}</p><p class="small">${PARTS[curPart].gen}</p>`:
+    `<p>Tippe auf ein Körperteil im Bild, auf eine Beschriftung oder auf einen der farbigen Knöpfe.</p><p class="small">Mit „Alle vergleichen“ siehst du die fünf Skelette nebeneinander.</p>`);
+}
+$('#animalChips').innerHTML=A_ORDER.map(id=>`<button class="chip big" data-a="${id}" style="--c:var(--${ANIMALS[id].cls})"><i></i>${ANIMALS[id].name}</button>`).join('')+`<button class="chip big" data-a="alle">Alle vergleichen</button>`;
+$('#partChips').innerHTML=PART_ORDER.map(p=>`<button class="chip" data-p="${p}" style="--c:var(--c-${p})"><i></i>${PARTS[p].name}</button>`).join('');
+$('#animalChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curAnimal=b.dataset.a;renderBau();});
+$('#partChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curPart=curPart===b.dataset.p?null:b.dataset.p;
+  document.querySelectorAll('#partChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===curPart));applyFocus();renderBauInfo();});
+$('#bauView').addEventListener('click',e=>{const g=e.target.closest('[data-p]');if(!g)return;curPart=g.dataset.p;
+  document.querySelectorAll('#partChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===curPart));applyFocus();renderBauInfo();});
+$('#colorOn').addEventListener('change',e=>{colorOn=e.target.checked;renderBau();});
+
+/* ---------- Classes ---------- */
+const CLASSES={
+ fische:{name:'Fische',emoji:'🐟',rows:{haut:'Schuppen mit Schleimschicht',atmung:'Kiemen',temp:'wechselwarm',befr:'meist äußere Befruchtung im Wasser',nach:'legen Eier (Laich) ins Wasser',leben:'im Wasser',bew:'Schwimmen mit Flossen'},
+   ex:'Forelle, Hering, Karpfen, Hai, Seepferdchen',extra:'Die Schwimmblase ist mit Gas gefüllt. Damit schwebt der Fisch im Wasser, ohne zu sinken. Mit dem Seitenlinienorgan spürt er Wasserbewegungen.'},
+ amphibien:{name:'Amphibien',alt:'Lurche',emoji:'🐸',rows:{haut:'nackte, feuchte Haut mit Schleimdrüsen',atmung:'Larven: Kiemen. Erwachsene: Lunge und Haut',temp:'wechselwarm',befr:'meist äußere Befruchtung im Wasser',nach:'Laich ohne feste Schale im Wasser',leben:'Larven im Wasser, Erwachsene an Land und im Wasser',bew:'Springen, Schwimmen, Laufen'},
+   ex:'Grasfrosch, Erdkröte, Feuersalamander, Bergmolch',extra:'Amphibien machen eine Metamorphose durch: Laich, Kaulquappe mit Kiemen, Kaulquappe mit Beinen, Jungfrosch, Frosch. Amphibien heißt „doppellebig“, weil sie im Wasser und an Land leben.'},
+ reptilien:{name:'Reptilien',alt:'Kriechtiere',emoji:'🦎',rows:{haut:'trockene Haut mit Hornschuppen oder Hornplatten',atmung:'Lunge',temp:'wechselwarm',befr:'innere Befruchtung',nach:'Eier mit ledriger oder kalkiger Schale an Land; manche bringen lebende Junge zur Welt',leben:'vor allem an Land',bew:'Kriechen, Laufen, Schlängeln'},
+   ex:'Zauneidechse, Ringelnatter, Blindschleiche, Schildkröte, Krokodil',extra:'Die Hornschuppen wachsen nicht mit, deshalb häuten sich Reptilien regelmäßig. Ihre Eier brauchen kein Wasser. So konnten Reptilien als erste Wirbeltiere ganz an Land leben.'},
+ voegel:{name:'Vögel',emoji:'🐦',rows:{haut:'Federn; an den Beinen Hornschuppen',atmung:'Lunge mit Luftsäcken',temp:'gleichwarm',befr:'innere Befruchtung',nach:'Eier mit Kalkschale, die bebrütet werden; Brutpflege',leben:'an Land, in der Luft, im Wasser',bew:'Fliegen, Laufen, Schwimmen'},
+   ex:'Amsel, Taube, Eisvogel, Pinguin, Strauß',extra:'Nesthocker schlüpfen nackt und blind und werden im Nest gefüttert, zum Beispiel die Amsel. Nestflüchter haben schon Daunen und laufen bald mit, zum Beispiel Huhn und Ente.'},
+ saeuger:{name:'Säugetiere',emoji:'🐕',rows:{haut:'Haare (Fell)',atmung:'Lunge',temp:'gleichwarm',befr:'innere Befruchtung',nach:'meist lebendgebärend; die Jungen werden mit Milch gesäugt',leben:'an Land, im Wasser, in der Luft',bew:'Laufen, Springen, Schwimmen, Fliegen'},
+   ex:'Hund, Mensch, Maus, Wal, Fledermaus',extra:'Das Säugen mit Milch aus Milchdrüsen gibt den Säugetieren ihren Namen. Schnabeltier und Ameisenigel sind Ausnahmen: Sie legen Eier.'}
+};
+const C_ORDER=['fische','amphibien','reptilien','voegel','saeuger'];
+const ROWS=[['haut','Körperbedeckung'],['atmung','Atmung'],['temp','Körpertemperatur'],['befr','Befruchtung'],['nach','Nachwuchs'],['leben','Lebensraum'],['bew','Fortbewegung']];
+let curClass='fische';
+function renderClass(){
+  const C=CLASSES[curClass];
+  document.querySelectorAll('#classChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.c===curClass));
+  $('#classCard').innerHTML=`<article class="classcard" style="--c:var(--${curClass})"><h2>${C.emoji} ${C.name}${C.alt?` <small>(${C.alt})</small>`:''}</h2>
+    <dl class="feat">${ROWS.map(([k,l])=>`<dt>${l}</dt><dd>${C.rows[k]}</dd>`).join('')}<dt>Beispiele</dt><dd>${C.ex}</dd></dl><p style="margin:0">${C.extra}</p></article>`;
+  document.querySelectorAll('#cmp td').forEach(td=>td.classList.toggle('hi',td.dataset.c===curClass));
+}
+$('#classChips').innerHTML=C_ORDER.map(c=>`<button class="chip big" data-c="${c}" style="--c:var(--${c})"><i></i>${CLASSES[c].name}</button>`).join('');
+$('#classChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;curClass=b.dataset.c;renderClass();});
+$('#cmp').innerHTML=`<thead><tr><th></th>${C_ORDER.map(c=>`<th style="--c:var(--${c})">${CLASSES[c].emoji} ${CLASSES[c].name}</th>`).join('')}</tr></thead><tbody>`+
+  ROWS.map(([k,l])=>`<tr><th>${l}</th>${C_ORDER.map(c=>`<td data-c="${c}">${CLASSES[c].rows[k]}</td>`).join('')}</tr>`).join('')+`</tbody>`;
+
+/* ---------- Motion animations ---------- */
+const rot=(p,deg)=>{const c=Math.cos(deg*D),s=Math.sin(deg*D);return[p[0]*c-p[1]*s,p[0]*s+p[1]*c];};
+const pstr=pts=>pts.map(p=>`${r1(p[0])} ${r1(p[1])}`).join('L');
+function bodyPoly(P,H){
+  const N=P.length-1,nrm=i=>{const a=P[Math.max(0,i-1)],b=P[Math.min(N,i+1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;return[-ty/l,tx/l];};
+  const L=[],R=[],NR=[];for(let i=0;i<=N;i++){const n=nrm(i);NR.push(n);L.push([P[i][0]+n[0]*H[i],P[i][1]+n[1]*H[i]]);R.push([P[i][0]-n[0]*H[i],P[i][1]-n[1]*H[i]]);}
+  return {d:'M'+pstr(L)+'L'+pstr(R.reverse())+'Z',NR};
+}
+const MOVES={
+ fische:{name:'Fische schwimmen',period:1.6,
+  text:'Die Rumpfmuskeln ziehen sich abwechselnd links und rechts zusammen. Die biegsame Wirbelsäule schlängelt, und die Schwanzflosse drückt das Wasser nach hinten. Die anderen Flossen steuern und bremsen.',
+  draw(t){const N=26,P=[],H=[];
+    for(let i=0;i<=N;i++){const d=i/N,amp=1.5+13*d*d;P.push([172-d*128,70+amp*Math.sin(2*Math.PI*t-2*Math.PI*1.1*d)]);H.push(13*Math.pow(Math.sin(Math.PI*(.12+.85*d)),.8)*(1-.55*d));}
+    const {d,NR}=bodyPoly(P,H);const a=P[N-1],b=P[N],tl=Math.hypot(b[0]-a[0],b[1]-a[1]),tb=[(b[0]-a[0])/tl,(b[1]-a[1])/tl],n=NR[N];
+    const fin=[b,[b[0]+tb[0]*16+n[0]*14,b[1]+tb[1]*16+n[1]*14],[b[0]+tb[0]*9,b[1]+tb[1]*9],[b[0]+tb[0]*16-n[0]*14,b[1]+tb[1]*16-n[1]*14]];
+    const pf=i=>{const nn=NR[i];return [1,-1].map(s=>{const base=[P[i][0]+nn[0]*H[i]*s,P[i][1]+nn[1]*H[i]*s];return `<path d="M${pstr([base,[base[0]+nn[0]*9*s-6,base[1]+nn[1]*9*s]])}" stroke="var(--fische)" stroke-width="3" stroke-linecap="round"/>`;}).join('');};
+    return `<text class="cap" x="8" y="16">Blick von oben</text>${pf(7)}<path d="M${pstr(fin)}Z" fill="var(--fische)" fill-opacity=".45" stroke="var(--fische)"/><path d="${d}" fill="var(--fische)" fill-opacity=".28" stroke="var(--fische)" stroke-width="1.5"/><path class="spine" d="M${pstr(P.slice(2))}"/>`+
+      [1,-1].map(s=>`<circle cx="${r1(P[1][0]+NR[1][0]*5*s)}" cy="${r1(P[1][1]+NR[1][1]*5*s)}" r="2.2" fill="var(--ink)"/>`).join('');}},
+ amphibien:{name:'Frösche springen',period:1.8,
+  text:'Die langen, kräftigen Hinterbeine sind gefaltet wie eine gespannte Feder. Beim Sprung werden sie blitzschnell gestreckt. Die kurzen Vorderbeine fangen die Landung ab.',
+  draw(t){const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),gy=118;let e=0,h=0,u=null;
+    if(t>=.25&&t<.4)e=ease((t-.25)/.15);else if(t>=.4&&t<.8){u=(t-.4)/.4;e=1-ease(u);h=34*Math.sin(Math.PI*u);}
+    const cr=[25,160,25,0],ex=[150,158,165,172],len=[20,20,12,13];
+    const leg=(e,hip)=>{let p=hip;const pts=[hip];for(let k=0;k<4;k++){const a=lerp(cr[k],ex[k],e)*D;p=[p[0]+len[k]*Math.cos(a),p[1]+len[k]*Math.sin(a)];pts.push(p);}return pts;};
+    const yG=e=>gy-leg(e,[80,4])[4][1];
+    const cy=u!==null?lerp(yG(1),yG(0),u)-h:yG(e);
+    const L=leg(e,[80,cy+4]);const fe=Math.min(gy,cy+24);
+    return `<line class="ground" x1="10" y1="${gy}" x2="190" y2="${gy}"/>`+B(Lb(112,cy+8,118,fe,3))+
+      `<ellipse cx="100" cy="${r1(cy)}" rx="26" ry="12" fill="var(--amphibien)" fill-opacity=".35" stroke="var(--amphibien)" stroke-width="1.5"/><circle cx="121" cy="${r1(cy-3)}" r="11" fill="var(--amphibien)" fill-opacity=".35" stroke="var(--amphibien)" stroke-width="1.5"/><circle cx="124" cy="${r1(cy-12)}" r="4.5" fill="var(--surface)" stroke="var(--amphibien)"/><circle cx="125" cy="${r1(cy-12)}" r="2" fill="var(--ink)"/>`+
+      B(Lb(L[0][0],L[0][1],L[1][0],L[1][1],5),Lb(L[1][0],L[1][1],L[2][0],L[2][1],4.5),Lb(L[2][0],L[2][1],L[3][0],L[3][1],3.5),Lb(L[3][0],L[3][1],L[4][0],L[4][1],2.5));}},
+ reptilien:{name:'Reptilien kriechen',period:1.6,
+  text:'Die Beine stehen seitlich vom Körper ab, der Bauch ist dicht über dem Boden. Beim Laufen schlängelt die Wirbelsäule hin und her. Dadurch werden die Schritte länger.',
+  draw(t){const N=30,P=[],H=[],c=Math.sin(2*Math.PI*t);
+    for(let i=0;i<=N;i++){const d=i/N;P.push([178-d*165,70+10*c*Math.sin(2*Math.PI*d*.95)]);H.push(d<.08?4+d/.08*3:d<.55?7:7*(1-(d-.55)/.45)+.6);}
+    const {d}=bodyPoly(P,H);let legs='';
+    for(const [i,front] of [[6,1],[16,0]])for(const s of [-1,1]){
+      const sign=front?s:-s,phi=35*Math.cos(2*Math.PI*t)*sign,b=[P[i][0],P[i][1]+s*H[i]];
+      const k=[b[0]+Math.sin(phi*D)*14,b[1]+s*Math.cos(phi*D)*14],f=[k[0]+Math.sin((phi-55)*D)*10,k[1]+s*Math.cos((phi-55)*D)*10];
+      legs+=B(Lb(...b,...k,3),Lb(...k,...f,2.5));}
+    return `<text class="cap" x="8" y="16">Blick von oben</text>${legs}<path d="${d}" fill="var(--reptilien)" fill-opacity=".3" stroke="var(--reptilien)" stroke-width="1.5"/><path class="spine" d="M${pstr(P.slice(2))}"/><circle cx="${r1(P[1][0])}" cy="${r1(P[1][1]-4)}" r="1.8" fill="var(--ink)"/><circle cx="${r1(P[1][0])}" cy="${r1(P[1][1]+4)}" r="1.8" fill="var(--ink)"/>`;}},
+ voegel:{name:'Vögel fliegen',period:1.2,
+  text:'Große Flugmuskeln am Kiel des Brustbeins ziehen die Flügel kräftig nach unten (Abschlag). Das trägt den Vogel und treibt ihn vorwärts. Beim Aufschlag werden die Flügel wieder gehoben.',
+  draw(t){const a=35*Math.sin(2*Math.PI*t),down=Math.cos(2*Math.PI*t)<0;
+    const W=[[0,-4],[26,-9],[56,-8],[80,0],[60,9],[30,11],[0,6]],bones=[[0,0],[26,-2],[50,-1],[74,0]];
+    const wing=side=>{const S=[100+12*side,74],tr=p=>{const q=rot([p[0]*side,p[1]],side*-a);return[S[0]+q[0],S[1]+q[1]];};
+      return `<path d="M${pstr(W.map(tr))}Z" fill="var(--voegel)" fill-opacity=".3" stroke="var(--voegel)" stroke-width="1.5"/><path class="spine" d="M${pstr(bones.map(tr))}"/>`;};
+    return `<text class="cap" x="8" y="16">Blick von vorne</text>${wing(1)}${wing(-1)}<ellipse cx="100" cy="84" rx="15" ry="24" fill="var(--voegel)" fill-opacity=".35" stroke="var(--voegel)" stroke-width="1.5"/><circle cx="100" cy="54" r="10" fill="var(--voegel)" fill-opacity=".35" stroke="var(--voegel)" stroke-width="1.5"/><path d="M96 58L100 66L104 58Z" fill="var(--reptilien)"/><circle cx="96" cy="51" r="1.8" fill="var(--ink)"/><circle cx="104" cy="51" r="1.8" fill="var(--ink)"/><path d="M95 106V118M105 106V118" stroke="var(--bone-o)" stroke-width="2"/><text x="100" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${down?'Abschlag':'Aufschlag'}</text>`;}},
+ saeuger:{name:'Säugetiere laufen',period:1.1,
+  text:'Die Beine stehen senkrecht unter dem Körper. So trägt das Skelett das Gewicht gut, und das Tier kann ausdauernd laufen. Beim Traben bewegen sich immer zwei schräg gegenüberliegende Beine gleichzeitig.',
+  draw(t){const T=2*Math.PI*t,gy=118;
+    const legs=[{x:132,ph:Math.PI,fr:1,far:1},{x:66,ph:0,fr:0,far:1},{x:132,ph:0,fr:1,far:0},{x:66,ph:Math.PI,fr:0,far:0}];
+    const v=a=>[Math.sin(a*D),Math.cos(a*D)];
+    const pts=legs.map(L=>{const sw=Math.sin(T+L.ph),lift=Math.max(0,Math.cos(T+L.ph));
+      const a1=L.fr?22*sw:22*sw+12,a2=L.fr?a1-35*lift:a1-30-20*lift,b=[L.x,68];
+      const k=[b[0]+v(a1)[0]*24,b[1]+v(a1)[1]*24],p=[k[0]+v(a2)[0]*24,k[1]+v(a2)[1]*24];return {b,k,p,far:L.far};});
+    const dy=gy-3-Math.max(...pts.map(q=>q.p[1]));
+    const legSvg=q=>B(Lb(q.b[0],q.b[1]+dy,q.k[0],q.k[1]+dy,5),Lb(q.k[0],q.k[1]+dy,q.p[0],q.p[1]+dy,4),Lb(q.p[0],q.p[1]+dy,q.p[0]+7,q.p[1]+dy+1,3));
+    return `<line class="ground" x1="10" y1="${gy}" x2="190" y2="${gy}"/><g opacity=".4">${pts.filter(q=>q.far).map(legSvg).join('')}</g>`+
+      `<ellipse cx="100" cy="${r1(62+dy)}" rx="46" ry="15" fill="var(--saeuger)" fill-opacity=".3" stroke="var(--saeuger)" stroke-width="1.5"/><path d="M56 ${r1(56+dy)}Q40 ${r1(44+dy)} 32 ${r1(48+dy)}" fill="none" stroke="var(--saeuger)" stroke-width="4" stroke-linecap="round"/>`+
+      `<path d="M138 ${r1(56+dy)}L150 ${r1(42+dy)}" stroke="var(--saeuger)" stroke-width="10" stroke-linecap="round"/><circle cx="154" cy="${r1(40+dy)}" r="10" fill="var(--saeuger)" fill-opacity=".35" stroke="var(--saeuger)" stroke-width="1.5"/><ellipse cx="167" cy="${r1(44+dy)}" rx="10" ry="5.5" fill="var(--saeuger)" fill-opacity=".35" stroke="var(--saeuger)"/><circle cx="176" cy="${r1(42+dy)}" r="2" fill="var(--ink)"/><path d="M148 ${r1(34+dy)}L146 ${r1(24+dy)}L154 ${r1(31+dy)}Z" fill="var(--saeuger)" fill-opacity=".5"/><circle cx="157" cy="${r1(37+dy)}" r="1.8" fill="var(--ink)"/>`+
+      pts.filter(q=>!q.far).map(legSvg).join('');}}
+};
+const cardState={};
+$('#cards').innerHTML=C_ORDER.map(c=>{const M=MOVES[c];return `<article class="card" style="--c:var(--${c})"><h3>${M.name}</h3>
+  <div class="stage"><svg viewBox="0 0 200 140" id="st-${c}" role="img" aria-label="Animation: ${M.name}"></svg></div><p>${M.text}</p>
+  <div class="ctrl"><button class="play" data-c="${c}" aria-label="Animation starten oder anhalten">${reduce?'▶':'❚❚'}</button><input type="range" min="0" max="1000" value="0" data-c="${c}" aria-label="Bewegung ${M.name}"></div></article>`;}).join('');
+C_ORDER.forEach(c=>{cardState[c]={t:0,playing:!reduce};$('#st-'+c).innerHTML=MOVES[c].draw(0);});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const s=cardState[b.dataset.c];s.playing=!s.playing;b.textContent=s.playing?'❚❚':'▶';});
+$('#cards').addEventListener('input',e=>{const r=e.target;if(r.type!=='range')return;const c=r.dataset.c,s=cardState[c];s.playing=false;
+  document.querySelector(`.play[data-c="${c}"]`).textContent='▶';s.t=r.value/1000;$('#st-'+c).innerHTML=MOVES[c].draw(s.t);});
+
+/* ---------- Quiz ---------- */
+const QUIZ=[
+ {n:'Wal',e:'🐋',c:'saeuger',x:'Wale atmen mit Lungen, sind gleichwarm und säugen ihre Jungen. Sie sehen nur aus wie Fische.'},
+ {n:'Pinguin',e:'🐧',c:'voegel',x:'Pinguine haben Federn und legen Eier mit Kalkschale. Ihre Flügel sind zu Flossen umgebaut.'},
+ {n:'Fledermaus',e:'🦇',c:'saeuger',x:'Fledermäuse haben Fell und säugen ihre Jungen. Ihre Flügel sind Haut, die zwischen sehr langen Fingern gespannt ist.'},
+ {n:'Hai',e:'🦈',c:'fische',x:'Haie atmen mit Kiemen und haben Flossen. Ihr Skelett besteht aus Knorpel.'},
+ {n:'Blindschleiche',e:'',c:'reptilien',x:'Die Blindschleiche ist eine Echse ohne Beine, keine Schlange und kein Wurm. Sie hat Hornschuppen und kann wie Eidechsen ihren Schwanz abwerfen.'},
+ {n:'Feuersalamander',e:'',c:'amphibien',x:'Nackte, feuchte Haut mit Giftdrüsen. Seine Larven leben im Wasser und atmen mit Kiemen.'},
+ {n:'Schildkröte',e:'🐢',c:'reptilien',x:'Der Panzer ist mit Hornplatten bedeckt. Schildkröten legen Eier an Land, sogar Meeresschildkröten.'},
+ {n:'Schnabeltier',e:'',c:'saeuger',x:'Es legt Eier, hat aber Fell und säugt seine Jungen mit Milch. Deshalb ist es ein Säugetier.'},
+ {n:'Seepferdchen',e:'',c:'fische',x:'Seepferdchen atmen mit Kiemen und haben Flossen. Bei ihnen trägt das Männchen die Eier in einer Bruttasche.'},
+ {n:'Delfin',e:'🐬',c:'saeuger',x:'Delfine müssen zum Atmen auftauchen. Sie bringen lebende Junge zur Welt und säugen sie.'},
+ {n:'Krokodil',e:'🐊',c:'reptilien',x:'Hornschuppen, Lungenatmung und Eier mit Schale, die an Land gelegt werden.'},
+ {n:'Kaulquappe',e:'',c:'amphibien',x:'Kaulquappen sind die Larven von Fröschen und Kröten. Sie atmen mit Kiemen.'},
+ {n:'Strauß',e:'',c:'voegel',x:'Der Strauß kann nicht fliegen, hat aber Federn und legt Eier mit Kalkschale.'},
+ {n:'Aal',e:'',c:'fische',x:'Trotz seiner Schlangenform ist der Aal ein Fisch: Er hat Kiemen und Flossen.'},
+ {n:'Ringelnatter',e:'🐍',c:'reptilien',x:'Schlangen sind Reptilien: trockene Hornschuppen, Häutung, Eier an Land.'},
+ {n:'Bergmolch',e:'',c:'amphibien',x:'Molche sind Schwanzlurche. Sie legen ihre Eier ins Wasser.'},
+ {n:'Mensch',e:'🧍',c:'saeuger',x:'Der Mensch hat Haare, ist gleichwarm und Babys werden mit Milch gestillt.'},
+ {n:'Eisvogel',e:'',c:'voegel',x:'Federn, Schnabel und Eier mit Kalkschale. Er brütet in einer Höhle im Uferhang.'}
+];
+let qOrder=[],qi=0,qScore=0,qDone=false;
+function qStart(){qOrder=[...QUIZ].sort(()=>Math.random()-.5).slice(0,12);qi=0;qScore=0;qShow();}
+function qShow(){const box=$('#quizBox');
+  if(qi>=qOrder.length){box.innerHTML=`<h2 style="font-size:30px">Geschafft!</h2><p style="font-size:20px">${qScore} von ${qOrder.length} richtig.</p><button class="btn" id="qAgain">Noch einmal spielen</button>`;$('#qAgain').onclick=qStart;return;}
+  const q=qOrder[qi];qDone=false;
+  box.innerHTML=`<div class="qbar"><span>Tier ${qi+1} von ${qOrder.length}</span><span>${qScore} richtig</span></div><div class="qanimal">${q.e?`<span aria-hidden="true">${q.e}</span>`:''}${q.n}</div>
+    <div class="qbtns">${C_ORDER.map(c=>`<button class="qbtn" data-c="${c}" style="--c:var(--${c})">${CLASSES[c].name}</button>`).join('')}</div><div class="qfb" id="qfb" aria-live="polite"></div>`;
+}
+$('#quizBox').addEventListener('click',e=>{const b=e.target.closest('.qbtn');if(b&&!qDone){qDone=true;const q=qOrder[qi],ok=b.dataset.c===q.c;if(ok)qScore++;
+  document.querySelectorAll('.qbtn').forEach(x=>{x.disabled=true;if(x.dataset.c===q.c)x.classList.add('right');else if(x===b)x.classList.add('wrong');});
+  $('#qfb').innerHTML=`<p>${ok?'<b class="okt">Richtig!</b>':`<b class="badt">Nicht ganz.</b> Es gehört zu den ${CLASSES[q.c].name}.`} ${q.x}</p><button class="btn" id="qNext">${qi+1<qOrder.length?'Nächstes Tier':'Ergebnis ansehen'}</button>`;
+  $('#qNext').onclick=()=>{qi++;qShow();};$('#qNext').focus();}});
+
+/* ---------- Glossary ---------- */
+const GLOSS=[
+ {t:'Wirbeltiere',c:'Grundbegriffe',d:'Tiere mit einer Wirbelsäule und einem Innenskelett aus Knochen oder Knorpel. Dazu gehören Fische, Amphibien, Reptilien, Vögel und Säugetiere.'},
+ {t:'Wirbellose',c:'Grundbegriffe',d:'Tiere ohne Wirbelsäule, zum Beispiel Insekten, Spinnen, Schnecken und Würmer. Die meisten Tierarten auf der Erde sind Wirbellose.'},
+ {t:'Wirbelsäule',c:'Körperbau',d:'Achse des Körpers aus vielen einzelnen Wirbeln. Sie stützt den Körper und schützt das Rückenmark.'},
+ {t:'Innenskelett',c:'Körperbau',d:'Skelett im Inneren des Körpers. Die Muskeln sitzen außen an den Knochen. Es wächst mit dem Tier mit.'},
+ {t:'Grundbauplan',c:'Körperbau',d:'Gemeinsamer Aufbau aller Wirbeltiere: Schädel, Wirbelsäule, Schultergürtel mit Vordergliedmaßen und Beckengürtel mit Hintergliedmaßen.'},
+ {t:'Gliedmaßen',c:'Körperbau',d:'Arme, Beine, Flügel oder Flossen. Bei allen Wirbeltieren sind sie nach demselben Grundbauplan aufgebaut.'},
+ {t:'Schultergürtel',c:'Körperbau',d:'Knochen, an denen die Vordergliedmaßen befestigt sind, zum Beispiel Schulterblatt und Schlüsselbein.'},
+ {t:'Beckengürtel',c:'Körperbau',d:'Knochen, an denen die Hintergliedmaßen befestigt sind. Beim Menschen ist das das Becken.'},
+ {t:'Klasse',c:'Grundbegriffe',d:'Gruppe von Lebewesen mit gleichen wichtigen Merkmalen. Die Wirbeltiere werden in fünf Klassen eingeteilt.'},
+ {t:'Merkmal',c:'Grundbegriffe',d:'Eine Eigenschaft, an der man ein Lebewesen erkennen und einordnen kann, zum Beispiel Federn oder Kiemen.'},
+ {t:'Fische',c:'Klassen',d:'Wirbeltiere im Wasser mit Kiemen, Flossen und meist Schuppen. Sie sind wechselwarm.'},
+ {t:'Amphibien',f:'Lurche',c:'Klassen',d:'Wirbeltiere mit nackter, feuchter Haut. Die Larven leben im Wasser, die Erwachsenen an Land und im Wasser. Frösche, Kröten, Molche und Salamander.'},
+ {t:'Reptilien',f:'Kriechtiere',c:'Klassen',d:'Wirbeltiere mit trockener Haut aus Hornschuppen. Sie legen Eier mit Schale an Land. Eidechsen, Schlangen, Schildkröten und Krokodile.'},
+ {t:'Vögel',c:'Klassen',d:'Wirbeltiere mit Federn, Schnabel und Flügeln. Sie sind gleichwarm und legen Eier mit Kalkschale.'},
+ {t:'Säugetiere',c:'Klassen',d:'Wirbeltiere mit Haaren. Sie sind gleichwarm, meist lebendgebärend und säugen ihre Jungen mit Milch.'},
+ {t:'Schuppen',c:'Körperbau',d:'Kleine Platten in der Haut von Fischen. Sie sind von einer Schleimschicht bedeckt, die vor Krankheitserregern schützt und das Gleiten im Wasser erleichtert.'},
+ {t:'Hornschuppen',c:'Körperbau',d:'Trockene Schuppen aus Horn bei Reptilien und an Vogelbeinen. Sie schützen vor Austrocknung.'},
+ {t:'Federn',c:'Körperbau',d:'Gebilde aus Horn, die nur Vögel haben. Konturfedern ermöglichen das Fliegen, Daunenfedern halten warm.'},
+ {t:'Fell',f:'Haare',c:'Körperbau',d:'Haare aus Horn bei Säugetieren. Die Luft zwischen den Haaren isoliert und hält den Körper warm.'},
+ {t:'Häutung',c:'Körperbau',d:'Die alte Haut wird abgestreift, weil sie nicht mitwächst. Schlangen streifen sie oft in einem Stück ab.'},
+ {t:'Flossen',c:'Körperbau',d:'Bewegungsorgane der Fische. Paarige Flossen: Brust- und Bauchflossen. Unpaare Flossen: Rücken-, After- und Schwanzflosse.'},
+ {t:'Schwimmblase',c:'Körperbau',d:'Mit Gas gefülltes Organ bei vielen Fischen. Damit schweben sie im Wasser, ohne zu sinken oder aufzusteigen.'},
+ {t:'Seitenlinienorgan',c:'Körperbau',d:'Sinnesorgan an den Körperseiten der Fische. Damit spüren sie Wasserbewegungen, zum Beispiel von Beute oder Feinden.'},
+ {t:'Brustbeinkamm',f:'Kiel',c:'Körperbau',d:'Großer Knochenkamm am Brustbein der Vögel. Daran sitzen die starken Flugmuskeln.'},
+ {t:'Hohlknochen',c:'Körperbau',d:'Mit Luft gefüllte Knochen der Vögel. Sie sind leicht und trotzdem stabil.'},
+ {t:'Zehengänger',c:'Körperbau',d:'Tiere, die nur auf den Zehen laufen und die Ferse anheben, zum Beispiel Hund und Katze. Der Mensch ist dagegen ein Sohlengänger.'},
+ {t:'Sohlengänger',c:'Körperbau',d:'Tiere, die mit der ganzen Fußsohle auftreten, zum Beispiel Mensch und Bär.'},
+ {t:'Kiemen',c:'Atmung',d:'Atmungsorgane im Wasser. Sie nehmen den im Wasser gelösten Sauerstoff auf. Fische und Kaulquappen atmen mit Kiemen.'},
+ {t:'Lunge',c:'Atmung',d:'Atmungsorgan für Luft. Reptilien, Vögel, Säugetiere und erwachsene Amphibien atmen mit Lungen.'},
+ {t:'Hautatmung',c:'Atmung',d:'Sauerstoff wird über die feuchte Haut aufgenommen. Bei Amphibien ist sie sehr wichtig.'},
+ {t:'Luftsäcke',c:'Atmung',d:'Zusätzliche Luftspeicher bei Vögeln. Sie machen die Atmung besonders wirksam und den Körper leichter.'},
+ {t:'wechselwarm',c:'Körpertemperatur',d:'Die Körpertemperatur richtet sich nach der Umgebung. Bei Kälte werden die Tiere langsam. Fische, Amphibien und Reptilien sind wechselwarm.'},
+ {t:'gleichwarm',c:'Körpertemperatur',d:'Die Körpertemperatur bleibt immer etwa gleich, egal wie warm es draußen ist. Vögel und Säugetiere sind gleichwarm. Sie brauchen dafür viel Nahrung.'},
+ {t:'Winterstarre',c:'Körpertemperatur',d:'Wechselwarme Tiere werden im Winter starr und können sich kaum bewegen. Sie können sich nicht selbst aufwecken, erst die Wärme im Frühling weckt sie.'},
+ {t:'Winterschlaf',c:'Körpertemperatur',d:'Manche gleichwarmen Tiere wie Igel und Siebenschläfer senken ihre Körpertemperatur stark ab und schlafen den ganzen Winter. Sie leben von ihren Fettreserven.'},
+ {t:'Winterruhe',c:'Körpertemperatur',d:'Tiere wie Eichhörnchen und Dachs schlafen im Winter viel, wachen aber zwischendurch auf und fressen. Die Körpertemperatur sinkt nur wenig.'},
+ {t:'äußere Befruchtung',c:'Fortpflanzung',d:'Eizellen und Spermien treffen sich außerhalb des Körpers im Wasser. Typisch für die meisten Fische und Frösche.'},
+ {t:'innere Befruchtung',c:'Fortpflanzung',d:'Die Eizelle wird im Körper des Weibchens befruchtet. Typisch für Reptilien, Vögel und Säugetiere.'},
+ {t:'Laich',c:'Fortpflanzung',d:'Eier von Fischen und Amphibien ohne feste Schale. Sie werden ins Wasser abgelegt.'},
+ {t:'Metamorphose',f:'Verwandlung',c:'Fortpflanzung',d:'Die Larve verwandelt sich in das erwachsene Tier. Beim Frosch: Laich, Kaulquappe, Kaulquappe mit Beinen, Jungfrosch, Frosch.'},
+ {t:'Kaulquappe',c:'Fortpflanzung',d:'Larve von Fröschen und Kröten. Sie lebt im Wasser, atmet mit Kiemen und schwimmt mit einem Ruderschwanz.'},
+ {t:'lebendgebärend',c:'Fortpflanzung',d:'Die Jungen entwickeln sich im Körper der Mutter und kommen lebend zur Welt. Typisch für Säugetiere.'},
+ {t:'Brutpflege',c:'Fortpflanzung',d:'Die Eltern kümmern sich um Eier und Junge: brüten, füttern, wärmen und beschützen.'},
+ {t:'Nesthocker',c:'Fortpflanzung',d:'Junge, die nackt und hilflos zur Welt kommen und lange im Nest versorgt werden, zum Beispiel junge Amseln.'},
+ {t:'Nestflüchter',c:'Fortpflanzung',d:'Junge, die schon bei der Geburt sehen und laufen können, zum Beispiel Küken von Huhn und Ente oder ein Fohlen.'},
+ {t:'Säugen',c:'Fortpflanzung',d:'Die Mutter ernährt ihre Jungen mit Milch aus den Milchdrüsen. Das haben nur Säugetiere.'}
+];
+GLOSS.sort((a,b)=>a.t.localeCompare(b.t,'de'));
+const GCATS=['Grundbegriffe','Klassen','Körperbau','Atmung','Körpertemperatur','Fortpflanzung'];let gcat=null;
+function renderGloss(){const q=$('#gsearch').value.trim().toLowerCase();
+  const list=GLOSS.filter(g=>(!gcat||g.c===gcat)&&(!q||(g.t+' '+(g.f||'')+' '+g.d).toLowerCase().includes(q)));
+  $('#gcount').textContent=list.length===1?'1 Begriff':`${list.length} Begriffe`;
+  $('#glist').innerHTML=list.length?list.map(g=>`<article class="entry"><h3>${g.t}${g.f?`<em>${g.f}</em>`:''}</h3><div class="cat">${g.c}</div><p>${g.d}</p></article>`).join(''):`<p>Kein Begriff gefunden. Versuche ein kürzeres Wort oder wähle „Alle“.</p>`;}
+$('#gchips').innerHTML=`<button class="chip on" data-c="">Alle</button>`+GCATS.map(c=>`<button class="chip" data-c="${c}">${c}</button>`).join('');
+$('#gchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;gcat=b.dataset.c||null;document.querySelectorAll('#gchips .chip').forEach(c=>c.classList.toggle('on',c===b));renderGloss();});
+$('#gsearch').addEventListener('input',renderGloss);
+
+/* ---------- Tabs and loop ---------- */
+let tab='bauplan';
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));window.scrollTo({top:0});});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tab==='bewegung')C_ORDER.forEach(c=>{const s=cardState[c];if(!s.playing)return;s.t=(s.t+dt/MOVES[c].period)%1;$('#st-'+c).innerHTML=MOVES[c].draw(s.t);
+    const r=document.querySelector(`input[data-c="${c}"]`);if(r)r.value=Math.round(s.t*1000);});
+  requestAnimationFrame(loop);}
+renderBau();renderClass();qStart();renderGloss();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

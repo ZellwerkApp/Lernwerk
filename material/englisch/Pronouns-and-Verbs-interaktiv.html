@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pronouns & Verbs – Klasse 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F9FC; --sheet:#FFFFFF; --ink:#1C2B5A; --soft:#5A6788; --line:#D6DFEE;
+  --marker:#FFE45C; --markerText:#1C2B5A; --ok:#1E8F5A; --okBg:#E3F5EC; --bad:#C8322F; --badBg:#FBE7E6;
+  --tab:#E8EEF8; --accent:#2F5BD3;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121826; --sheet:#1A2233; --ink:#E6ECFA; --soft:#9DA9C6; --line:#2C3750;
+    --marker:#E8C93A; --markerText:#1A1A1A; --ok:#5FD39A; --okBg:#173528; --bad:#FF7A72; --badBg:#3A1C1E;
+    --tab:#222C42; --accent:#7EA2FF;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121826; --sheet:#1A2233; --ink:#E6ECFA; --soft:#9DA9C6; --line:#2C3750;
+  --marker:#E8C93A; --markerText:#1A1A1A; --ok:#5FD39A; --okBg:#173528; --bad:#FF7A72; --badBg:#3A1C1E;
+  --tab:#222C42; --accent:#7EA2FF;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px; line-height:1.5;
+}
+.wrap{max-width:820px; margin:0 auto; padding:24px 16px 48px}
+header h1{
+  font-family:"Fredoka","Trebuchet MS",sans-serif; font-weight:600;
+  font-size:clamp(2rem,6vw,2.9rem); line-height:1.1; margin:8px 0 6px;
+}
+header h1 .mk{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%); color:inherit; padding:0 .1em}
+header p{margin:0 0 20px; color:var(--soft); max-width:60ch}
+
+nav{display:flex; gap:6px; flex-wrap:wrap; border-bottom:2px solid var(--line)}
+nav button{
+  font:inherit; font-weight:700; color:var(--soft); background:var(--tab);
+  border:2px solid var(--line); border-bottom:none; border-radius:12px 12px 0 0;
+  padding:10px 16px; cursor:pointer; margin-bottom:-2px;
+}
+nav button[aria-selected="true"]{background:var(--sheet); color:var(--ink); border-color:var(--line); border-bottom:2px solid var(--sheet)}
+nav button:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+.panel{background:var(--sheet); border:2px solid var(--line); border-top:none; border-radius:0 0 14px 14px; padding:20px 18px 24px}
+.panel[hidden]{display:none}
+
+.controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px}
+.controls label{font-weight:700}
+select{font:inherit; color:var(--ink); background:var(--sheet); border:2px solid var(--line); border-radius:10px; padding:8px 10px; min-width:200px}
+.btn{font:inherit; font-weight:700; border-radius:10px; padding:9px 14px; cursor:pointer; border:2px solid var(--ink); background:var(--sheet); color:var(--ink)}
+.btn.primary{background:var(--ink); color:var(--sheet)}
+.check{display:flex; align-items:center; gap:6px; font-weight:400}
+.check input{width:18px; height:18px}
+
+.verbcard{font-family:"Fredoka","Trebuchet MS",sans-serif; font-size:1.5rem; margin:0 0 12px}
+.verbcard small{font-family:"Atkinson Hyperlegible",sans-serif; font-size:1rem; color:var(--soft); margin-left:6px}
+
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse; width:100%; min-width:520px}
+th,td{text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:middle}
+th{font-size:.9rem; color:var(--soft); font-weight:700}
+td.pro{font-weight:700; white-space:nowrap}
+td.de{color:var(--soft); white-space:nowrap}
+td.de .hint{color:var(--ink)}
+.grp td{border-top:2px solid var(--line)}
+input.ans{
+  font:inherit; width:100%; min-width:120px; color:var(--ink); background:var(--sheet);
+  border:2px solid var(--line); border-radius:8px; padding:6px 8px;
+}
+input.ans.ok{border-color:var(--ok); background:var(--okBg)}
+input.ans.bad{border-color:var(--bad); background:var(--badBg)}
+td.sol{white-space:nowrap; min-width:120px}
+td.sol .mark{background:var(--marker); color:var(--markerText); border-radius:3px; padding:0 2px}
+.sym{font-weight:700; width:1.5em; display:inline-block}
+.sym.ok{color:var(--ok)} .sym.bad{color:var(--bad)}
+
+.result{margin-top:16px; padding:12px 14px; border-radius:10px; font-weight:700; display:none}
+.result.show{display:block}
+.result.good{background:var(--okBg); color:var(--ok)}
+.result.mid{background:var(--badBg); color:var(--bad)}
+
+.rules h2{font-family:"Fredoka","Trebuchet MS",sans-serif; font-weight:600; font-size:1.5rem; margin:26px 0 8px}
+.rules h2:first-child{margin-top:4px}
+.rules h3{font-size:1.1rem; margin:18px 0 6px}
+.rules p, .rules li{max-width:68ch}
+.rules ul{padding-left:1.2em; margin:6px 0}
+.rules li{margin:4px 0}
+.ex{font-family:"Fredoka","Trebuchet MS",sans-serif; font-weight:500}
+.ex .mark{background:var(--marker); color:var(--markerText); border-radius:3px; padding:0 2px}
+.rule{border-left:5px solid var(--marker); padding:6px 0 6px 14px; margin:12px 0}
+.mini{min-width:0; width:auto; margin:8px 0}
+.mini td,.mini th{padding:5px 14px 5px 0}
+footer{margin-top:20px; color:var(--soft); font-size:.9rem}
+@media (prefers-reduced-motion: no-preference){
+  input.ans{transition:background-color .2s,border-color .2s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Pronouns <span class="mk">&amp;</span> Verbs</h1>
+    <p>Wähle ein Verb, schreibe die richtige Form zu jedem Personalpronomen und prüfe danach deine Lösung.</p>
+  </header>
+
+  <nav role="tablist" aria-label="Bereiche">
+    <button role="tab" id="t-present" aria-controls="p-present" aria-selected="true">Simple Present</button>
+    <button role="tab" id="t-past" aria-controls="p-past" aria-selected="false" tabindex="-1">Simple Past</button>
+    <button role="tab" id="t-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1">Regeln</button>
+  </nav>
+
+  <section class="panel" id="p-present" role="tabpanel" aria-labelledby="t-present"></section>
+  <section class="panel" id="p-past" role="tabpanel" aria-labelledby="t-past" hidden></section>
+
+  <section class="panel rules" id="p-rules" role="tabpanel" aria-labelledby="t-rules" hidden>
+    <h2>Personalpronomen</h2>
+    <div class="tablewrap">
+    <table class="mini">
+      <tr><th>Englisch</th><th>Deutsch</th><th>Wichtig</th></tr>
+      <tr><td class="ex">I</td><td>ich</td><td>Immer groß geschrieben – auch mitten im Satz.</td></tr>
+      <tr><td class="ex">you</td><td>du</td><td>Eine Person.</td></tr>
+      <tr><td class="ex">he</td><td>er</td><td>Für Jungen und Männer.</td></tr>
+      <tr><td class="ex">she</td><td>sie</td><td>Für Mädchen und Frauen.</td></tr>
+      <tr><td class="ex">it</td><td>es</td><td>Für Dinge und Tiere (auch „der Tisch“ → <i>it</i>).</td></tr>
+      <tr><td class="ex">we</td><td>wir</td><td></td></tr>
+      <tr><td class="ex">you</td><td>ihr</td><td>Gleiches Wort wie <i>you</i> (du) – auch <i>Sie</i> heißt <i>you</i>.</td></tr>
+      <tr><td class="ex">they</td><td>sie</td><td>Mehrere Personen oder Dinge.</td></tr>
+    </table>
+    </div>
+
+    <h2>Simple Present</h2>
+    <p>Das Simple Present benutzt du für Dinge, die immer wieder oder regelmäßig passieren: <i>every day, always, often, never</i>.</p>
+    <div class="rule"><strong>He, she, it – das „s“ muss mit!</strong><br>
+      Bei <i>I, you, we, they</i> bleibt das Verb in der Grundform. Bei <i>he, she, it</i> hängst du ein <strong>-s</strong> an.<br>
+      <span class="ex">I play – she play<span class="mark">s</span></span></div>
+
+    <h3>Besondere Endungen bei he, she, it</h3>
+    <ul>
+      <li>Nach <strong>s, sh, ch, x</strong> und <strong>o</strong> kommt <strong>-es</strong>: <span class="ex">wash → wash<span class="mark">es</span>, watch → watch<span class="mark">es</span>, go → go<span class="mark">es</span>, do → do<span class="mark">es</span></span></li>
+      <li><strong>Mitlaut + y</strong> wird zu <strong>-ies</strong>: <span class="ex">try → tr<span class="mark">ies</span>, carry → carr<span class="mark">ies</span></span></li>
+      <li>Aber <strong>Selbstlaut + y</strong> bekommt nur <strong>-s</strong>: <span class="ex">play → play<span class="mark">s</span></span></li>
+      <li><strong>have</strong> wird zu <strong>has</strong>: <span class="ex">he <span class="mark">has</span></span></li>
+    </ul>
+
+    <h3>Das Verb „be“ ist besonders</h3>
+    <div class="tablewrap">
+    <table class="mini">
+      <tr><td class="ex">I am</td><td class="ex">you are</td><td class="ex">he / she / it is</td></tr>
+      <tr><td class="ex">we are</td><td class="ex">you are</td><td class="ex">they are</td></tr>
+    </table>
+    </div>
+
+    <h2>Simple Past</h2>
+    <p>Das Simple Past benutzt du für Dinge, die in der Vergangenheit passiert und abgeschlossen sind: <i>yesterday, last week, two days ago, in 2020</i>.</p>
+    <div class="rule"><strong>Eine Form für alle!</strong><br>
+      Im Simple Past ist das Verb bei allen Personen gleich – auch bei <i>he, she, it</i> gibt es kein extra „s“.<br>
+      <span class="ex">I play<span class="mark">ed</span> – she play<span class="mark">ed</span> – they play<span class="mark">ed</span></span></div>
+
+    <h3>Regelmäßige Verben: -ed anhängen</h3>
+    <ul>
+      <li>Normal: <strong>-ed</strong> → <span class="ex">help → help<span class="mark">ed</span>, watch → watch<span class="mark">ed</span></span></li>
+      <li>Endet das Verb auf <strong>-e</strong>, kommt nur <strong>-d</strong> dazu: <span class="ex">like → like<span class="mark">d</span>, live → live<span class="mark">d</span></span></li>
+      <li><strong>Mitlaut + y</strong> wird zu <strong>-ied</strong>: <span class="ex">try → tr<span class="mark">ied</span>, carry → carr<span class="mark">ied</span></span> – aber <span class="ex">play → play<span class="mark">ed</span></span></li>
+      <li>Kurzer Selbstlaut + ein Mitlaut am Ende: Mitlaut <strong>verdoppeln</strong>: <span class="ex">stop → stop<span class="mark">ped</span></span></li>
+    </ul>
+
+    <h3>Unregelmäßige Verben: auswendig lernen</h3>
+    <p>Manche Verben bilden das Simple Past ganz anders. Die musst du lernen – am besten mit der Liste hinten im Englischbuch.</p>
+    <div class="tablewrap">
+    <table class="mini">
+      <tr><th>Grundform</th><th>Simple Past</th><th>Deutsch</th></tr>
+      <tr><td class="ex">go</td><td class="ex"><span class="mark">went</span></td><td>ging</td></tr>
+      <tr><td class="ex">have</td><td class="ex"><span class="mark">had</span></td><td>hatte</td></tr>
+      <tr><td class="ex">do</td><td class="ex"><span class="mark">did</span></td><td>machte</td></tr>
+      <tr><td class="ex">eat</td><td class="ex"><span class="mark">ate</span></td><td>aß</td></tr>
+      <tr><td class="ex">swim</td><td class="ex"><span class="mark">swam</span></td><td>schwamm</td></tr>
+      <tr><td class="ex">come</td><td class="ex"><span class="mark">came</span></td><td>kam</td></tr>
+      <tr><td class="ex">write</td><td class="ex"><span class="mark">wrote</span></td><td>schrieb</td></tr>
+      <tr><td class="ex">read</td><td class="ex"><span class="mark">read</span></td><td>las (gleiche Schreibung, aber gesprochen wie „red“)</td></tr>
+    </table>
+    </div>
+
+    <h3>„be“ im Simple Past</h3>
+    <p>Hier gibt es zwei Formen: <strong>was</strong> für <i>I, he, she, it</i> und <strong>were</strong> für <i>you, we, they</i>.</p>
+    <div class="tablewrap">
+    <table class="mini">
+      <tr><td class="ex">I <span class="mark">was</span></td><td class="ex">you <span class="mark">were</span></td><td class="ex">he / she / it <span class="mark">was</span></td></tr>
+      <tr><td class="ex">we <span class="mark">were</span></td><td class="ex">you <span class="mark">were</span></td><td class="ex">they <span class="mark">were</span></td></tr>
+    </table>
+    </div>
+  </section>
+
+  <footer>Gelb markiert = der Teil, der sich am Verb verändert.</footer>
+</div>
+
+<script>
+// Pronoun rows: [English, German, index into German form array (0 ich,1 du,2 er/sie/es,3 wir,4 ihr,5 sie)]
+const PRONOUNS = [
+  ["I","ich",0],["you","du",1],["he","er",2],["she","sie",2],["it","es",2],
+  ["we","wir",3],["you","ihr",4],["they","sie",5]
+];
+const reg = (stem,end) => end==="pres"
+  ? [stem+"e",stem+"st",stem+"t",stem+"en",stem+"t",stem+"en"]
+  : [stem+"te",stem+"test",stem+"te",stem+"ten",stem+"tet",stem+"ten"];
+
+// English present: [I, you, 3rd sg, plural]; past: [sg form, plural form] (only "be" differs)
+const VERBS = [
+  {en:"be",    de:"sein",      pres:["am","are","is","are"], past:["was","were"],
+   dePres:["bin","bist","ist","sind","seid","sind"], dePast:["war","warst","war","waren","wart","waren"]},
+  {en:"have",  de:"haben",     third:"has",     past:"had",
+   dePres:["habe","hast","hat","haben","habt","haben"], dePast:reg("hat","past")},
+  {en:"go",    de:"gehen",     third:"goes",    past:"went",
+   dePres:reg("geh","pres"), dePast:["ging","gingst","ging","gingen","gingt","gingen"]},
+  {en:"do",    de:"machen",    third:"does",    past:"did",
+   dePres:reg("mach","pres"), dePast:reg("mach","past")},
+  {en:"play",  de:"spielen",   third:"plays",   past:"played",
+   dePres:reg("spiel","pres"), dePast:reg("spiel","past")},
+  {en:"like",  de:"mögen",     third:"likes",   past:"liked",
+   dePres:["mag","magst","mag","mögen","mögt","mögen"], dePast:["mochte","mochtest","mochte","mochten","mochtet","mochten"]},
+  {en:"watch", de:"(an)schauen", third:"watches", past:"watched",
+   dePres:reg("schau","pres"), dePast:reg("schau","past")},
+  {en:"live",  de:"wohnen",    third:"lives",   past:"lived",
+   dePres:reg("wohn","pres"), dePast:reg("wohn","past")},
+  {en:"read",  de:"lesen",     third:"reads",   past:"read",
+   dePres:["lese","liest","liest","lesen","lest","lesen"], dePast:["las","last","las","lasen","last","lasen"]},
+  {en:"swim",  de:"schwimmen", third:"swims",   past:"swam",
+   dePres:reg("schwimm","pres"), dePast:["schwamm","schwammst","schwamm","schwammen","schwammt","schwammen"]},
+  {en:"eat",   de:"essen",     third:"eats",    past:"ate",
+   dePres:["esse","isst","isst","essen","esst","essen"], dePast:["aß","aßest","aß","aßen","aßt","aßen"]},
+  {en:"stop",  de:"anhalten",  third:"stops",   past:"stopped",
+   dePres:["halte an","hältst an","hält an","halten an","haltet an","halten an"], dePast:["hielt an","hieltest an","hielt an","hielten an","hieltet an","hielten an"]},
+  {en:"try",   de:"versuchen", third:"tries",   past:"tried",
+   dePres:reg("versuch","pres"), dePast:reg("versuch","past")},
+  {en:"carry", de:"tragen",    third:"carries", past:"carried",
+   dePres:["trage","trägst","trägt","tragen","tragt","tragen"], dePast:["trug","trugst","trug","trugen","trugt","trugen"]},
+  {en:"wash",  de:"waschen",   third:"washes",  past:"washed",
+   dePres:["wasche","wäschst","wäscht","waschen","wascht","waschen"], dePast:["wusch","wuschst","wusch","wuschen","wuscht","wuschen"]},
+  {en:"come",  de:"kommen",    third:"comes",   past:"came",
+   dePres:reg("komm","pres"), dePast:["kam","kamst","kam","kamen","kamt","kamen"]},
+  {en:"write", de:"schreiben", third:"writes",  past:"wrote",
+   dePres:reg("schreib","pres"), dePast:["schrieb","schriebst","schrieb","schrieben","schriebt","schrieben"]},
+  {en:"help",  de:"helfen",    third:"helps",   past:"helped",
+   dePres:["helfe","hilfst","hilft","helfen","helft","helfen"], dePast:["half","halfst","half","halfen","halft","halfen"]}
+];
+
+function englishForm(v, tense, rowIdx){
+  const [en] = PRONOUNS[rowIdx];
+  const third = rowIdx>=2 && rowIdx<=4;
+  const plural = !third && rowIdx!==0 && !(rowIdx===1); // we, you(ihr), they
+  if(tense==="pres"){
+    if(v.pres){ if(rowIdx===0) return v.pres[0]; if(third) return v.pres[2]; return v.pres[1]; }
+    return third ? v.third : v.en;
+  } else {
+    if(Array.isArray(v.past)){ return (rowIdx===0 || third) ? v.past[0] : v.past[1]; }
+    return v.past;
+  }
+}
+
+function markChange(base, form){
+  let i=0; while(i<base.length && i<form.length && base[i]===form[i]) i++;
+  if(i===form.length) return escape(form);
+  if(i < 2 && form !== base) return '<span class="mark">'+escape(form)+'</span>';
+  return escape(form.slice(0,i))+'<span class="mark">'+escape(form.slice(i))+'</span>';
+}
+function escape(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function normalize(s, pronoun){
+  let t = s.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+  const p = pronoun.toLowerCase();
+  if(t.startsWith(p+" ")) t = t.slice(p.length+1);
+  if(t==="'m") t="am";
+  return t;
+}
+
+function buildPanel(panelId, tense){
+  const panel = document.getElementById(panelId);
+  const title = tense==="pres" ? "Simple Present" : "Simple Past";
+  panel.innerHTML = `
+    <div class="controls">
+      <label for="${panelId}-sel">Verb:</label>
+      <select id="${panelId}-sel">${VERBS.map((v,i)=>`<option value="${i}">${v.en} – ${v.de}</option>`).join("")}</select>
+      <button class="btn" type="button" data-act="random">Zufälliges Verb</button>
+      <label class="check"><input type="checkbox" data-act="hint"> Deutsche Form zeigen</label>
+    </div>
+    <p class="verbcard" aria-live="polite"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>English</th><th>Deutsch</th><th>Deine Form (${title})</th><th>Musterlösung</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="controls" style="margin-top:16px">
+      <button class="btn primary" type="button" data-act="check">Prüfen</button>
+      <button class="btn" type="button" data-act="solve">Lösung zeigen</button>
+      <button class="btn" type="button" data-act="reset">Neu anfangen</button>
+    </div>
+    <div class="result" role="status"></div>`;
+
+  const sel = panel.querySelector("select");
+  const tbody = panel.querySelector("tbody");
+  const card = panel.querySelector(".verbcard");
+  const result = panel.querySelector(".result");
+  const hintBox = panel.querySelector('[data-act="hint"]');
+
+  function render(){
+    const v = VERBS[+sel.value];
+    card.innerHTML = `to ${escape(v.en)} <small>= ${escape(v.de)}</small>`;
+    const deForms = tense==="pres" ? v.dePres : v.dePast;
+    tbody.innerHTML = PRONOUNS.map(([en,de,gi],r)=>`
+      <tr class="${r===5?'grp':''}">
+        <td class="pro">${en}</td>
+        <td class="de">${de} <span class="hint" ${hintBox.checked?'':'hidden'}>${escape(deForms[gi])}</span></td>
+        <td><input class="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-label="${en} (${de}): Verbform" data-row="${r}"></td>
+        <td class="sol"><span class="sym"></span><span class="txt"></span></td>
+      </tr>`).join("");
+    result.className="result"; result.textContent="";
+  }
+
+  function check(showAll){
+    const v = VERBS[+sel.value];
+    let right=0, filled=0;
+    tbody.querySelectorAll("tr").forEach((tr,r)=>{
+      const inp = tr.querySelector("input");
+      const sym = tr.querySelector(".sym");
+      const txt = tr.querySelector(".txt");
+      const sol = englishForm(v,tense,r);
+      const val = normalize(inp.value, PRONOUNS[r][0]);
+      inp.classList.remove("ok","bad"); sym.className="sym"; sym.textContent="";
+      if(val!==""){
+        filled++;
+        if(val===sol){ right++; inp.classList.add("ok"); sym.classList.add("ok"); sym.textContent="✓"; }
+        else { inp.classList.add("bad"); sym.classList.add("bad"); sym.textContent="✗"; }
+      }
+      txt.innerHTML = (showAll || val!=="") ? `<span class="ex">${PRONOUNS[r][0]} ${markChange(v.en, sol)}</span>` : "";
+    });
+    if(!showAll){
+      if(filled===0){ result.className="result show mid"; result.textContent="Trag zuerst deine Formen ein."; return; }
+      const all = PRONOUNS.length;
+      result.className = "result show " + (right===all ? "good" : "mid");
+      result.textContent = right===all
+        ? `Super! Alle ${all} Formen sind richtig.`
+        : `${right} von ${all} richtig. Vergleiche deine Fehler mit der Musterlösung – und schau in den Reiter „Regeln“.`;
+    } else {
+      result.className="result show good";
+      result.textContent="Hier ist die Musterlösung. Gelb = das, was sich am Verb verändert.";
+    }
+  }
+
+  sel.addEventListener("change", render);
+  hintBox.addEventListener("change", ()=>panel.querySelectorAll(".hint").forEach(h=>h.hidden=!hintBox.checked));
+  panel.querySelector('[data-act="random"]').addEventListener("click", ()=>{
+    let n; do{ n=Math.floor(Math.random()*VERBS.length);}while(n===+sel.value);
+    sel.value=n; render();
+  });
+  panel.querySelector('[data-act="check"]').addEventListener("click", ()=>check(false));
+  panel.querySelector('[data-act="solve"]').addEventListener("click", ()=>check(true));
+  panel.querySelector('[data-act="reset"]').addEventListener("click", render);
+  tbody.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && e.target.matches("input")){
+      const inputs=[...tbody.querySelectorAll("input")]; const i=inputs.indexOf(e.target);
+      if(i<inputs.length-1) inputs[i+1].focus(); else check(false);
+    }
+  });
+  render();
+}
+
+buildPanel("p-present","pres");
+buildPanel("p-past","past");
+
+// Tabs
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function select(tab){
+  tabs.forEach(t=>{
+    const on=t===tab; t.setAttribute("aria-selected",on); t.tabIndex=on?0:-1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden=!on;
+  });
+}
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>select(t));
+  t.addEventListener("keydown",e=>{
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+      const n=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length]; select(n); n.focus();
+    }
+  });
+});
+</script>
+</body>
+</html>

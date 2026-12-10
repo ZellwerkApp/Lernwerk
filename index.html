@@ -299,7 +299,7 @@ const CONFIG = {
   // Solange leer, zeigt die App Demo-Daten.
   SHEET_CSV_URL: "",
   TITEL: "Lernwerk",
-  KLASSE: "Klasse 6b",                 // erscheint oben unter dem Titel
+  KLASSE: "Klasse 6c",                 // erscheint oben unter dem Titel
   MATERIAL_ORDNER: "material/",
   BALD_FAELLIG_TAGE: 2,
   GITHUB: {owner:"ZellwerkApp", repo:"Lernwerk", datei:"kalender.json", eintraege:"eintraege.json", branch:"main"},
@@ -400,6 +400,7 @@ function matListe(s){return s.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).m
   const href=url?link:CONFIG.MATERIAL_ORDNER+link.split("/").map(encodeURIComponent).join("/");
   let ext=url?((link.match(/\.(\w{2,4})(\?|$)/)||[])[1]||"LINK"):(link.split(".").pop()||"");
   if(/youtu|vimeo|video/i.test(link)&&url)ext="VIDEO";
+  if(/^html?$/i.test(ext))ext="WEB";
   if(!name)name=url?link.replace(/^https?:\/\/(www\.)?/,"").split("/")[0]:link.replace(/\.[^.]+$/,"").replace(/[-_]/g," ");
   return {name,href,ext:ext.toUpperCase().slice(0,5)}})}
 
