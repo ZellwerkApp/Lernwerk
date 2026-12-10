@@ -259,6 +259,22 @@ ol.muted{padding-left:20px;line-height:1.6}
 .pick label{display:flex;gap:8px;align-items:center;font-size:.9rem;min-height:34px}
 .pick input{width:20px;height:20px;accent-color:var(--leaf)}
 .hero{cursor:pointer}
+.now.akt{background:linear-gradient(135deg,var(--gold),var(--gold2))}
+.aktbtn{margin-top:10px;margin-right:6px}
+.aktbtn.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a05!important;border:0}
+.ahead{display:flex;align-items:center;gap:8px;margin:22px 2px 10px}
+.ahead .nm{font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--c)}
+.kanote{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:12px;padding:10px 12px;margin-top:12px;cursor:pointer;background:var(--badbg);color:var(--bad);text-align:left;font-size:.88rem;min-height:44px}
+.kanote b{font-weight:600}
+.thmats{margin:-2px 0 10px 4px}
+.thmats .mat{font-size:.8rem;min-height:34px;padding:5px 9px}
+.vorh{display:none;margin-top:8px}
+.vorh.on{display:block}
+.vorh .pick button{border:0;background:none;text-align:left;display:flex;gap:8px;align-items:center;width:100%;min-height:38px;cursor:pointer;font-size:.88rem;border-bottom:1px dashed var(--line);padding:4px 0}
+.vorh .pick button:last-child{border-bottom:0}
+.vorh .pick button small{color:var(--soft);font-size:.74rem;display:block}
+.vorh .pick button .plusi{margin-left:auto;color:var(--leaf);font-weight:600;font-size:1.1rem}
+.vorh .pick button.dabei .plusi{color:var(--soft)}
 footer{text-align:center;font-size:.76rem;color:var(--soft);padding:24px 0 10px}
 footer button{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.76rem;padding:6px}
 @media print{.tabbar,.top,.chips,footer{display:none}.view{display:block!important}body{padding:0}}
@@ -283,7 +299,7 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
   <section class="view on" id="v-start"></section>
   <section class="view" id="v-ha"><div class="chips" data-chips></div><div id="haList"></div></section>
   <section class="view" id="v-themen"><div class="chips" data-chips></div><div id="thList"></div></section>
-  <section class="view" id="v-theken"><div class="chips" data-chips></div><div id="ltList"></div></section>
+  <section class="view" id="v-aktuell"><div class="chips" data-chips></div><div id="akList"></div></section>
   <section class="view" id="v-arbeiten"><div class="chips" data-chips></div><div id="kaList"></div></section>
   <section class="view" id="v-kal"><div class="chips" data-chips></div><div id="calBox"></div><div id="calList"></div></section>
 
@@ -345,7 +361,9 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
       <div class="addrow">
         <label class="btn ghost sm" style="display:flex;align-items:center;justify-content:center">📎 Datei wählen<input type="file" id="enFile" multiple hidden></label>
         <button class="btn ghost sm" type="button" id="enLinkBtn">🔗 Link hinzufügen</button>
+        <button class="btn ghost sm" type="button" id="enVorhBtn">📂 Vorhandenes Material</button>
       </div>
+      <div class="vorh" id="enVorh"><div class="pick" id="enVorhList"></div></div>
       <div class="linkrow" id="enLinkRow"><input id="enLinkName" placeholder="Name, z. B. Erklärvideo"><input id="enLinkUrl" placeholder="https://…" inputmode="url"><button class="btn sm" type="button" id="enLinkAdd">Hinzufügen</button></div>
     </div>
     <label class="fld"><span>Lehrkraft (optional)</span><input id="enWho" maxlength="40" placeholder="z. B. Fr. Muster"></label>
@@ -397,11 +415,12 @@ const ICONS = {
   start:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
   ha:'<path d="M8 4h8M9 4v2h6V4M6 6h12v14H6z"/><path d="M9 12l2 2 4-4"/>',
   themen:'<path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.5"/>',
+  aktuell:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',
   theken:'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c2.5 2 7.5 2 10 0v-4.5"/>',
   arbeiten:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',
   kal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
 };
-const TABS = [["start","Übersicht"],["ha","Aufgaben"],["themen","Themen"],["arbeiten","Arbeiten"],["theken","Lerntheken"],["kal","Kalender"]];
+const TABS = [["start","Übersicht"],["ha","Aufgaben"],["themen","Themen"],["arbeiten","Arbeiten"],["aktuell","Aktuell"],["kal","Kalender"]];
 
 /* ---------- Demo-Daten ---------- */
 const DEMO_CSV = `Fach;Typ;Titel;Beschreibung;Start;Ende;Material;Lehrkraft
@@ -508,7 +527,9 @@ function chips(){const f=[...new Set(DATA.map(e=>e.fach).concat(TERMINE.map(t=>t
 
 /* ---------- Ansichten ---------- */
 function offeneHA(){return DATA.filter(e=>e.typ==="ha"&&(!e.ende||tage(e.ende)>=0)).sort((a,b)=>(a.ende||9e15)-(b.ende||9e15))}
-function laufend(){return DATA.filter(e=>e.typ==="themen"&&e.start&&e.start<=heute&&(!e.ende||e.ende>=heute))}
+function datLive(e){return !!(e.start&&e.start<=heute&&(!e.ende||e.ende>=heute))}
+function istAktuell(e){return e.typ==="themen"&&(e.aktiv||datLive(e))}
+function laufend(){return DATA.filter(istAktuell)}
 function kommende(){return alleT().filter(t=>t.d&&t.b>=heute).sort((a,b)=>a.d-b.d)}
 
 function vStart(){
@@ -519,12 +540,12 @@ function vStart(){
   let h=`<div class="hero" ${pruef?`data-go="${pruef.arbeit?"arbeiten":"kal"}"`:""}><div class="hi">${gruss} · ${WT[heute.getDay()]}, ${heute.getDate()}. ${MON[heute.getMonth()]}</div>
     <h2>${pruef?`${esc(ARTEN[pruef.art].label)} ${rel(pruef.d)}`:ha.length?`${ha.length} offene Aufgabe${ha.length>1?"n":""}`:"Alles im grünen Bereich"}</h2>
     <div class="next">${pruef?esc(pruef.titel):ha[0]?`Als Nächstes: ${esc(ha[0].fach)} – ${esc(ha[0].titel)}`:"Gerade stehen keine Aufgaben an."}</div>
-    <div class="stats"><div class="stat" data-go="ha"><b>${ha.length}</b><span>Aufgaben</span></div><div class="stat" data-go="themen"><b>${th.length}</b><span>Themen jetzt</span></div><div class="stat" data-go="kal"><b>${monat}</b><span>Termine im ${MON[heute.getMonth()].slice(0,3)}.</span></div></div></div>`;
+    <div class="stats"><div class="stat" data-go="ha"><b>${ha.length}</b><span>Aufgaben</span></div><div class="stat" data-go="aktuell"><b>${th.length}</b><span>Aktuelle Themen</span></div><div class="stat" data-go="kal"><b>${monat}</b><span>Termine im ${MON[heute.getMonth()].slice(0,3)}.</span></div></div></div>`;
   h+=`<h2 class="sec">Bald fällig</h2>`+(ha.length?ha.slice(0,3).map(e=>karte(e,haPill(e))).join("")+(ha.length>3?`<button class="btn ghost fab" data-go="ha">Alle ${ha.length} Aufgaben</button>`:""):leer("Keine offenen Hausaufgaben.","🎉"));
   h+=`<h2 class="sec">Nächste Termine</h2>`+(tk.length?tk.slice(0,3).map(t=>terminKarte(t,false)).join(""):leer("Keine Termine eingetragen.","📅"));
   const qs=DATA.filter(e=>QUIZ[e.id]);
   if(qs.length) h+=`<h2 class="sec">Teste dich</h2><div class="card" style="padding:6px 12px 12px">${qs.map(e=>quizBtn(e,true)).join("")}</div>`;
-  if(th.length) h+=`<h2 class="sec">Gerade im Unterricht</h2>`+th.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join("");
+  if(th.length) h+=`<h2 class="sec">⭐ Aktuelles Thema</h2>`+th.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join("");
   $("#v-start").innerHTML=h;
 }
 function vHA(){
@@ -539,11 +560,12 @@ function vHA(){
   $("#haList").innerHTML=h;
 }
 function tkey(e){return e.id||(e.fach+"|"+e.titel)}
+function aktBtn(e){return e.id&&ghTok()?`<button class="btn ghost sm aktbtn ${e.aktiv?"on":""}" data-akt="${esc(e.id)}" type="button">${e.aktiv?"⭐ Aktuell – ausschalten":"☆ Als aktuelles Thema zeigen"}</button>`:""}
 function klappKarte(e,rechts,live){const k=tkey(e),open=S.auf.has(k);
-  const ed=e.id&&ghTok()?`<button class="btn ghost sm" data-eedit="${esc(e.id)}" type="button" style="margin-top:10px">✎ Bearbeiten</button>`:"";
+  const ed=(e.id&&ghTok()?aktBtn(e)+`<button class="btn ghost sm" data-eedit="${esc(e.id)}" type="button" style="margin-top:10px">✎ Bearbeiten</button>`:"");
   const teile=[e.material.length?`${e.material.length} Material${e.material.length>1?"ien":""}`:"",QUIZ[e.id]?"Teste dich":""].filter(Boolean).join(" · ");
   return `<div class="card f tk ${open?"open":""}" style="--c:${farbe(e.fach)}">
-    <button class="tkh" data-tk="${esc(k)}" aria-expanded="${open}"><span style="flex:1;min-width:0"><h3>${esc(e.titel)}${live?'<span class="now">jetzt</span>':""}</h3>${teile?`<span class="meta">${teile}</span>`:""}</span>${rechts}<span class="chev">▾</span></button>
+    <button class="tkh" data-tk="${esc(k)}" aria-expanded="${open}"><span style="flex:1;min-width:0"><h3>${esc(e.titel)}${live?'<span class="now akt">⭐ aktuell</span>':""}</h3>${teile?`<span class="meta">${teile}</span>`:""}</span>${rechts}<span class="chev">▾</span></button>
     <div class="tkb">${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${quizBtn(e)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}${ed}</div></div>`}
 function vThemen(){
   const th=DATA.filter(e=>e.typ==="themen"&&fachOk(e.fach)).sort((a,b)=>(a.start||0)-(b.start||0));
@@ -552,7 +574,7 @@ function vThemen(){
   $("#thList").innerHTML=`<div class="allrow"><button data-alle="auf" type="button">Alle aufklappen</button><button data-alle="zu" type="button">Alle zuklappen</button></div>`+faecher.map(f=>{
     const its=th.filter(e=>e.fach===f);
     return `<div class="fgrp ${S.zuF.has(f)?"zu":""}" style="--c:${farbe(f)}"><button class="fgh" data-fg="${esc(f)}" aria-expanded="${!S.zuF.has(f)}"><span class="nm">${esc(f)}</span><small>${its.length} Themen</small><span class="chev">▾</span></button><div class="tl">`+its.map(e=>{
-      const live=e.start&&e.start<=heute&&(!e.ende||e.ende>=heute), vorbei=e.ende&&e.ende<heute;
+      const live=istAktuell(e), vorbei=e.ende&&e.ende<heute;
       const zeit=e.start?`${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}`:"";
       return `<div class="item ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span>${klappKarte(e,zeit?`<span class="pill ${vorbei?"past":""}">${zeit}</span>`:"",live)}</div>`}).join("")+`</div></div>`}).join("");
 }
@@ -566,7 +588,7 @@ function arbeitKarte(e){const a=ARTEN[e.art==="test"?"test":"klassenarbeit"],t=e
    <div class="kah">${e.ende?`<div class="date"><span>${WT[e.ende.getDay()]}</span><b>${e.ende.getDate()}</b><span>${MON[e.ende.getMonth()].slice(0,3)}</span></div>`:""}
     <div style="flex:1;min-width:0"><div class="art">${esc(a.label)} · <span style="color:${farbe(e.fach)}">${esc(e.fach)}</span></div><h3>${esc(e.titel)}</h3><span class="cd">${cd}</span></div></div>
    <div class="kab">${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}
-    ${th.length?`<h4>Das kommt dran</h4>${th.map(x=>`<button class="thlink" data-zuthema="${esc(x.id)}" type="button" style="--c:${farbe(x.fach)}"><span>${esc(x.titel)}</span>${QUIZ[x.id]?`<small>🧠 Teste dich</small>`:`<small>ansehen ›</small>`}</button>`).join("")}`:""}
+    ${th.length?`<h4>Das kommt dran</h4>${th.map(x=>`<button class="thlink" data-zuthema="${esc(x.id)}" type="button" style="--c:${farbe(x.fach)}"><span>${esc(x.titel)}</span>${QUIZ[x.id]?`<small>🧠 Teste dich</small>`:`<small>ansehen ›</small>`}</button>${x.material.length?`<div class="thmats">${mats(x.material).replace('<div class="mats">','<div class="mats" style="margin-top:0">')}</div>`:""}`).join("")}`:""}
     ${ck.length?`<h4>Checkliste – das kann ich</h4><div class="ckbar"><span>${n} / ${ck.length}</span><div class="bar"><i style="width:${n/ck.length*100}%"></i></div><span>${n===ck.length?"🏆":""}</span></div>${ck.map((c,i)=>`<label class="ck ${done.includes(i)?"done":""}"><input type="checkbox" data-ck="${esc(e.id)}" data-ci="${i}" ${done.includes(i)?"checked":""}><span>${esc(c)}</span></label>`).join("")}`:""}
     ${e.material.length?`<h4>Material</h4>${mats(e.material)}`:""}${ed}</div></div>`}
 function vArbeiten(){
@@ -575,6 +597,23 @@ function vArbeiten(){
   let h=kommend.length?kommend.map(arbeitKarte).join(""):leer(ghTok()?"Noch keine Klassenarbeit eingetragen. Mit ＋ → Klassenarbeit legst du eine an.":"Gerade steht keine Klassenarbeit an.","✍️");
   if(alt.length)h+=`<details class="alt"><summary>Vergangene Arbeiten (${alt.length})</summary>${alt.map(arbeitKarte).join("")}</details>`;
   $("#kaList").innerHTML=h;
+}
+function vAktuell(){
+  const akt=DATA.filter(e=>istAktuell(e)&&fachOk(e.fach)).sort((a,b)=>a.fach.localeCompare(b.fach));
+  const lt=DATA.filter(e=>e.typ==="theken"&&fachOk(e.fach)&&(!e.ende||e.ende>=heute));
+  let h="";
+  if(!akt.length)h+=leer(ghTok()?"Noch kein Thema aktiv. Im Reiter Themen ein Thema aufklappen und auf „☆ Als aktuelles Thema zeigen“ tippen.":"Gerade ist kein aktuelles Thema eingetragen.","⭐");
+  const faecher=[...new Set(akt.map(e=>e.fach))];
+  faecher.forEach(f=>{h+=`<div class="ahead" style="--c:${farbe(f)}"><span class="nm">${esc(f)}</span></div>`;
+    akt.filter(e=>e.fach===f).forEach(e=>{
+      const ka=DATA.filter(x=>x.typ==="arbeit"&&x.ende&&tage(x.ende)>=0&&(x.themen||[]).includes(e.id)).sort((a,b)=>a.ende-b.ende)[0];
+      const zeit=e.start?`<span class="pill">${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}</span>`:"";
+      let k=karte(e,zeit);
+      const extra=(ka?`<button class="kanote" data-ka="${esc(ka.id)}" type="button">✍️ <span>Kommt in der <b>${esc(ARTEN[ka.art==="test"?"test":"klassenarbeit"].label)}</b> ${rel(ka.ende)} (${fmt(ka.ende)})</span><span style="margin-left:auto">›</span></button>`:"")+(e.aktiv?aktBtn(e):"");
+      k=k.replace(/<\/div>$/,extra+"</div>");
+      h+=k})});
+  if(lt.length)h+=`<h2 class="sec">Lerntheken</h2>`+lt.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join("");
+  $("#akList").innerHTML=h;
 }
 function vTheken(){
   const lt=DATA.filter(e=>e.typ==="theken"&&fachOk(e.fach));
@@ -618,7 +657,7 @@ function render(){
   $("#tabbar").innerHTML=TABS.map(([k,l])=>{const n=k==="ha"?offeneHA().filter(e=>tage(e.ende||heute)<=1).length:0;
     return `<button class="tab ${S.tab===k?"on":""}" data-tab="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${n?`<span class="badge">${n}</span>`:""}</button>`}).join("");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+S.tab));
-  ({start:vStart,ha:vHA,themen:vThemen,arbeiten:vArbeiten,theken:vTheken,kal:vKal})[S.tab]();
+  ({start:vStart,ha:vHA,themen:vThemen,arbeiten:vArbeiten,aktuell:vAktuell,kal:vKal})[S.tab]();
   $("#plus").classList.toggle("on",!!ghTok());
 }
 function go(tab){S.tab=tab;history.replaceState(null,"",tab==="start"?location.pathname:"#"+tab);render();window.scrollTo({top:0})}
@@ -689,7 +728,7 @@ function themenPick(){const f=$("#enFach").value.trim().toLowerCase();const sel=
   const th=DATA.filter(e=>e.typ==="themen"&&e.id).sort((a,b)=>(a.fach.toLowerCase()===f?0:1)-(b.fach.toLowerCase()===f?0:1)||a.fach.localeCompare(b.fach));
   $("#enThemen").innerHTML=th.length?th.map(e=>`<label><input type="checkbox" value="${esc(e.id)}" ${sel.has(e.id)?"checked":""}><span><span style="color:${farbe(e.fach)};font-size:.75rem;font-weight:600">${esc(e.fach)}</span> ${esc(e.titel)}</span></label>`).join(""):`<span class="muted">Noch keine Themen mit Material angelegt.</span>`}
 function openEntry(a){
-  EN={typ:a?a.typ:(S.tab==="themen"?"themen":S.tab==="theken"?"theken":S.tab==="arbeiten"?"arbeit":"ha"),id:a?a.id:null,mats:[],neu:[],themen:a&&a.themen?a.themen.slice():[]};
+  EN={typ:a?a.typ:(S.tab==="themen"?"themen":S.tab==="aktuell"?"themen":S.tab==="arbeiten"?"arbeit":"ha"),id:a?a.id:null,mats:[],neu:[],themen:a&&a.themen?a.themen.slice():[]};
   $("#enArt").value=a&&a.art==="test"?"test":"klassenarbeit";$("#enCk").value=a&&a.checkliste?a.checkliste.join("\n"):"";
   if(a)(a.material||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const [n,r]=x.includes("|")?x.split("|").map(t=>t.trim()):[null,x];EN.mats.push({name:n||r.replace(/\.[^.]+$/,""),ref:r})});
   $("#enTitle").textContent=a?"Eintrag bearbeiten":"Eintragen";
@@ -701,7 +740,7 @@ function openEntry(a){
   const morgen=new Date(heute);morgen.setDate(morgen.getDate()+(heute.getDay()===5?3:1));
   $("#enEnde").value=a?(a.ende||""):(EN.typ==="ha"?iso(morgen):"");
   $("#enWho").value=a?(a.lehrkraft||""):(ls("lw_who")||"");
-  $("#enDel").style.display=a?"":"none";$("#enMsg").textContent="";$("#enLinkRow").classList.remove("on");
+  $("#enDel").style.display=a?"":"none";$("#enMsg").textContent="";$("#enLinkRow").classList.remove("on");$("#enVorh").classList.remove("on");
   enTyp(EN.typ);enFiles();$("#mEntry").classList.add("on");
 }
 function enFiles(){
@@ -757,6 +796,7 @@ async function enSave(del){
     let neuApp;
     if(del) neuApp=APP.filter(a=>a.id!==EN.id);
     else{const obj={id:EN.id||Date.now().toString(36),typ:EN.typ,fach,titel,beschreibung:$("#enDesc").value.trim(),start:EN.typ==="arbeit"?"":st,ende:en,material:mats.map(m=>`${m.name}|${m.ref}`).join("; "),lehrkraft:$("#enWho").value.trim()};
+      if(alt&&alt.aktiv&&EN.typ==="themen")obj.aktiv=true;
       if(EN.typ==="arbeit"){obj.art=$("#enArt").value;obj.themen=[...document.querySelectorAll("#enThemen input:checked")].map(i=>i.value);obj.checkliste=$("#enCk").value.split("\n").map(x=>x.trim().replace(/^[-•*]\s*/,"")).filter(Boolean)}
       neuApp=EN.id?APP.map(a=>a.id===EN.id?obj:a):APP.concat(obj);
       ls("lw_fach",fach);ls("lw_who",obj.lehrkraft)}
@@ -773,12 +813,30 @@ $("#enFach").addEventListener("change",()=>{if(EN.typ==="arbeit"){EN.themen=[...
 $("#enTyp").addEventListener("click",e=>{const b=e.target.closest("[data-typ]");if(b)enTyp(b.dataset.typ)});
 $("#enFile").addEventListener("change",e=>{[...e.target.files].forEach(f=>EN.neu.push({name:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),file:f}));e.target.value="";enFiles()});
 $("#enFiles").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const i=+b.dataset.rm.slice(1);(b.dataset.rm[0]==="m"?EN.mats:EN.neu).splice(i,1);enFiles()});
+function vorhListe(){const seen=new Set(),L=[];const pre=CONFIG.MATERIAL_ORDNER;
+  DATA.forEach(e=>e.material.forEach(m=>{let ref=m.href;if(ref.startsWith(pre))ref=decodeURIComponent(ref.slice(pre.length));if(seen.has(ref))return;seen.add(ref);L.push({name:m.name,ref,ext:m.ext,wo:`${e.fach} · ${e.titel}`})}));
+  const dabei=new Set(EN.mats.map(m=>m.ref));
+  $("#enVorhList").innerHTML=L.length?L.map((m,i)=>`<button type="button" data-vi="${i}" class="${dabei.has(m.ref)?"dabei":""}"><span><b style="font-size:.62rem;color:#fff;background:var(--leaf);border-radius:5px;padding:1px 5px;margin-right:6px">${esc(m.ext)}</b>${esc(m.name)}<small>${esc(m.wo)}</small></span><span class="plusi">${dabei.has(m.ref)?"✓":"＋"}</span></button>`).join(""):`<span class="muted">Noch kein Material vorhanden.</span>`;
+  vorhListe.L=L}
+$("#enVorhBtn").onclick=()=>{const v=$("#enVorh");v.classList.toggle("on");if(v.classList.contains("on"))vorhListe()};
+$("#enVorhList").addEventListener("click",e=>{const b=e.target.closest("[data-vi]");if(!b)return;const m=vorhListe.L[+b.dataset.vi];
+  if(!EN.mats.some(x=>x.ref===m.ref)){EN.mats.push({name:m.name.replace(/[|;]/g," "),ref:m.ref});enFiles();vorhListe()}});
 $("#enLinkBtn").onclick=()=>{$("#enLinkRow").classList.toggle("on");$("#enLinkUrl").focus()};
 $("#enLinkAdd").onclick=()=>{let u=$("#enLinkUrl").value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u="https://"+u;
   EN.mats.push({name:$("#enLinkName").value.trim().replace(/[|;]/g," ")||u.replace(/^https?:\/\/(www\.)?/,"").split("/")[0],ref:u});$("#enLinkName").value=$("#enLinkUrl").value="";$("#enLinkRow").classList.remove("on");enFiles()};
 $("#enCancel").onclick=()=>$("#mEntry").classList.remove("on");
 $("#enSave").onclick=()=>enSave(false);
 $("#enDel").onclick=()=>{if(confirm("Diesen Eintrag wirklich löschen?"))enSave(true)};
+
+/* ---------- Aktuelles Thema schalten ---------- */
+async function setAktiv(id){
+  const a=APP.find(x=>x.id===id);if(!a)return;const neu=!a.aktiv;
+  const neuApp=APP.map(x=>x.id===id?{...x,aktiv:neu}:x);
+  toast("Speichere …");
+  try{await commitDateien([{pfad:CONFIG.GITHUB.eintraege,b64:b64Text(JSON.stringify({format:"lernwerk-eintraege",v:1,aktualisiert:iso(new Date()),eintraege:neuApp},null,1))}],`${neu?"Aktuell":"Nicht mehr aktuell"}: ${a.fach} – ${a.titel}`);
+    APP=neuApp;mischen();render();toast(neu?`⭐ „${a.titel}“ steht jetzt unter Aktuell.`:`„${a.titel}“ ist nicht mehr aktuell.`)}
+  catch(err){toast("Nicht gespeichert: "+err.message)}
+}
 
 /* ---------- Teste dich ---------- */
 function bestOf(id){const v=ls("lw_q_"+id);return v?JSON.parse(v):null}
@@ -832,11 +890,11 @@ async function ladeJson(datei){
 async function ladeTermine(){const r=await ladeJson(CONFIG.GITHUB.datei);if(r.sha)TSHA=r.sha;return r.json.termine||[]}
 async function ladeEintraege(){return (await ladeJson(CONFIG.GITHUB.eintraege)).json.eintraege||[]}
 const TYPTXT={ha:"Hausaufgabe",themen:"Thema",theken:"Lerntheke",arbeit:"Klassenarbeit"};
-function vonApp(a){return {art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
+function vonApp(a){return {aktiv:!!a.aktiv,art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
 function mischen(){DATA=SHEET.concat(APP.map(vonApp))}
 async function start(){
   document.title=CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.KLASSE;
-  const h=location.hash.slice(1); if(TABS.some(t=>t[0]===h)) S.tab=h;
+  let h=location.hash.slice(1); if(h==="theken")h="aktuell"; if(TABS.some(t=>t[0]===h)) S.tab=h;
   render();
   APP=await ladeEintraege();
   QUIZ=(await ladeJson("quiz.json")).json.quiz||{};
@@ -855,9 +913,10 @@ async function start(){
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
-  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-ka],[data-zuthema],[data-tk],[data-fg],[data-alle],[data-close]"); if(!x)return;
+  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-eedit],[data-quiz],[data-akt],[data-ka],[data-zuthema],[data-tk],[data-fg],[data-alle],[data-close]"); if(!x)return;
   if(x.dataset.eedit){openEntry(APP.find(a=>a.id===x.dataset.eedit));return}
   if(x.dataset.quiz){quizStart(x.dataset.quiz);return}
+  if(x.dataset.akt){setAktiv(x.dataset.akt);return}
   if(x.dataset.ka!==undefined){go("arbeiten");setTimeout(()=>{const el=document.getElementById("ka-"+x.dataset.ka);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},50);return}
   if(x.dataset.zuthema){const id=x.dataset.zuthema;S.auf.add(id);S.fach="";go("themen");setTimeout(()=>{const b=document.querySelector(`[data-tk="${CSS.escape(id)}"]`);if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},50);return}
   if(x.dataset.tk){const k=x.dataset.tk;S.auf.has(k)?S.auf.delete(k):S.auf.add(k);const c=x.closest(".tk");c.classList.toggle("open");x.setAttribute("aria-expanded",c.classList.contains("open"));return}

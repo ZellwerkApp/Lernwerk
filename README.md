@@ -8,6 +8,7 @@
 - **Eintragen in der App:** unten auf „Lehrkraft“ tippen, GitHub-Schlüssel einrichten. Danach erscheint der goldene ＋-Knopf für Hausaufgaben, Themen, Lerntheken (mit Datei-Upload bis 20 MB oder Links) und Termine. Gespeichert wird in `eintraege.json`, `kalender.json` und `material/`.
 - **Teste dich:** Quizfragen pro Bereich stehen in `quiz.json` (Schlüssel = ID des Eintrags aus `eintraege.json`). Bei `a` ist die erste Antwort die richtige, die App mischt. Bei `t` wird eine Antwort eingetippt.
 - **Klassenarbeiten:** über ＋ → Klassenarbeit. Termin, Themen (verlinkt), Checkliste und Material. Erscheinen automatisch im Kalender und in der Übersicht.
+- **Aktuell:** im Reiter Themen ein Thema aufklappen → „☆ Als aktuelles Thema zeigen“. Es erscheint dann im Reiter Aktuell und in der Übersicht.
 - **Kalender:** unten auf „Lehrkraft“ tippen, GitHub-Schlüssel einrichten, dann im Reiter Kalender Termine eintragen (gespeichert in `kalender.json`).
 - **Link für Eltern:** `https://zellwerkapp.github.io/Lernwerk/`
 
