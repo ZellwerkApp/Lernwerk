@@ -2,315 +2,563 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lernwerk – Hausaufgaben, Themen & Lerntheken</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2e4d">
+<title>Lernwerk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f6f4ef; --card:#ffffff; --ink:#1f2328; --muted:#6b7078; --line:#e4e0d8;
-  --accent:#2f5d50; --accent-soft:#e3eee9; --warn:#b4532a; --warn-soft:#fbeae2;
-  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  color-scheme:light dark;
+  --bg:light-dark(#f3f6fa,#0e1319);
+  --card:light-dark(#ffffff,#161e27);
+  --ink:light-dark(#14212e,#e5edf5);
+  --soft:light-dark(#5a6878,#a5b3c2);
+  --line:light-dark(#d9e2ec,#2a3746);
+  --leaf:light-dark(#1d5f93,#8cc2ef);
+  --leafbg:light-dark(#e3eef8,#1a2b3d);
+  --amber:light-dark(#a8740f,#e8b84e);
+  --amberbg:light-dark(#fbf1d6,#3a2f14);
+  --bad:light-dark(#b3261e,#f2867f);
+  --badbg:light-dark(#fbe7e5,#3a1d1b);
+  --water:light-dark(#2a8a7d,#6fd0c2);
+  --waterbg:light-dark(#e0f3f0,#163330);
+  --violet:light-dark(#5b3a9e,#b9a4ec);
+  --violetbg:light-dark(#ece6f7,#2a2142);
+  --grey:light-dark(#6b7684,#9aa7b5);
+  --greybg:light-dark(#eceff3,#232c36);
+  --gold:#e3b04b; --gold2:#f6dc95;
+  --forest:#0f2e4d; --forest2:#1d5f93;
+  --serif:Fraunces,Georgia,serif;
+  --sans:Lexend,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
-header{background:var(--accent);color:#fff;padding:22px 18px 18px}
-.wrap{max-width:860px;margin:0 auto}
-h1{margin:0;font-size:1.55rem;letter-spacing:-.01em}
-.sub{opacity:.85;font-size:.92rem;margin-top:2px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-select,input[type=search]{font:inherit;font-size:.95rem;padding:9px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.95);color:var(--ink);min-height:40px}
-input[type=search]{flex:1;min-width:160px}
-nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 10px}
-nav.tabs button{font:inherit;font-weight:600;font-size:.95rem;background:none;border:0;padding:13px 8px;flex:1;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
-nav.tabs .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:99px;background:var(--line);color:var(--ink);font-size:.75rem;line-height:20px;text-align:center}
-nav.tabs button.on .count{background:var(--accent);color:#fff}
-main{padding:16px 14px 60px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:99px;cursor:pointer;color:var(--ink)}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
-.banner{background:#fff7dc;border:1px solid #efdc9c;padding:10px 14px;border-radius:10px;font-size:.88rem;margin-bottom:14px}
-.banner.err{background:var(--warn-soft);border-color:#efc3ad}
-h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:22px 2px 10px}
-h2:first-child{margin-top:4px}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px;border-left:5px solid var(--c,#999)}
-.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.card h3{margin:2px 0 4px;font-size:1.05rem}
-.fach{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
-.meta{font-size:.82rem;color:var(--muted)}
-.desc{margin:6px 0 0;font-size:.94rem;white-space:pre-line}
-.due{flex-shrink:0;text-align:right;font-size:.82rem;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
-.due.soon{background:var(--warn-soft);color:var(--warn)}
-.due.past{background:#eee;color:var(--muted)}
-.now{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.45;font-size:16px;-webkit-font-smoothing:antialiased;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,var(--forest) 0%,var(--forest2) 100%);border-bottom:3px solid var(--gold);color:#fff;padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:62px}
+.logo{width:38px;height:38px;flex-shrink:0}
+.brand h1{font-family:var(--serif);font-size:1.35rem;margin:0;color:var(--gold2);letter-spacing:.01em;line-height:1.1}
+.brand div{font-size:.8rem;color:#cfe0f0}
+
+/* Seite */
+main{padding:16px 0 20px}
+.view{display:none;animation:fade .2s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h2.sec{font-family:var(--serif);font-size:1.15rem;margin:24px 2px 10px;color:var(--ink)}
+h2.sec:first-child{margin-top:4px}
+.lbl{font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:20px 4px 8px}
+
+/* Hero */
+.hero{background:radial-gradient(120% 90% at 85% 10%,#3b86c4 0%,transparent 55%),linear-gradient(140deg,var(--forest) 0%,#16436c 60%,#1b5385 100%);color:#fff;border-radius:24px;padding:20px;box-shadow:0 10px 30px -14px rgba(15,46,77,.65);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;bottom:-40px;width:160px;height:160px;border-radius:50%;border:18px solid rgba(246,220,149,.12)}
+.hero .hi{font-size:.85rem;color:#cfe0f0}
+.hero h2{font-family:var(--serif);color:var(--gold2);font-size:1.45rem;margin:4px 0 2px;line-height:1.2}
+.hero .next{font-size:.95rem;color:#e6f0fa;margin-top:2px;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer}
+.stat b{display:block;font-family:var(--serif);font-size:1.5rem;color:#fff;line-height:1.1}
+.stat span{font-size:.72rem;color:#cfe0f0}
+
+/* Fach-Chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;font-size:.85rem;border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:36px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Karten */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 10px -6px rgba(15,46,77,.25);position:relative;overflow:hidden}
+.card.f{padding-left:20px}
+.card.f::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.card .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:2px 0 3px;font-size:1.02rem;font-weight:600;line-height:1.3}
+.fach{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.desc{margin:6px 0 0;font-size:.93rem;white-space:pre-line;color:var(--ink)}
+.who{font-size:.8rem;color:var(--soft);margin-top:8px}
+.pill{flex-shrink:0;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:10px;background:var(--leafbg);color:var(--leaf);white-space:nowrap}
+.pill.soon{background:var(--amberbg);color:var(--amber)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.past{background:var(--greybg);color:var(--grey)}
+.now{display:inline-block;font-size:.68rem;font-weight:600;color:#3a2a05;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:7px;padding:2px 7px;margin-left:6px;vertical-align:2px}
 .mats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.mat{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:6px 10px;border-radius:9px}
-.mat:hover{border-color:var(--accent);color:var(--accent)}
-.mat b{font-size:.68rem;font-weight:700;color:#fff;background:var(--muted);border-radius:4px;padding:1px 5px}
-.empty{text-align:center;color:var(--muted);padding:40px 10px}
-details summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:18px 2px 10px}
-details .card{opacity:.75}
-.timeline{position:relative;margin-left:8px;padding-left:18px;border-left:2px solid var(--line)}
-.timeline .card{position:relative}
-.timeline .card::before{content:"";position:absolute;left:-26px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--c)}
-.timeline .card.live::before{background:var(--c)}
-footer{text-align:center;font-size:.78rem;color:var(--muted);padding:10px 0 30px}
-@media print{header .controls,nav.tabs{display:none}.card{box-shadow:none;border:1px solid #ccc}}
+.mat{display:inline-flex;align-items:center;gap:7px;font-size:.85rem;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:7px 11px;border-radius:11px;min-height:38px}
+.mat:hover{border-color:var(--leaf);color:var(--leaf)}
+.mat b{font-size:.64rem;font-weight:600;color:#fff;background:var(--leaf);border-radius:5px;padding:2px 5px}
+.empty{text-align:center;color:var(--soft);padding:34px 10px;font-size:.95rem}
+.empty .big{font-size:2rem;display:block;margin-bottom:6px}
+details>summary{cursor:pointer;color:var(--soft);font-size:.9rem;margin:18px 4px 10px;list-style:none;display:flex;align-items:center;gap:6px;min-height:36px}
+details>summary::before{content:"›";font-size:1.2rem;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details .card{opacity:.7}
+.banner{background:var(--amberbg);color:var(--amber);border-radius:14px;padding:11px 14px;font-size:.86rem;margin-bottom:14px}
+.banner.bad{background:var(--badbg);color:var(--bad)}
+.banner code{font-size:.82rem}
+
+/* Zeitleiste Themen */
+.tl{position:relative;margin-left:8px;padding-left:20px;border-left:2px dashed var(--line)}
+.tl .card::after{content:"";position:absolute}
+.tl .dot{position:absolute;left:-29px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--c);z-index:2}
+.tl .item{position:relative}
+.tl .item.live .dot{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+
+/* Kalender */
+.cal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 2px 10px -6px rgba(15,46,77,.25)}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
+.calhead h3{font-family:var(--serif);font-size:1.2rem;margin:0}
+.navb{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center}
+.navb.txt{width:auto;padding:0 12px;font-size:.82rem;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wd{font-size:.7rem;text-align:center;color:var(--soft);font-weight:600;padding:4px 0}
+.day{aspect-ratio:1/1.05;border-radius:12px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;font-size:.9rem;position:relative}
+.day.out{color:var(--soft);opacity:.45}
+.day.we{color:var(--soft)}
+.day.today span.n{background:var(--leaf);color:var(--card);font-weight:600}
+.day span.n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.day.sel{background:var(--leafbg)}
+.day.frei{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--greybg) 5px 9px)}
+.day.frei.sel{background:var(--leafbg)}
+.dots{display:flex;gap:3px;margin-top:3px;height:7px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--k)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:.75rem;color:var(--soft);margin:12px 4px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:50%;background:var(--k)}
+.ev{display:flex;gap:12px;align-items:stretch}
+.ev .date{flex-shrink:0;width:52px;border-radius:14px;background:var(--kb);color:var(--k);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0}
+.ev .date b{font-family:var(--serif);font-size:1.35rem;line-height:1}
+.ev .date span{font-size:.68rem;font-weight:600;text-transform:uppercase}
+.ev .body{flex:1;min-width:0}
+.art{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--k)}
+.edit{border:0;background:var(--bg);border-radius:10px;width:36px;height:36px;cursor:pointer;flex-shrink:0;color:var(--soft)}
+
+/* Buttons */
+.btn{min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:linear-gradient(135deg,#174f7d 0%,#2a76b4 100%);color:#fff!important;font-weight:600;cursor:pointer;font-size:1rem;box-shadow:0 4px 12px -6px rgba(23,79,125,.7)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a05!important;box-shadow:0 4px 12px -6px rgba(168,116,15,.6)}
+.btn.ghost{background:var(--bg);border:1px solid var(--line);color:var(--ink)!important;box-shadow:none}
+.btn.del{background:var(--badbg);color:var(--bad)!important;box-shadow:none}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.5}
+.fab{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 4px}
+
+/* Tab-Leiste */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px -12px rgba(15,46,77,.4)}
+.tabbar .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
+.tab{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:.7rem;color:var(--soft);position:relative;min-height:60px}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--leaf);font-weight:600}
+.tab.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+.tab .badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:.6rem;font-weight:600;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* Dialog */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,20,33,.55);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .2s ease}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-family:var(--serif);font-size:1.3rem;margin:0 0 14px;color:var(--leaf)}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:.8rem;color:var(--soft);margin:0 2px 5px}
+.fld input,.fld select,.fld textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.fld textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.acts .btn{flex:1}
+.muted{color:var(--soft);font-size:.86rem}
+ol.muted{padding-left:20px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:.88rem;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;font-size:.76rem;color:var(--soft);padding:24px 0 10px}
+footer button{border:0;background:none;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.76rem;padding:6px}
+@media print{.tabbar,.top,.chips,footer{display:none}.view{display:block!important}body{padding:0}}
 </style>
 </head>
 <body>
 
-<header>
+<header class="top">
   <div class="wrap">
-    <h1 id="appTitle">Lernwerk</h1>
-    <div class="sub" id="appSub">Hausaufgaben, Themen & Lerntheken auf einen Blick</div>
-    <div class="controls">
-      <select id="klasse" aria-label="Klasse wählen"></select>
-      <input type="search" id="suche" placeholder="Suchen …" aria-label="Suchen">
-    </div>
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" fill="rgba(255,255,255,.1)" stroke="#e3b04b" stroke-width="1.5"/>
+      <path d="M10 13.5c3.5-1.2 7-.8 10 1.5v13c-3-2.3-6.5-2.7-10-1.5z" fill="#f6dc95"/>
+      <path d="M30 13.5c-3.5-1.2-7-.8-10 1.5v13c3-2.3 6.5-2.7 10-1.5z" fill="#e3b04b"/>
+    </svg>
+    <div class="brand"><h1 id="appTitle">Lernwerk</h1><div id="appSub"></div></div>
   </div>
 </header>
 
-<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
-
-<main><div class="wrap">
+<main class="wrap">
   <div id="status"></div>
-  <div class="chips" id="faecher"></div>
-  <div id="inhalt"></div>
-</div></main>
 
-<footer class="wrap" id="foot"></footer>
+  <section class="view on" id="v-start"></section>
+  <section class="view" id="v-ha"><div class="chips" data-chips></div><div id="haList"></div></section>
+  <section class="view" id="v-themen"><div class="chips" data-chips></div><div id="thList"></div></section>
+  <section class="view" id="v-theken"><div class="chips" data-chips></div><div id="ltList"></div></section>
+  <section class="view" id="v-kal"><div class="chips" data-chips></div><div id="calBox"></div><div id="calList"></div></section>
+
+  <footer><span id="stand"></span><br><button id="openTeacher">Lehrkraft</button></footer>
+</main>
+
+<nav class="tabbar"><div class="wrap" id="tabbar"></div></nav>
+
+<div class="modal" id="mEvent"><div class="sheet">
+  <h3 id="evTitle">Termin</h3>
+  <div class="two">
+    <label class="fld"><span>Datum</span><input type="date" id="evDatum"></label>
+    <label class="fld"><span>bis (optional)</span><input type="date" id="evBis"></label>
+  </div>
+  <div class="two">
+    <label class="fld"><span>Art</span><select id="evArt"></select></label>
+    <label class="fld"><span>Fach (optional)</span><select id="evFach"></select></label>
+  </div>
+  <label class="fld"><span>Titel</span><input id="evName" placeholder="z. B. Englischarbeit Simple past" maxlength="80"></label>
+  <label class="fld"><span>Hinweis für Eltern (optional)</span><textarea id="evNotiz" placeholder="z. B. Inhalte: Unit 3, Checkliste im Reiter Themen" maxlength="400"></textarea></label>
+  <div class="acts">
+    <button class="btn del sm" id="evDel" type="button">Löschen</button>
+    <button class="btn ghost" id="evCancel" type="button">Abbrechen</button>
+    <button class="btn gold" id="evSave" type="button">Speichern</button>
+  </div>
+  <p class="muted" id="evMsg"></p>
+</div></div>
+
+<div class="modal" id="mTeacher"><div class="sheet">
+  <h3>Lehrkraft-Zugang</h3>
+  <div id="ghBox"></div>
+  <div class="acts" style="margin-top:14px"><button class="btn ghost" data-close type="button">Schließen</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 /* =========================================================
-   CONFIG – hier anpassen
+   EINSTELLUNGEN
    ========================================================= */
 const CONFIG = {
-  // Link aus Google Sheets: Datei → Teilen → Im Web veröffentlichen → Blatt "Einträge" → CSV
+  // Google Sheets: Datei → Teilen → Im Web veröffentlichen → Blatt "Einträge" → CSV.
   // Solange leer, zeigt die App Demo-Daten.
   SHEET_CSV_URL: "",
-
   TITEL: "Lernwerk",
-  UNTERTITEL: "Hausaufgaben, Themen & Lerntheken auf einen Blick",
-
-  // Ordner im GitHub-Repo, in den du Material hochlädst
+  KLASSE: "Klasse 6b",                 // erscheint oben unter dem Titel
   MATERIAL_ORDNER: "material/",
-
-  // Ab wie vielen Tagen vor Abgabe die Hausaufgabe orange markiert wird
-  BALD_FAELLIG_TAGE: 2
+  BALD_FAELLIG_TAGE: 2,
+  GITHUB: {owner:"ZellwerkApp", repo:"Lernwerk", datei:"kalender.json", branch:"main"}
 };
 
-/* =========================================================
-   Ab hier nichts ändern nötig
-   ========================================================= */
-const TYPEN = {
-  hausaufgaben: {label:"Hausaufgaben", match:["hausaufgabe","ha"]},
-  themen:       {label:"Themen", match:["thema","lernbereich","unterrichtsthema"]},
-  lerntheken:   {label:"Lerntheken", match:["lerntheke","material"]}
+/* Arten von Kalender-Terminen */
+const ARTEN = {
+  klassenarbeit:{label:"Klassenarbeit", k:"var(--bad)",    kb:"var(--badbg)"},
+  test:         {label:"Test",          k:"var(--amber)",  kb:"var(--amberbg)"},
+  abgabe:       {label:"Abgabe",        k:"var(--leaf)",   kb:"var(--leafbg)"},
+  ausflug:      {label:"Ausflug / Projekt", k:"var(--water)", kb:"var(--waterbg)"},
+  eltern:       {label:"Elternabend / Gespräch", k:"var(--violet)", kb:"var(--violetbg)"},
+  frei:         {label:"Ferien / unterrichtsfrei", k:"var(--grey)", kb:"var(--greybg)"},
+  sonstiges:    {label:"Sonstiges",     k:"var(--soft)",   kb:"var(--greybg)"}
 };
-const FARBEN = ["#2f6db5","#c0392b","#2e8b57","#8e44ad","#d17a00","#16808a","#b03a74","#5d6d1e","#6b4f2a","#3b4cca"];
+const FARBEN = ["#2a76b4","#c0392b","#2e8b57","#7d4fc4","#d17a00","#16808a","#b03a74","#6b7d1e","#8a5a2b","#3b4cca"];
 const WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const GH_K = "lernwerk_gh";
 
-const DEMO_CSV = `Klasse;Fach;Typ;Titel;Beschreibung;Start;Ende;Material;Lehrkraft
-6b;Biologie;Thema;Skelett des Menschen;Aufbau des Skeletts, Gelenke, Knochen;24.11.2026;12.12.2026;;Fr. Beispiel
-6b;Biologie;Hausaufgabe;Arbeitsblatt Gelenke;AB Seite 2 fertig ausfüllen;08.12.2026;+1;Gelenke-AB.pdf;Fr. Beispiel
-6b;Englisch;Hausaufgabe;Simple past – Vokabeln;Unit 3, Vokabeln S. 204 lernen;09.12.2026;+5;;Hr. Muster
-6b;Englisch;Lernbereich;Simple past;Regelmäßige und unregelmäßige Verben, Fragen und Verneinung;01.12.2026;19.12.2026;Checkliste Englischarbeit|Checkliste-Simple-Past.pdf;Hr. Muster
-6b;Englisch;Lerntheke;Lerntheke Simple past;Stationen 1–6, Lösungen liegen im Klassenraum;01.12.2026;19.12.2026;"Station 1–3.pdf;Station 4–6.pdf;Erklärvideo|https://example.org/video";Hr. Muster
-6b;Mathematik;Hausaufgabe;Brüche erweitern;Buch S. 87 Nr. 3a–f;05.12.2026;-1;;Fr. Zahl
-6b;Mathematik;Thema;Brüche;Erweitern, kürzen, vergleichen;10.11.2026;18.12.2026;;Fr. Zahl
-6b;Biologie;Thema;Wirbeltiere;Kennzeichen der Wirbeltierklassen;05.01.2027;30.01.2027;;Fr. Beispiel
-9a;Biologie;Thema;Immunsystem;Unspezifische und spezifische Abwehr;01.12.2026;23.01.2027;;Fr. Beispiel
-9a;Biologie;Hausaufgabe;Steckbrief Krankheitserreger;Steckbrief zu einem Virus oder Bakterium;10.12.2026;+6;Vorlage Steckbrief.docx;Fr. Beispiel`;
+const ICONS = {
+  start:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+  ha:'<path d="M8 4h8M9 4v2h6V4M6 6h12v14H6z"/><path d="M9 12l2 2 4-4"/>',
+  themen:'<path d="M4 6h16M4 12h10M4 18h13"/><circle cx="19" cy="12" r="1.5"/>',
+  theken:'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c2.5 2 7.5 2 10 0v-4.5"/>',
+  kal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+};
+const TABS = [["start","Übersicht"],["ha","Aufgaben"],["themen","Themen"],["theken","Lerntheken"],["kal","Kalender"]];
 
-let DATA = [], STATE = {klasse:"", fach:"", tab:"hausaufgaben", q:""};
+/* ---------- Demo-Daten ---------- */
+const DEMO_CSV = `Fach;Typ;Titel;Beschreibung;Start;Ende;Material;Lehrkraft
+Biologie;Thema;Skelett des Menschen;Aufbau des Skeletts, Gelenke, Knochen;-16;+2;;Fr. Beispiel
+Biologie;Hausaufgabe;Arbeitsblatt Gelenke;AB Seite 2 fertig ausfüllen;-2;+1;Gelenke-AB.pdf;Fr. Beispiel
+Englisch;Hausaufgabe;Simple past – Vokabeln;Unit 3, Vokabeln S. 204 lernen;-1;+5;;Hr. Muster
+Englisch;Lernbereich;Simple past;Regelmäßige und unregelmäßige Verben, Fragen und Verneinung;-9;+9;Checkliste Englischarbeit|Checkliste-Simple-Past.pdf;Hr. Muster
+Englisch;Lerntheke;Lerntheke Simple past;Stationen 1–6, Lösungen liegen im Klassenraum;-9;+9;"Station 1–3.pdf;Station 4–6.pdf;Erklärvideo|https://example.org/video";Hr. Muster
+Mathematik;Hausaufgabe;Brüche erweitern;Buch S. 87 Nr. 3a–f;-5;-1;;Fr. Zahl
+Mathematik;Thema;Brüche;Erweitern, kürzen, vergleichen;-30;+8;;Fr. Zahl
+Biologie;Thema;Wirbeltiere;Kennzeichen der Wirbeltierklassen;+26;+50;;Fr. Beispiel`;
+const DEMO_TERMINE = [
+  {id:"d1",datum:"+6",art:"klassenarbeit",fach:"Englisch",titel:"Englischarbeit Simple past",notiz:"Inhalte stehen im Reiter Themen → Englisch."},
+  {id:"d2",datum:"+3",art:"test",fach:"Mathematik",titel:"Kurztest Brüche",notiz:""},
+  {id:"d3",datum:"+13",bis:"+27",art:"frei",fach:"",titel:"Weihnachtsferien",notiz:""},
+  {id:"d4",datum:"+1",art:"eltern",fach:"",titel:"Elternabend 19 Uhr",notiz:"Raum 204"}
+];
+
+/* ---------- Zustand ---------- */
+let DATA=[], TERMINE=[], TSHA=null, DEMO=false;
+const S = {tab:"start", fach:"", calY:0, calM:0, sel:null};
 const $ = s => document.querySelector(s);
 const heute = (()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+S.calY=heute.getFullYear(); S.calM=heute.getMonth();
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+const ghTok = () => ls(GH_K);
 
-function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
-
-/* ---- CSV parsen (Komma, Semikolon oder Tab, Anführungszeichen) ---- */
-function parseCSV(text){
-  text = text.replace(/^﻿/,"");
-  const first = text.split(/\r?\n/)[0];
-  const sep = [";",",","\t"].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
-  const rows=[]; let row=[], cell="", q=false;
-  for(let i=0;i<text.length;i++){
-    const c=text[i];
-    if(q){ if(c=='"'){ if(text[i+1]=='"'){cell+='"';i++} else q=false } else cell+=c; }
-    else if(c=='"') q=true;
-    else if(c==sep){ row.push(cell); cell=""; }
-    else if(c=="\n"||c=="\r"){ if(c=="\r"&&text[i+1]=="\n") i++; row.push(cell); rows.push(row); row=[]; cell=""; }
-    else cell+=c;
-  }
-  if(cell!==""||row.length){row.push(cell);rows.push(row)}
-  const head = rows.shift().map(h=>h.trim().toLowerCase());
-  const idx = n => head.findIndex(h=>h.startsWith(n));
-  const col = {klasse:idx("klasse"),fach:idx("fach"),typ:idx("typ"),titel:idx("titel"),beschreibung:idx("beschreibung"),start:idx("start"),ende:idx("ende"),material:idx("material"),lehrkraft:idx("lehrkraft")};
-  return rows.filter(r=>r.some(x=>x.trim())).map(r=>{
-    const g = k => col[k]>=0 ? (r[col[k]]||"").trim() : "";
-    return {klasse:g("klasse"),fach:g("fach"),typ:typVon(g("typ")),titel:g("titel"),beschreibung:g("beschreibung"),
-            start:datum(g("start")),ende:datum(g("ende")),material:materialListe(g("material")),lehrkraft:g("lehrkraft")};
-  }).filter(e=>e.titel||e.beschreibung);
-}
-function typVon(t){t=t.toLowerCase().trim();for(const k in TYPEN) if(TYPEN[k].match.some(m=>t.startsWith(m))) return k;return "themen"}
+/* ---------- Helfer ---------- */
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmt = d => d ? `${WT[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}.` : "";
+const tage = d => Math.round((d-heute)/864e5);
+function rel(d){const t=tage(d);return t===0?"heute":t===1?"morgen":t===-1?"gestern":t>1&&t<7?`in ${t} Tagen`:t<0?`vor ${-t} Tagen`:`am ${fmt(d)}`}
 function datum(s){
-  if(!s) return null;
-  if(/^[+-]\d+$/.test(s)){const d=new Date(heute);d.setDate(d.getDate()+parseInt(s));return d} // nur für Demo
+  if(!s) return null; s=String(s).trim();
+  if(/^[+-]\d+$/.test(s)){const d=new Date(heute);d.setDate(d.getDate()+parseInt(s));return d}
   let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/);
   if(m){let y=m[3]?+m[3]:heute.getFullYear(); if(y<100) y+=2000; return new Date(y,m[2]-1,+m[1])}
   m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return new Date(+m[1],m[2]-1,+m[3]);
   m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3],m[1]-1,+m[2]);
   return null;
 }
-function materialListe(s){
-  return s.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
-    let name, link;
-    if(x.includes("|")) [name,link]=x.split("|").map(t=>t.trim()); else {link=x; name=null}
-    const istUrl=/^https?:\/\//i.test(link);
-    const href = istUrl ? link : CONFIG.MATERIAL_ORDNER + link.split("/").map(encodeURIComponent).join("/");
-    const ext = istUrl ? (link.match(/\.(\w{2,4})(\?|$)/)||[])[1] || "LINK" : (link.split(".").pop()||"");
-    if(!name) name = istUrl ? link.replace(/^https?:\/\/(www\.)?/,"").split("/")[0] : link.replace(/\.[^.]+$/,"").replace(/[-_]/g," ");
-    return {name, href, ext:ext.toUpperCase().slice(0,4)};
-  });
-}
+function farbe(f){const alle=[...new Set([...DATA.map(e=>e.fach),...TERMINE.map(t=>t.fach)].filter(Boolean))].sort();return FARBEN[Math.max(0,alle.indexOf(f))%FARBEN.length]}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3200)}
 
-/* ---- Helfer ---- */
-const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = d => d ? `${WT[d.getDay()]}, ${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.` : "";
-const tageBis = d => Math.round((d-heute)/864e5);
-function farbe(fach){const alle=[...new Set(DATA.map(e=>e.fach))].sort();return FARBEN[Math.max(0,alle.indexOf(fach))%FARBEN.length]}
-function sichtbar(){
-  const q=STATE.q.toLowerCase();
-  return DATA.filter(e=>(!STATE.klasse||e.klasse===STATE.klasse)&&(!STATE.fach||e.fach===STATE.fach)&&
-    (!q||[e.titel,e.beschreibung,e.fach,e.lehrkraft].join(" ").toLowerCase().includes(q)));
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  text=text.replace(/^﻿/,"");
+  const first=text.split(/\r?\n/)[0];
+  const sep=[";",",","\t"].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c=='"'){if(text[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c=='"')q=true; else if(c==sep){row.push(cell);cell=""}
+    else if(c=="\n"||c=="\r"){if(c=="\r"&&text[i+1]=="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}
+    else cell+=c}
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  const head=rows.shift().map(h=>h.trim().toLowerCase());
+  const ix=n=>head.findIndex(h=>h.startsWith(n));
+  const col={fach:ix("fach"),typ:ix("typ"),titel:ix("titel"),beschreibung:ix("beschreibung"),start:ix("start"),ende:ix("ende"),material:ix("material"),lehrkraft:ix("lehrkraft")};
+  return rows.filter(r=>r.some(x=>x.trim())).map(r=>{const g=k=>col[k]>=0?(r[col[k]]||"").trim():"";
+    return {fach:g("fach"),typ:typVon(g("typ")),titel:g("titel"),beschreibung:g("beschreibung"),start:datum(g("start")),ende:datum(g("ende")),material:matListe(g("material")),lehrkraft:g("lehrkraft")}
+  }).filter(e=>e.titel||e.beschreibung);
 }
+function typVon(t){t=t.toLowerCase();if(t.startsWith("haus")||t==="ha")return"ha";if(t.startsWith("lernth")||t.startsWith("mat"))return"theken";return"themen"}
+function matListe(s){return s.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
+  let name,link; if(x.includes("|"))[name,link]=x.split("|").map(t=>t.trim()); else link=x;
+  const url=/^https?:\/\//i.test(link);
+  const href=url?link:CONFIG.MATERIAL_ORDNER+link.split("/").map(encodeURIComponent).join("/");
+  let ext=url?((link.match(/\.(\w{2,4})(\?|$)/)||[])[1]||"LINK"):(link.split(".").pop()||"");
+  if(/youtu|vimeo|video/i.test(link)&&url)ext="VIDEO";
+  if(!name)name=url?link.replace(/^https?:\/\/(www\.)?/,"").split("/")[0]:link.replace(/\.[^.]+$/,"").replace(/[-_]/g," ");
+  return {name,href,ext:ext.toUpperCase().slice(0,5)}})}
 
-/* ---- Rendern ---- */
-function matHTML(m){ if(!m.length) return ""; return `<div class="mats">${m.map(x=>`<a class="mat" href="${esc(x.href)}" target="_blank" rel="noopener"><b>${esc(x.ext)}</b>${esc(x.name)}</a>`).join("")}</div>` }
-function karte(e, extraRechts="", cls=""){
-  return `<div class="card ${cls}" style="--c:${farbe(e.fach)}">
-    <div class="top"><div>
-      <div class="fach">${esc(e.fach)}${STATE.klasse?"":` · ${esc(e.klasse)}`}</div>
-      <h3>${esc(e.titel)}</h3>
-    </div>${extraRechts}</div>
-    ${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}
-    ${matHTML(e.material)}
-    ${e.lehrkraft?`<div class="meta" style="margin-top:8px">${esc(e.lehrkraft)}</div>`:""}
-  </div>`;
+/* ---------- Termine ---------- */
+function normTermin(t){return {...t,d:datum(t.datum),b:datum(t.bis)||datum(t.datum)}}
+function termineAm(d){return TERMINE.filter(t=>t.d&&t.d<=d&&t.b>=d)}
+function hasAm(d){return DATA.filter(e=>e.typ==="ha"&&e.ende&&+e.ende===+d)}
+const fachOk = f => !S.fach || f===S.fach;
+
+/* ---------- Bausteine ---------- */
+const leer=(t,i="")=>`<div class="empty">${i?`<span class="big">${i}</span>`:""}${t}</div>`;
+const mats=m=>m.length?`<div class="mats">${m.map(x=>`<a class="mat" href="${esc(x.href)}" target="_blank" rel="noopener"><b>${esc(x.ext)}</b>${esc(x.name)}</a>`).join("")}</div>`:"";
+function karte(e,rechts=""){return `<div class="card f" style="--c:${farbe(e.fach)}"><div class="row"><div><div class="fach">${esc(e.fach)}</div><h3>${esc(e.titel)}</h3></div>${rechts}</div>${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${e.lehrkraft?`<div class="who">${esc(e.lehrkraft)}</div>`:""}</div>`}
+function haPill(e){if(!e.ende)return"";const t=tage(e.ende);const txt=t===0?"heute":t===1?"morgen":`bis ${fmt(e.ende)}`;return `<span class="pill ${t<=CONFIG.BALD_FAELLIG_TAGE?"soon":""}">${txt}</span>`}
+function terminKarte(t,editable){const a=ARTEN[t.art]||ARTEN.sonstiges;const mehr=+t.b!==+t.d;
+  return `<div class="card"><div class="ev" style="--k:${a.k};--kb:${a.kb}">
+    <div class="date"><span>${WT[t.d.getDay()]}</span><b>${t.d.getDate()}</b><span>${MON[t.d.getMonth()].slice(0,3)}</span></div>
+    <div class="body"><div class="art">${esc(a.label)}${t.fach?` · <span style="color:${farbe(t.fach)}">${esc(t.fach)}</span>`:""}</div>
+      <h3 style="margin:3px 0">${esc(t.titel)}</h3>
+      <div class="muted">${mehr?`${fmt(t.d)} – ${fmt(t.b)}`:rel(t.d)}</div>
+      ${t.notiz?`<p class="desc" style="font-size:.88rem">${esc(t.notiz)}</p>`:""}</div>
+    ${editable?`<button class="edit" data-edit="${esc(t.id)}" aria-label="Bearbeiten">✎</button>`:""}
+  </div></div>`}
+function chips(){const f=[...new Set(DATA.map(e=>e.fach).concat(TERMINE.map(t=>t.fach)))].filter(Boolean).sort();
+  if(S.fach&&!f.includes(S.fach))S.fach="";
+  const h=f.length>1?[`<button class="chip ${!S.fach?"on":""}" data-f="">Alle Fächer</button>`].concat(f.map(x=>`<button class="chip ${S.fach===x?"on":""}" data-f="${esc(x)}"><i style="background:${farbe(x)}"></i>${esc(x)}</button>`)).join(""):"";
+  document.querySelectorAll("[data-chips]").forEach(el=>el.innerHTML=h)}
+
+/* ---------- Ansichten ---------- */
+function offeneHA(){return DATA.filter(e=>e.typ==="ha"&&(!e.ende||tage(e.ende)>=0)).sort((a,b)=>(a.ende||9e15)-(b.ende||9e15))}
+function laufend(){return DATA.filter(e=>e.typ==="themen"&&e.start&&e.start<=heute&&(!e.ende||e.ende>=heute))}
+function kommende(){return TERMINE.filter(t=>t.d&&t.b>=heute).sort((a,b)=>a.d-b.d)}
+
+function vStart(){
+  const ha=offeneHA(), th=laufend(), tk=kommende();
+  const pruef=tk.find(t=>t.art==="klassenarbeit"||t.art==="test");
+  const monat=TERMINE.filter(t=>t.d&&t.d.getMonth()===heute.getMonth()&&t.d.getFullYear()===heute.getFullYear()).length;
+  const gruss=new Date().getHours()<11?"Guten Morgen":new Date().getHours()<18?"Hallo":"Guten Abend";
+  let h=`<div class="hero"><div class="hi">${gruss} · ${WT[heute.getDay()]}, ${heute.getDate()}. ${MON[heute.getMonth()]}</div>
+    <h2>${pruef?`${esc(ARTEN[pruef.art].label)} ${rel(pruef.d)}`:ha.length?`${ha.length} offene Aufgabe${ha.length>1?"n":""}`:"Alles im grünen Bereich"}</h2>
+    <div class="next">${pruef?esc(pruef.titel):ha[0]?`Als Nächstes: ${esc(ha[0].fach)} – ${esc(ha[0].titel)}`:"Gerade stehen keine Aufgaben an."}</div>
+    <div class="stats"><div class="stat" data-go="ha"><b>${ha.length}</b><span>Aufgaben</span></div><div class="stat" data-go="themen"><b>${th.length}</b><span>Themen jetzt</span></div><div class="stat" data-go="kal"><b>${monat}</b><span>Termine im ${MON[heute.getMonth()].slice(0,3)}.</span></div></div></div>`;
+  h+=`<h2 class="sec">Bald fällig</h2>`+(ha.length?ha.slice(0,3).map(e=>karte(e,haPill(e))).join("")+(ha.length>3?`<button class="btn ghost fab" data-go="ha">Alle ${ha.length} Aufgaben</button>`:""):leer("Keine offenen Hausaufgaben.","🎉"));
+  h+=`<h2 class="sec">Nächste Termine</h2>`+(tk.length?tk.slice(0,3).map(t=>terminKarte(t,false)).join(""):leer("Keine Termine eingetragen.","📅"));
+  if(th.length) h+=`<h2 class="sec">Gerade im Unterricht</h2>`+th.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join("");
+  $("#v-start").innerHTML=h;
 }
-
-function renderHausaufgaben(liste){
-  const ha = liste.filter(e=>e.typ==="hausaufgaben");
-  const offen = ha.filter(e=>!e.ende||tageBis(e.ende)>=0).sort((a,b)=>(a.ende||9e15)-(b.ende||9e15));
-  const alt = ha.filter(e=>e.ende&&tageBis(e.ende)<0).sort((a,b)=>b.ende-a.ende);
-  if(!ha.length) return leer("Keine Hausaufgaben eingetragen.");
+function vHA(){
+  const ha=DATA.filter(e=>e.typ==="ha"&&fachOk(e.fach));
+  const offen=ha.filter(e=>!e.ende||tage(e.ende)>=0).sort((a,b)=>(a.ende||9e15)-(b.ende||9e15));
+  const alt=ha.filter(e=>e.ende&&tage(e.ende)<0).sort((a,b)=>b.ende-a.ende);
+  const G={"Bis morgen":[],"Diese Woche":[],"Später":[],"Ohne Datum":[]};
+  offen.forEach(e=>{if(!e.ende)G["Ohne Datum"].push(e);else{const t=tage(e.ende);G[t<=1?"Bis morgen":t<=7?"Diese Woche":"Später"].push(e)}});
+  let h="";for(const g in G)if(G[g].length)h+=`<div class="lbl">${g}</div>`+G[g].map(e=>karte(e,haPill(e))).join("");
+  if(!offen.length)h+=leer("Gerade keine offenen Hausaufgaben.","🎉");
+  if(alt.length)h+=`<details><summary>Vergangene Hausaufgaben (${alt.length})</summary>${alt.map(e=>karte(e,`<span class="pill past">${fmt(e.ende)}</span>`)).join("")}</details>`;
+  $("#haList").innerHTML=h;
+}
+function vThemen(){
+  const th=DATA.filter(e=>e.typ==="themen"&&fachOk(e.fach)).sort((a,b)=>(a.start||0)-(b.start||0));
+  if(!th.length){$("#thList").innerHTML=leer("Noch keine Themen eingetragen.","📚");return}
+  $("#thList").innerHTML=[...new Set(th.map(e=>e.fach))].sort().map(f=>`<h2 class="sec" style="color:${farbe(f)}">${esc(f)}</h2><div class="tl">`+th.filter(e=>e.fach===f).map(e=>{
+    const live=e.start&&e.start<=heute&&(!e.ende||e.ende>=heute), vorbei=e.ende&&e.ende<heute;
+    const zeit=e.start?`${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}`:"";
+    let k=karte(e,zeit?`<span class="pill ${vorbei?"past":""}">${zeit}</span>`:"");
+    if(live)k=k.replace("</h3>",'<span class="now">jetzt</span></h3>');
+    return `<div class="item ${live?"live":""}" style="--c:${farbe(f)}"><span class="dot"></span>${k}</div>`}).join("")+`</div>`).join("");
+}
+function vTheken(){
+  const lt=DATA.filter(e=>e.typ==="theken"&&fachOk(e.fach));
+  const akt=lt.filter(e=>!e.ende||e.ende>=heute), alt=lt.filter(e=>e.ende&&e.ende<heute);
+  let h=akt.length?akt.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join(""):leer("Gerade keine aktiven Lerntheken.","🧩");
+  if(alt.length)h+=`<details><summary>Frühere Lerntheken (${alt.length})</summary>${alt.map(e=>karte(e)).join("")}</details>`;
+  $("#ltList").innerHTML=h;
+}
+function vKal(){
+  const y=S.calY,m=S.calM, first=new Date(y,m,1), start=new Date(first);
+  start.setDate(1-((first.getDay()+6)%7));
+  let g=["Mo","Di","Mi","Do","Fr","Sa","So"].map(w=>`<div class="wd">${w}</div>`).join("");
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);
+    if(i>=35&&d.getMonth()!==m)break;
+    const tt=termineAm(d).filter(t=>fachOk(t.fach)), hh=hasAm(d).filter(e=>fachOk(e.fach));
+    const frei=tt.some(t=>t.art==="frei");
+    const dots=tt.filter(t=>t.art!=="frei").slice(0,3).map(t=>`<i style="--k:${(ARTEN[t.art]||ARTEN.sonstiges).k}"></i>`).join("")+(hh.length?`<i style="--k:${farbe(hh[0].fach)};opacity:.55"></i>`:"");
+    const cls=["day",d.getMonth()!==m?"out":"",d.getDay()%6===0?"we":"",+d===+heute?"today":"",S.sel&&+d===+S.sel?"sel":"",frei?"frei":""].join(" ");
+    g+=`<button class="${cls}" data-day="${iso(d)}"><span class="n">${d.getDate()}</span><span class="dots">${dots}</span></button>`}
+  const genutzt=[...new Set(TERMINE.map(t=>t.art))];
+  $("#calBox").innerHTML=`<div class="cal"><div class="calhead"><button class="navb" data-cal="-1" aria-label="Vormonat">‹</button><h3>${MON[m]} ${y}</h3><div style="display:flex;gap:6px">${(y!==heute.getFullYear()||m!==heute.getMonth())?`<button class="navb txt" data-cal="0">Heute</button>`:""}<button class="navb" data-cal="1" aria-label="Nächster Monat">›</button></div></div>
+    <div class="grid">${g}</div>
+    <div class="legend">${Object.keys(ARTEN).filter(k=>genutzt.includes(k)).map(k=>`<span><i style="--k:${ARTEN[k].k}"></i>${ARTEN[k].label}</span>`).join("")}<span><i style="--k:var(--soft);opacity:.55"></i>Hausaufgabe fällig</span></div></div>
+    ${ghTok()?`<button class="btn gold fab" data-new>＋ Termin eintragen</button>`:""}`;
+  // Liste darunter
   let h="";
-  const gruppen={"Bis morgen":[], "Diese Woche":[], "Später":[], "Ohne Datum":[]};
-  offen.forEach(e=>{ if(!e.ende) gruppen["Ohne Datum"].push(e); else {const t=tageBis(e.ende); gruppen[t<=1?"Bis morgen":t<=7?"Diese Woche":"Später"].push(e)} });
-  for(const g in gruppen) if(gruppen[g].length){
-    h+=`<h2>${g}</h2>`+gruppen[g].map(e=>{
-      const t=e.ende?tageBis(e.ende):null;
-      const txt = t===null?"": t===0?"heute": t===1?"morgen": `bis ${fmt(e.ende)}`;
-      return karte(e, t===null?"":`<div class="due ${t<=CONFIG.BALD_FAELLIG_TAGE?"soon":""}">${txt}</div>`);
-    }).join("");
+  if(S.sel){
+    const tt=termineAm(S.sel).filter(t=>fachOk(t.fach)), hh=hasAm(S.sel).filter(e=>fachOk(e.fach));
+    h+=`<h2 class="sec">${fmt(S.sel)} ${S.sel.getFullYear()!==heute.getFullYear()?S.sel.getFullYear():""}</h2>`;
+    h+= tt.map(t=>terminKarte(t,!!ghTok())).join("") + hh.map(e=>karte(e,`<span class="pill soon">HA fällig</span>`)).join("");
+    if(!tt.length&&!hh.length)h+=leer("Nichts eingetragen.");
+  } else {
+    const im=TERMINE.filter(t=>t.d&&fachOk(t.fach)&&t.d<=new Date(y,m+1,0)&&t.b>=new Date(y,m,1)).sort((a,b)=>a.d-b.d);
+    h+=`<h2 class="sec">Termine im ${MON[m]}</h2>`+(im.length?im.map(t=>terminKarte(t,!!ghTok())).join(""):leer("Keine Termine in diesem Monat.","📅"));
   }
-  if(!offen.length) h+=leer("Gerade keine offenen Hausaufgaben 🎉");
-  if(alt.length) h+=`<details><summary>Vergangene Hausaufgaben (${alt.length})</summary>${alt.map(e=>karte(e,`<div class="due past">${fmt(e.ende)}</div>`)).join("")}</details>`;
-  return h;
+  $("#calList").innerHTML=h;
 }
-
-function renderThemen(liste){
-  const th = liste.filter(e=>e.typ==="themen").sort((a,b)=>(a.start||0)-(b.start||0));
-  if(!th.length) return leer("Keine Themen eingetragen.");
-  const faecher=[...new Set(th.map(e=>e.fach))].sort();
-  return faecher.map(f=>{
-    const items = th.filter(e=>e.fach===f);
-    return `<h2>${esc(f)}</h2><div class="timeline">${items.map(e=>{
-      const live = e.start&&e.start<=heute&&(!e.ende||e.ende>=heute);
-      const vorbei = e.ende&&e.ende<heute;
-      const zeit = e.start? `${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}` : "";
-      const k = karte(e, zeit?`<div class="due ${vorbei?"past":""}">${zeit}</div>`:"", live?"live":"");
-      return live ? k.replace("</h3>",' <span class="now">jetzt</span></h3>') : k;
-    }).join("")}</div>`;
-  }).join("");
-}
-
-function renderLerntheken(liste){
-  const lt = liste.filter(e=>e.typ==="lerntheken");
-  if(!lt.length) return leer("Keine Lerntheken eingetragen.");
-  const aktiv = lt.filter(e=>!e.ende||e.ende>=heute).sort((a,b)=>a.fach.localeCompare(b.fach));
-  const alt = lt.filter(e=>e.ende&&e.ende<heute);
-  let h = aktiv.length? `<h2>Aktuell</h2>`+aktiv.map(e=>karte(e, e.ende?`<div class="due">bis ${fmt(e.ende)}</div>`:"")).join("") : leer("Gerade keine aktiven Lerntheken.");
-  if(alt.length) h+=`<details><summary>Frühere Lerntheken (${alt.length})</summary>${alt.map(e=>karte(e)).join("")}</details>`;
-  return h;
-}
-const leer = t => `<div class="empty">${t}</div>`;
 
 function render(){
-  const basis = DATA.filter(e=>!STATE.klasse||e.klasse===STATE.klasse);
-  // Fach-Chips
-  const faecher=[...new Set(basis.map(e=>e.fach))].filter(Boolean).sort();
-  if(STATE.fach && !faecher.includes(STATE.fach)) STATE.fach="";
-  $("#faecher").innerHTML = faecher.length>1 ? [`<button class="chip ${!STATE.fach?"on":""}" data-f="">Alle Fächer</button>`]
-    .concat(faecher.map(f=>`<button class="chip ${STATE.fach===f?"on":""}" data-f="${esc(f)}"><i style="background:${farbe(f)}"></i>${esc(f)}</button>`)).join("") : "";
-  const liste = sichtbar();
-  // Tabs mit Zählern
-  const zahl = {
-    hausaufgaben: liste.filter(e=>e.typ==="hausaufgaben"&&(!e.ende||tageBis(e.ende)>=0)).length,
-    themen: liste.filter(e=>e.typ==="themen"&&e.start&&e.start<=heute&&(!e.ende||e.ende>=heute)).length,
-    lerntheken: liste.filter(e=>e.typ==="lerntheken"&&(!e.ende||e.ende>=heute)).length
-  };
-  $("#tabs").innerHTML = Object.keys(TYPEN).map(k=>`<button class="${STATE.tab===k?"on":""}" data-t="${k}">${TYPEN[k].label}<span class="count">${zahl[k]}</span></button>`).join("");
-  $("#inhalt").innerHTML = STATE.tab==="hausaufgaben"?renderHausaufgaben(liste):STATE.tab==="themen"?renderThemen(liste):renderLerntheken(liste);
-  // URL aktualisieren, damit Links teilbar sind
-  const p=new URLSearchParams(); if(STATE.klasse) p.set("klasse",STATE.klasse); if(STATE.tab!=="hausaufgaben") p.set("tab",STATE.tab); if(STATE.fach) p.set("fach",STATE.fach);
-  history.replaceState(null,"",location.pathname+(p.toString()?"?"+p:""));
+  chips();
+  $("#tabbar").innerHTML=TABS.map(([k,l])=>{const n=k==="ha"?offeneHA().filter(e=>tage(e.ende||heute)<=1).length:0;
+    return `<button class="tab ${S.tab===k?"on":""}" data-tab="${k}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}${n?`<span class="badge">${n}</span>`:""}</button>`}).join("");
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+S.tab));
+  ({start:vStart,ha:vHA,themen:vThemen,theken:vTheken,kal:vKal})[S.tab]();
 }
+function go(tab){S.tab=tab;history.replaceState(null,"",tab==="start"?location.pathname:"#"+tab);render();window.scrollTo({top:0})}
 
-function klassenAuswahl(){
-  const kl=[...new Set(DATA.map(e=>e.klasse))].filter(Boolean).sort((a,b)=>a.localeCompare(b,"de",{numeric:true}));
-  if(STATE.klasse && !kl.includes(STATE.klasse)) STATE.klasse="";
-  if(!STATE.klasse && kl.length===1) STATE.klasse=kl[0];
-  $("#klasse").innerHTML = `<option value="">Alle Klassen</option>`+kl.map(k=>`<option ${k===STATE.klasse?"selected":""}>${esc(k)}</option>`).join("");
+/* ---------- Kalender bearbeiten ---------- */
+let EDIT=null;
+function openEvent(t, tag){
+  EDIT=t?t.id:null;
+  $("#evTitle").textContent=t?"Termin bearbeiten":"Neuer Termin";
+  $("#evArt").innerHTML=Object.keys(ARTEN).map(k=>`<option value="${k}">${ARTEN[k].label}</option>`).join("");
+  const f=[...new Set(DATA.map(e=>e.fach).concat(TERMINE.map(t=>t.fach)))].filter(Boolean).sort();
+  $("#evFach").innerHTML=`<option value="">–</option>`+f.map(x=>`<option>${esc(x)}</option>`).join("");
+  $("#evDatum").value=t?iso(t.d):iso(tag||S.sel||heute);
+  $("#evBis").value=t&&+t.b!==+t.d?iso(t.b):"";
+  $("#evArt").value=t?t.art:"klassenarbeit";
+  $("#evFach").value=t?(t.fach||""):(S.fach||"");
+  $("#evName").value=t?t.titel:""; $("#evNotiz").value=t?(t.notiz||""):"";
+  $("#evDel").style.display=t?"":"none"; $("#evMsg").textContent="";
+  $("#mEvent").classList.add("on"); setTimeout(()=>$("#evName").focus(),150);
 }
+function plain(){return {format:"lernwerk-kalender",v:1,aktualisiert:iso(new Date()),termine:TERMINE.map(({d,b,...r})=>r)}}
+async function speichern(nachricht){
+  const tok=ghTok(); if(!tok) throw new Error("Kein Schlüssel eingerichtet");
+  const {owner,repo,datei,branch}=CONFIG.GITHUB;
+  const api=`https://api.github.com/repos/${owner}/${repo}/contents/${datei}`;
+  const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+  const put=async sha=>{const bytes=new TextEncoder().encode(JSON.stringify(plain(),null,1));let bin="";bytes.forEach(x=>bin+=String.fromCharCode(x));
+    return fetch(api,{method:"PUT",headers:H,body:JSON.stringify({message:nachricht,content:btoa(bin),branch,...(sha?{sha}:{})})})};
+  let p=await put(TSHA);
+  if(p.status===409||p.status===422){const g=await fetch(api+"?ref="+branch,{headers:H,cache:"no-store"});if(g.ok){TSHA=(await g.json()).sha;p=await put(TSHA)}}
+  if(!p.ok){const j=await p.json().catch(()=>({}));throw new Error(p.status===401||p.status===403?"Schlüssel ungültig oder ohne Schreibrecht":(j.message||"HTTP "+p.status))}
+  TSHA=(await p.json()).content.sha;
+}
+async function evSave(del){
+  const d=$("#evDatum").value, titel=$("#evName").value.trim();
+  if(!del&&(!d||!titel)){$("#evMsg").textContent="Bitte Datum und Titel ausfüllen.";return}
+  let bis=$("#evBis").value; if(bis&&bis<d){$("#evMsg").textContent="„bis“ liegt vor dem Datum.";return} if(bis===d)bis="";
+  const vorher=TERMINE.slice();
+  if(del) TERMINE=TERMINE.filter(t=>t.id!==EDIT);
+  else{const t=normTermin({id:EDIT||Date.now().toString(36),datum:d,...(bis?{bis}:{}),art:$("#evArt").value,fach:$("#evFach").value,titel,notiz:$("#evNotiz").value.trim()});
+    TERMINE=EDIT?TERMINE.map(x=>x.id===EDIT?t:x):TERMINE.concat(t)}
+  TERMINE.sort((a,b)=>a.d-b.d);
+  $("#evSave").disabled=$("#evDel").disabled=true; $("#evMsg").textContent="Speichere …";
+  try{await speichern(`Kalender: ${del?"gelöscht":EDIT?"geändert":"neu"} – ${titel||"Termin"}`);
+    $("#mEvent").classList.remove("on"); toast(del?"Termin gelöscht.":"Gespeichert – Eltern sehen es in wenigen Minuten."); render()}
+  catch(err){TERMINE=vorher;$("#evMsg").textContent="Nicht gespeichert: "+err.message}
+  finally{$("#evSave").disabled=$("#evDel").disabled=false}
+}
+function renderGh(){const tok=ghTok(),g=CONFIG.GITHUB;
+  $("#ghBox").innerHTML=tok?`<p class="muted">✓ Du kannst Termine im Kalender eintragen. Sie werden direkt im Repository <b>${esc(g.owner)}/${esc(g.repo)}</b> gespeichert. Der Schlüssel liegt nur auf diesem Gerät.</p><button class="btn ghost sm" id="ghDel" type="button">Schlüssel entfernen</button>`
+  :`<p class="muted">Damit du den Kalender bearbeiten kannst, brauchst du einmalig einen GitHub-Schlüssel – genau wie bei Zellwerk.</p><ol class="muted"><li>Auf github.com einloggen → Profilbild → <b>Settings</b> → <b>Developer settings</b>.</li><li><b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li><li>Name: „Lernwerk Kalender“ · Ablauf: z. B. 1 Jahr · Resource owner: <b>${esc(g.owner)}</b>.</li><li>Repository access: <b>Only select repositories</b> → <b>${esc(g.repo)}</b>.</li><li>Repository permissions → <b>Contents: Read and write</b>.</li><li><b>Generate token</b>, kopieren und hier einfügen.</li></ol>
+  <div style="display:flex;gap:8px"><input id="ghIn" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><button class="btn" id="ghSave" type="button">Speichern</button></div>
+  <p class="muted">Gib den Schlüssel nicht weiter. Eltern brauchen keinen – sie sehen nur.</p>`}
 
-/* ---- Start ---- */
+/* ---------- Laden ---------- */
+async function ladeTermine(){
+  const {owner,repo,datei,branch}=CONFIG.GITHUB; const tok=ghTok();
+  try{
+    if(tok){const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${datei}?ref=${branch}`,{headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},cache:"no-store"});
+      if(r.ok){const j=await r.json();TSHA=j.sha;const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0)));return JSON.parse(txt).termine||[]}}
+    const r=await fetch(datei+"?t="+Date.now(),{cache:"no-store"}); if(r.ok) return (await r.json()).termine||[];
+  }catch(e){}
+  return [];
+}
 async function start(){
-  document.title = CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.UNTERTITEL;
-  const p=new URLSearchParams(location.search);
-  STATE.klasse = p.get("klasse") || store("lw_klasse") || "";
-  STATE.tab = TYPEN[p.get("tab")] ? p.get("tab") : "hausaufgaben";
-  STATE.fach = p.get("fach") || "";
-  $("#inhalt").innerHTML = leer("Lade Einträge …");
-  let csv;
-  if(!CONFIG.SHEET_CSV_URL){
-    csv = DEMO_CSV;
-    $("#status").innerHTML = `<div class="banner">Demo-Modus: Trag in <code>index.html</code> bei <code>SHEET_CSV_URL</code> den Link zu deinem veröffentlichten Google Sheet ein.</div>`;
-  } else {
-    try{
-      const r = await fetch(CONFIG.SHEET_CSV_URL + (CONFIG.SHEET_CSV_URL.includes("?")?"&":"?") + "t=" + Date.now());
-      if(!r.ok) throw new Error("HTTP "+r.status);
-      csv = await r.text();
-      if(/^\s*</.test(csv)) throw new Error("Kein CSV – ist das Blatt als CSV im Web veröffentlicht?");
-    }catch(err){
-      $("#status").innerHTML = `<div class="banner err">Die Einträge konnten nicht geladen werden (${esc(err.message)}). Bitte später noch einmal versuchen.</div>`;
-      $("#inhalt").innerHTML=""; return;
-    }
-  }
-  try{ DATA = parseCSV(csv); }catch(err){ $("#status").innerHTML=`<div class="banner err">Die Tabelle konnte nicht gelesen werden. Stimmt die Kopfzeile?</div>`; return; }
-  klassenAuswahl(); render();
-  $("#foot").textContent = `Stand: ${new Date().toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})} · ${DATA.length} Einträge`;
+  document.title=CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.KLASSE;
+  const h=location.hash.slice(1); if(TABS.some(t=>t[0]===h)) S.tab=h;
+  render();
+  let csv; DEMO=!CONFIG.SHEET_CSV_URL;
+  if(DEMO){csv=DEMO_CSV;$("#status").innerHTML=`<div class="banner">Demo-Modus: In <code>index.html</code> bei <code>SHEET_CSV_URL</code> den Link zum veröffentlichten Google Sheet eintragen.</div>`}
+  else try{const r=await fetch(CONFIG.SHEET_CSV_URL+(CONFIG.SHEET_CSV_URL.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw new Error("HTTP "+r.status);csv=await r.text();if(/^\s*</.test(csv))throw new Error("kein CSV")}
+  catch(err){$("#status").innerHTML=`<div class="banner bad">Hausaufgaben und Themen konnten gerade nicht geladen werden. Bitte später noch einmal öffnen.</div>`;csv=""}
+  try{DATA=csv?parseCSV(csv):[]}catch(e){DATA=[]}
+  let t=await ladeTermine(); if(!t.length&&DEMO&&!ghTok()) t=DEMO_TERMINE;
+  TERMINE=t.map(normTermin).filter(x=>x.d).sort((a,b)=>a.d-b.d);
+  render();
+  $("#stand").textContent=`Stand: ${new Date().toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}`;
 }
 
+/* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-t]"); if(t){STATE.tab=t.dataset.t; render(); window.scrollTo({top:0}); return}
-  const f=e.target.closest("[data-f]"); if(f){STATE.fach=f.dataset.f; render()}
+  const x=e.target.closest("[data-tab],[data-go],[data-f],[data-cal],[data-day],[data-new],[data-edit],[data-close]"); if(!x)return;
+  if(x.dataset.tab)go(x.dataset.tab);
+  else if(x.dataset.go)go(x.dataset.go);
+  else if(x.dataset.f!==undefined){S.fach=x.dataset.f;render()}
+  else if(x.dataset.cal!==undefined){const v=+x.dataset.cal;if(v===0){S.calY=heute.getFullYear();S.calM=heute.getMonth()}else{const d=new Date(S.calY,S.calM+v,1);S.calY=d.getFullYear();S.calM=d.getMonth()}S.sel=null;render()}
+  else if(x.dataset.day){const d=datum(x.dataset.day);
+    if(S.sel&&+S.sel===+d){if(ghTok())openEvent(null,d);else S.sel=null}else{S.sel=d;if(d.getMonth()!==S.calM){S.calM=d.getMonth();S.calY=d.getFullYear()}}
+    render()}
+  else if(x.dataset.new!==undefined)openEvent(null);
+  else if(x.dataset.edit)openEvent(TERMINE.find(t=>t.id===x.dataset.edit));
+  else if(x.dataset.close!==undefined)x.closest(".modal").classList.remove("on");
 });
-$("#klasse").addEventListener("change",e=>{STATE.klasse=e.target.value; STATE.fach=""; store("lw_klasse",STATE.klasse); render()});
-$("#suche").addEventListener("input",e=>{STATE.q=e.target.value; render()});
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("on")}));
+$("#evCancel").onclick=()=>$("#mEvent").classList.remove("on");
+$("#evSave").onclick=()=>evSave(false);
+$("#evDel").onclick=()=>{if(confirm("Diesen Termin wirklich löschen?"))evSave(true)};
+$("#openTeacher").onclick=()=>{renderGh();$("#mTeacher").classList.add("on")};
+$("#ghBox").addEventListener("click",async e=>{
+  if(e.target.id==="ghSave"){const v=$("#ghIn").value.trim();if(!/^(github_pat_|ghp_)/.test(v)){toast("Ein GitHub-Schlüssel beginnt mit „github_pat_“.");return}
+    ls(GH_K,v);renderGh();$("#mTeacher").classList.remove("on");toast("Eingerichtet – im Kalender kannst du jetzt Termine eintragen.");
+    const t=await ladeTermine();TERMINE=t.map(normTermin).filter(x=>x.d).sort((a,b)=>a.d-b.d);go("kal")}
+  if(e.target.id==="ghDel"){ls(GH_K,null);renderGh();render()}
+});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==S.tab){S.tab=h;render()}});
 start();
 </script>
 </body>
