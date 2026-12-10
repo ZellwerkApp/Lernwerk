@@ -1,0 +1,2 @@
+Hier kommt das Material hinein (PDF, DOCX, Bilder …).
+Im Google Sheet in der Spalte "Material" nur den Dateinamen eintragen, z. B. Gelenke-AB.pdf

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernwerk – Hausaufgaben, Themen & Lerntheken</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1f2328; --muted:#6b7078; --line:#e4e0d8;
+  --accent:#2f5d50; --accent-soft:#e3eee9; --warn:#b4532a; --warn-soft:#fbeae2;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+header{background:var(--accent);color:#fff;padding:22px 18px 18px}
+.wrap{max-width:860px;margin:0 auto}
+h1{margin:0;font-size:1.55rem;letter-spacing:-.01em}
+.sub{opacity:.85;font-size:.92rem;margin-top:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+select,input[type=search]{font:inherit;font-size:.95rem;padding:9px 12px;border-radius:10px;border:0;background:rgba(255,255,255,.95);color:var(--ink);min-height:40px}
+input[type=search]{flex:1;min-width:160px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 10px}
+nav.tabs button{font:inherit;font-weight:600;font-size:.95rem;background:none;border:0;padding:13px 8px;flex:1;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+nav.tabs .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:5px;border-radius:99px;background:var(--line);color:var(--ink);font-size:.75rem;line-height:20px;text-align:center}
+nav.tabs button.on .count{background:var(--accent);color:#fff}
+main{padding:16px 14px 60px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:99px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.banner{background:#fff7dc;border:1px solid #efdc9c;padding:10px 14px;border-radius:10px;font-size:.88rem;margin-bottom:14px}
+.banner.err{background:var(--warn-soft);border-color:#efc3ad}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:22px 2px 10px}
+h2:first-child{margin-top:4px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px;border-left:5px solid var(--c,#999)}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:2px 0 4px;font-size:1.05rem}
+.fach{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--c)}
+.meta{font-size:.82rem;color:var(--muted)}
+.desc{margin:6px 0 0;font-size:.94rem;white-space:pre-line}
+.due{flex-shrink:0;text-align:right;font-size:.82rem;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
+.due.soon{background:var(--warn-soft);color:var(--warn)}
+.due.past{background:#eee;color:var(--muted)}
+.now{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.mats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mat{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:6px 10px;border-radius:9px}
+.mat:hover{border-color:var(--accent);color:var(--accent)}
+.mat b{font-size:.68rem;font-weight:700;color:#fff;background:var(--muted);border-radius:4px;padding:1px 5px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+details summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:18px 2px 10px}
+details .card{opacity:.75}
+.timeline{position:relative;margin-left:8px;padding-left:18px;border-left:2px solid var(--line)}
+.timeline .card{position:relative}
+.timeline .card::before{content:"";position:absolute;left:-26px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--c)}
+.timeline .card.live::before{background:var(--c)}
+footer{text-align:center;font-size:.78rem;color:var(--muted);padding:10px 0 30px}
+@media print{header .controls,nav.tabs{display:none}.card{box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1 id="appTitle">Lernwerk</h1>
+    <div class="sub" id="appSub">Hausaufgaben, Themen & Lerntheken auf einen Blick</div>
+    <div class="controls">
+      <select id="klasse" aria-label="Klasse wählen"></select>
+      <input type="search" id="suche" placeholder="Suchen …" aria-label="Suchen">
+    </div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+
+<main><div class="wrap">
+  <div id="status"></div>
+  <div class="chips" id="faecher"></div>
+  <div id="inhalt"></div>
+</div></main>
+
+<footer class="wrap" id="foot"></footer>
+
+<script>
+/* =========================================================
+   CONFIG – hier anpassen
+   ========================================================= */
+const CONFIG = {
+  // Link aus Google Sheets: Datei → Teilen → Im Web veröffentlichen → Blatt "Einträge" → CSV
+  // Solange leer, zeigt die App Demo-Daten.
+  SHEET_CSV_URL: "",
+
+  TITEL: "Lernwerk",
+  UNTERTITEL: "Hausaufgaben, Themen & Lerntheken auf einen Blick",
+
+  // Ordner im GitHub-Repo, in den du Material hochlädst
+  MATERIAL_ORDNER: "material/",
+
+  // Ab wie vielen Tagen vor Abgabe die Hausaufgabe orange markiert wird
+  BALD_FAELLIG_TAGE: 2
+};
+
+/* =========================================================
+   Ab hier nichts ändern nötig
+   ========================================================= */
+const TYPEN = {
+  hausaufgaben: {label:"Hausaufgaben", match:["hausaufgabe","ha"]},
+  themen:       {label:"Themen", match:["thema","lernbereich","unterrichtsthema"]},
+  lerntheken:   {label:"Lerntheken", match:["lerntheke","material"]}
+};
+const FARBEN = ["#2f6db5","#c0392b","#2e8b57","#8e44ad","#d17a00","#16808a","#b03a74","#5d6d1e","#6b4f2a","#3b4cca"];
+const WT = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+
+const DEMO_CSV = `Klasse;Fach;Typ;Titel;Beschreibung;Start;Ende;Material;Lehrkraft
+6b;Biologie;Thema;Skelett des Menschen;Aufbau des Skeletts, Gelenke, Knochen;24.11.2026;12.12.2026;;Fr. Beispiel
+6b;Biologie;Hausaufgabe;Arbeitsblatt Gelenke;AB Seite 2 fertig ausfüllen;08.12.2026;+1;Gelenke-AB.pdf;Fr. Beispiel
+6b;Englisch;Hausaufgabe;Simple past – Vokabeln;Unit 3, Vokabeln S. 204 lernen;09.12.2026;+5;;Hr. Muster
+6b;Englisch;Lernbereich;Simple past;Regelmäßige und unregelmäßige Verben, Fragen und Verneinung;01.12.2026;19.12.2026;Checkliste Englischarbeit|Checkliste-Simple-Past.pdf;Hr. Muster
+6b;Englisch;Lerntheke;Lerntheke Simple past;Stationen 1–6, Lösungen liegen im Klassenraum;01.12.2026;19.12.2026;"Station 1–3.pdf;Station 4–6.pdf;Erklärvideo|https://example.org/video";Hr. Muster
+6b;Mathematik;Hausaufgabe;Brüche erweitern;Buch S. 87 Nr. 3a–f;05.12.2026;-1;;Fr. Zahl
+6b;Mathematik;Thema;Brüche;Erweitern, kürzen, vergleichen;10.11.2026;18.12.2026;;Fr. Zahl
+6b;Biologie;Thema;Wirbeltiere;Kennzeichen der Wirbeltierklassen;05.01.2027;30.01.2027;;Fr. Beispiel
+9a;Biologie;Thema;Immunsystem;Unspezifische und spezifische Abwehr;01.12.2026;23.01.2027;;Fr. Beispiel
+9a;Biologie;Hausaufgabe;Steckbrief Krankheitserreger;Steckbrief zu einem Virus oder Bakterium;10.12.2026;+6;Vorlage Steckbrief.docx;Fr. Beispiel`;
+
+let DATA = [], STATE = {klasse:"", fach:"", tab:"hausaufgaben", q:""};
+const $ = s => document.querySelector(s);
+const heute = (()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+
+function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
+
+/* ---- CSV parsen (Komma, Semikolon oder Tab, Anführungszeichen) ---- */
+function parseCSV(text){
+  text = text.replace(/^﻿/,"");
+  const first = text.split(/\r?\n/)[0];
+  const sep = [";",",","\t"].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[]; let row=[], cell="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c=='"'){ if(text[i+1]=='"'){cell+='"';i++} else q=false } else cell+=c; }
+    else if(c=='"') q=true;
+    else if(c==sep){ row.push(cell); cell=""; }
+    else if(c=="\n"||c=="\r"){ if(c=="\r"&&text[i+1]=="\n") i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+    else cell+=c;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  const head = rows.shift().map(h=>h.trim().toLowerCase());
+  const idx = n => head.findIndex(h=>h.startsWith(n));
+  const col = {klasse:idx("klasse"),fach:idx("fach"),typ:idx("typ"),titel:idx("titel"),beschreibung:idx("beschreibung"),start:idx("start"),ende:idx("ende"),material:idx("material"),lehrkraft:idx("lehrkraft")};
+  return rows.filter(r=>r.some(x=>x.trim())).map(r=>{
+    const g = k => col[k]>=0 ? (r[col[k]]||"").trim() : "";
+    return {klasse:g("klasse"),fach:g("fach"),typ:typVon(g("typ")),titel:g("titel"),beschreibung:g("beschreibung"),
+            start:datum(g("start")),ende:datum(g("ende")),material:materialListe(g("material")),lehrkraft:g("lehrkraft")};
+  }).filter(e=>e.titel||e.beschreibung);
+}
+function typVon(t){t=t.toLowerCase().trim();for(const k in TYPEN) if(TYPEN[k].match.some(m=>t.startsWith(m))) return k;return "themen"}
+function datum(s){
+  if(!s) return null;
+  if(/^[+-]\d+$/.test(s)){const d=new Date(heute);d.setDate(d.getDate()+parseInt(s));return d} // nur für Demo
+  let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/);
+  if(m){let y=m[3]?+m[3]:heute.getFullYear(); if(y<100) y+=2000; return new Date(y,m[2]-1,+m[1])}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return new Date(+m[1],m[2]-1,+m[3]);
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3],m[1]-1,+m[2]);
+  return null;
+}
+function materialListe(s){
+  return s.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{
+    let name, link;
+    if(x.includes("|")) [name,link]=x.split("|").map(t=>t.trim()); else {link=x; name=null}
+    const istUrl=/^https?:\/\//i.test(link);
+    const href = istUrl ? link : CONFIG.MATERIAL_ORDNER + link.split("/").map(encodeURIComponent).join("/");
+    const ext = istUrl ? (link.match(/\.(\w{2,4})(\?|$)/)||[])[1] || "LINK" : (link.split(".").pop()||"");
+    if(!name) name = istUrl ? link.replace(/^https?:\/\/(www\.)?/,"").split("/")[0] : link.replace(/\.[^.]+$/,"").replace(/[-_]/g," ");
+    return {name, href, ext:ext.toUpperCase().slice(0,4)};
+  });
+}
+
+/* ---- Helfer ---- */
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => d ? `${WT[d.getDay()]}, ${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.` : "";
+const tageBis = d => Math.round((d-heute)/864e5);
+function farbe(fach){const alle=[...new Set(DATA.map(e=>e.fach))].sort();return FARBEN[Math.max(0,alle.indexOf(fach))%FARBEN.length]}
+function sichtbar(){
+  const q=STATE.q.toLowerCase();
+  return DATA.filter(e=>(!STATE.klasse||e.klasse===STATE.klasse)&&(!STATE.fach||e.fach===STATE.fach)&&
+    (!q||[e.titel,e.beschreibung,e.fach,e.lehrkraft].join(" ").toLowerCase().includes(q)));
+}
+
+/* ---- Rendern ---- */
+function matHTML(m){ if(!m.length) return ""; return `<div class="mats">${m.map(x=>`<a class="mat" href="${esc(x.href)}" target="_blank" rel="noopener"><b>${esc(x.ext)}</b>${esc(x.name)}</a>`).join("")}</div>` }
+function karte(e, extraRechts="", cls=""){
+  return `<div class="card ${cls}" style="--c:${farbe(e.fach)}">
+    <div class="top"><div>
+      <div class="fach">${esc(e.fach)}${STATE.klasse?"":` · ${esc(e.klasse)}`}</div>
+      <h3>${esc(e.titel)}</h3>
+    </div>${extraRechts}</div>
+    ${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}
+    ${matHTML(e.material)}
+    ${e.lehrkraft?`<div class="meta" style="margin-top:8px">${esc(e.lehrkraft)}</div>`:""}
+  </div>`;
+}
+
+function renderHausaufgaben(liste){
+  const ha = liste.filter(e=>e.typ==="hausaufgaben");
+  const offen = ha.filter(e=>!e.ende||tageBis(e.ende)>=0).sort((a,b)=>(a.ende||9e15)-(b.ende||9e15));
+  const alt = ha.filter(e=>e.ende&&tageBis(e.ende)<0).sort((a,b)=>b.ende-a.ende);
+  if(!ha.length) return leer("Keine Hausaufgaben eingetragen.");
+  let h="";
+  const gruppen={"Bis morgen":[], "Diese Woche":[], "Später":[], "Ohne Datum":[]};
+  offen.forEach(e=>{ if(!e.ende) gruppen["Ohne Datum"].push(e); else {const t=tageBis(e.ende); gruppen[t<=1?"Bis morgen":t<=7?"Diese Woche":"Später"].push(e)} });
+  for(const g in gruppen) if(gruppen[g].length){
+    h+=`<h2>${g}</h2>`+gruppen[g].map(e=>{
+      const t=e.ende?tageBis(e.ende):null;
+      const txt = t===null?"": t===0?"heute": t===1?"morgen": `bis ${fmt(e.ende)}`;
+      return karte(e, t===null?"":`<div class="due ${t<=CONFIG.BALD_FAELLIG_TAGE?"soon":""}">${txt}</div>`);
+    }).join("");
+  }
+  if(!offen.length) h+=leer("Gerade keine offenen Hausaufgaben 🎉");
+  if(alt.length) h+=`<details><summary>Vergangene Hausaufgaben (${alt.length})</summary>${alt.map(e=>karte(e,`<div class="due past">${fmt(e.ende)}</div>`)).join("")}</details>`;
+  return h;
+}
+
+function renderThemen(liste){
+  const th = liste.filter(e=>e.typ==="themen").sort((a,b)=>(a.start||0)-(b.start||0));
+  if(!th.length) return leer("Keine Themen eingetragen.");
+  const faecher=[...new Set(th.map(e=>e.fach))].sort();
+  return faecher.map(f=>{
+    const items = th.filter(e=>e.fach===f);
+    return `<h2>${esc(f)}</h2><div class="timeline">${items.map(e=>{
+      const live = e.start&&e.start<=heute&&(!e.ende||e.ende>=heute);
+      const vorbei = e.ende&&e.ende<heute;
+      const zeit = e.start? `${fmt(e.start)}${e.ende?" – "+fmt(e.ende):""}` : "";
+      const k = karte(e, zeit?`<div class="due ${vorbei?"past":""}">${zeit}</div>`:"", live?"live":"");
+      return live ? k.replace("</h3>",' <span class="now">jetzt</span></h3>') : k;
+    }).join("")}</div>`;
+  }).join("");
+}
+
+function renderLerntheken(liste){
+  const lt = liste.filter(e=>e.typ==="lerntheken");
+  if(!lt.length) return leer("Keine Lerntheken eingetragen.");
+  const aktiv = lt.filter(e=>!e.ende||e.ende>=heute).sort((a,b)=>a.fach.localeCompare(b.fach));
+  const alt = lt.filter(e=>e.ende&&e.ende<heute);
+  let h = aktiv.length? `<h2>Aktuell</h2>`+aktiv.map(e=>karte(e, e.ende?`<div class="due">bis ${fmt(e.ende)}</div>`:"")).join("") : leer("Gerade keine aktiven Lerntheken.");
+  if(alt.length) h+=`<details><summary>Frühere Lerntheken (${alt.length})</summary>${alt.map(e=>karte(e)).join("")}</details>`;
+  return h;
+}
+const leer = t => `<div class="empty">${t}</div>`;
+
+function render(){
+  const basis = DATA.filter(e=>!STATE.klasse||e.klasse===STATE.klasse);
+  // Fach-Chips
+  const faecher=[...new Set(basis.map(e=>e.fach))].filter(Boolean).sort();
+  if(STATE.fach && !faecher.includes(STATE.fach)) STATE.fach="";
+  $("#faecher").innerHTML = faecher.length>1 ? [`<button class="chip ${!STATE.fach?"on":""}" data-f="">Alle Fächer</button>`]
+    .concat(faecher.map(f=>`<button class="chip ${STATE.fach===f?"on":""}" data-f="${esc(f)}"><i style="background:${farbe(f)}"></i>${esc(f)}</button>`)).join("") : "";
+  const liste = sichtbar();
+  // Tabs mit Zählern
+  const zahl = {
+    hausaufgaben: liste.filter(e=>e.typ==="hausaufgaben"&&(!e.ende||tageBis(e.ende)>=0)).length,
+    themen: liste.filter(e=>e.typ==="themen"&&e.start&&e.start<=heute&&(!e.ende||e.ende>=heute)).length,
+    lerntheken: liste.filter(e=>e.typ==="lerntheken"&&(!e.ende||e.ende>=heute)).length
+  };
+  $("#tabs").innerHTML = Object.keys(TYPEN).map(k=>`<button class="${STATE.tab===k?"on":""}" data-t="${k}">${TYPEN[k].label}<span class="count">${zahl[k]}</span></button>`).join("");
+  $("#inhalt").innerHTML = STATE.tab==="hausaufgaben"?renderHausaufgaben(liste):STATE.tab==="themen"?renderThemen(liste):renderLerntheken(liste);
+  // URL aktualisieren, damit Links teilbar sind
+  const p=new URLSearchParams(); if(STATE.klasse) p.set("klasse",STATE.klasse); if(STATE.tab!=="hausaufgaben") p.set("tab",STATE.tab); if(STATE.fach) p.set("fach",STATE.fach);
+  history.replaceState(null,"",location.pathname+(p.toString()?"?"+p:""));
+}
+
+function klassenAuswahl(){
+  const kl=[...new Set(DATA.map(e=>e.klasse))].filter(Boolean).sort((a,b)=>a.localeCompare(b,"de",{numeric:true}));
+  if(STATE.klasse && !kl.includes(STATE.klasse)) STATE.klasse="";
+  if(!STATE.klasse && kl.length===1) STATE.klasse=kl[0];
+  $("#klasse").innerHTML = `<option value="">Alle Klassen</option>`+kl.map(k=>`<option ${k===STATE.klasse?"selected":""}>${esc(k)}</option>`).join("");
+}
+
+/* ---- Start ---- */
+async function start(){
+  document.title = CONFIG.TITEL; $("#appTitle").textContent=CONFIG.TITEL; $("#appSub").textContent=CONFIG.UNTERTITEL;
+  const p=new URLSearchParams(location.search);
+  STATE.klasse = p.get("klasse") || store("lw_klasse") || "";
+  STATE.tab = TYPEN[p.get("tab")] ? p.get("tab") : "hausaufgaben";
+  STATE.fach = p.get("fach") || "";
+  $("#inhalt").innerHTML = leer("Lade Einträge …");
+  let csv;
+  if(!CONFIG.SHEET_CSV_URL){
+    csv = DEMO_CSV;
+    $("#status").innerHTML = `<div class="banner">Demo-Modus: Trag in <code>index.html</code> bei <code>SHEET_CSV_URL</code> den Link zu deinem veröffentlichten Google Sheet ein.</div>`;
+  } else {
+    try{
+      const r = await fetch(CONFIG.SHEET_CSV_URL + (CONFIG.SHEET_CSV_URL.includes("?")?"&":"?") + "t=" + Date.now());
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      csv = await r.text();
+      if(/^\s*</.test(csv)) throw new Error("Kein CSV – ist das Blatt als CSV im Web veröffentlicht?");
+    }catch(err){
+      $("#status").innerHTML = `<div class="banner err">Die Einträge konnten nicht geladen werden (${esc(err.message)}). Bitte später noch einmal versuchen.</div>`;
+      $("#inhalt").innerHTML=""; return;
+    }
+  }
+  try{ DATA = parseCSV(csv); }catch(err){ $("#status").innerHTML=`<div class="banner err">Die Tabelle konnte nicht gelesen werden. Stimmt die Kopfzeile?</div>`; return; }
+  klassenAuswahl(); render();
+  $("#foot").textContent = `Stand: ${new Date().toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})} · ${DATA.length} Einträge`;
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-t]"); if(t){STATE.tab=t.dataset.t; render(); window.scrollTo({top:0}); return}
+  const f=e.target.closest("[data-f]"); if(f){STATE.fach=f.dataset.f; render()}
+});
+$("#klasse").addEventListener("change",e=>{STATE.klasse=e.target.value; STATE.fach=""; store("lw_klasse",STATE.klasse); render()});
+$("#suche").addEventListener("input",e=>{STATE.q=e.target.value; render()});
+start();
+</script>
+</body>
+</html>
