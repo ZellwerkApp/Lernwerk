@@ -78,7 +78,8 @@
    "start": "",
    "ende": "",
    "material": "Regeln & Übungen – interaktiv|englisch/Simple-Past-interaktiv.html#fragewort",
-   "lehrkraft": ""
+   "lehrkraft": "",
+   "aktiv": true
   },
   {
    "id": "eng-neg",
