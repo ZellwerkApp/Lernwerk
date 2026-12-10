@@ -154,6 +154,20 @@
    "art": "klassenarbeit",
    "themen": [],
    "checkliste": []
+  },
+  {
+   "id": "mxi3cp9f",
+   "typ": "arbeit",
+   "fach": "Mathe",
+   "titel": "Klassenarbeit",
+   "beschreibung": "",
+   "start": "",
+   "ende": "2026-12-15",
+   "material": "",
+   "lehrkraft": "Herr Calis",
+   "art": "klassenarbeit",
+   "themen": [],
+   "checkliste": []
   }
  ]
 }
