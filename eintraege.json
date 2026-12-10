@@ -202,6 +202,17 @@
    "ende": "",
    "material": "Erklärvideo|https://youtu.be/GpTK8NbM_m0?feature=shared",
    "lehrkraft": "Herr Calis"
+  },
+  {
+   "id": "mxi3opia",
+   "typ": "themen",
+   "fach": "Mathe",
+   "titel": "Gemischte Zahlen in Brüche umwandeln",
+   "beschreibung": "",
+   "start": "2026-12-10",
+   "ende": "",
+   "material": "Erklärvideo|https://youtu.be/kULt-GmYRe0?si=gs5xluyuUXT9NZLd",
+   "lehrkraft": "Herr Calis"
   }
  ]
 }
