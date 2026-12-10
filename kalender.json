@@ -1,5 +1,15 @@
 {
  "format": "lernwerk-kalender",
  "v": 1,
- "termine": []
+ "aktualisiert": "2026-12-10",
+ "termine": [
+  {
+   "id": "mxhwc8ej",
+   "datum": "2026-12-18",
+   "art": "sonstiges",
+   "fach": "",
+   "titel": "Letzter Schultag",
+   "notiz": "Start 8:00\n1.+2. Stunde Fachunterricht\n3.+4. Stunde Klassenlehrerstunden\n11:35 Ende des Schultages"
+  }
+ ]
 }
