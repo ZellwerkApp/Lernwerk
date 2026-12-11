@@ -346,6 +346,17 @@
    "ende": "",
    "material": "",
    "lehrkraft": "Herr Calis"
+  },
+  {
+   "id": "mxip4kp3",
+   "typ": "ha",
+   "fach": "Religion",
+   "titel": "Mein Daumenkino beenden",
+   "beschreibung": "",
+   "start": "2026-12-07",
+   "ende": "2026-12-14",
+   "material": "",
+   "lehrkraft": "Herr Grimm"
   }
  ]
 }
