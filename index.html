@@ -578,8 +578,6 @@ function vStart(){
     <div class="stats"><div class="stat" data-go="ha"><b>${ha.length}</b><span>Aufgaben</span></div><div class="stat" data-go="aktuell"><b>${th.length}</b><span>Aktuelle Themen</span></div><div class="stat" data-go="kal"><b>${monat}</b><span>Termine im ${MON[heute.getMonth()].slice(0,3)}.</span></div></div></div>`;
   h+=`<h2 class="sec">Bald fällig</h2>`+(ha.length?ha.slice(0,3).map(e=>karte(e,haPill(e))).join("")+(ha.length>3?`<button class="btn ghost fab" data-go="ha">Alle ${ha.length} Aufgaben</button>`:""):leer("Keine offenen Hausaufgaben.","🎉"));
   h+=`<h2 class="sec">Nächste Termine</h2>`+(tk.length?tk.slice(0,3).map(t=>terminKarte(t,false)).join(""):leer("Keine Termine eingetragen.","📅"));
-  const qs=DATA.filter(e=>QUIZ[e.id]);
-  if(qs.length) h+=`<h2 class="sec">Teste dich</h2><div class="card" style="padding:6px 12px 12px">${qs.map(e=>quizBtn(e,true)).join("")}</div>`;
   if(th.length) h+=`<h2 class="sec">⭐ Aktuelles Thema</h2>`+th.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join("");
   $("#v-start").innerHTML=h;
 }
