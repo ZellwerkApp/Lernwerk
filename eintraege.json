@@ -239,15 +239,23 @@
    "id": "mxi3b7v4",
    "typ": "arbeit",
    "fach": "Deutsch",
-   "titel": "Klassenarbeit",
-   "beschreibung": "",
+   "titel": "Klassenarbeit Nr. 2: Fabeln",
+   "beschreibung": "Üben mit: Deutschbuch S. 158 (Info-Kasten und Checkliste) und S. 159, Arbeitsheft S. 39/40 oder Förderheft S. 38/39, Arbeitsmappe „Mein fabelhaftes Fabelheft“ (Das Pferd und der Esel).\nWichtig: Schreibe immer in ganzen Sätzen und nutze deine Leselupe fürs genaue Lesen!",
    "start": "",
    "ende": "2026-12-16",
    "material": "Checkliste Klassenarbeit 2 Fabeln|20261211-c26-Checkliste-Klassenarbeit-2-Fabeln.pdf",
    "lehrkraft": "Frau Faust",
    "art": "klassenarbeit",
    "themen": [],
-   "checkliste": []
+   "checkliste": [
+    "Ich kann die wörtliche Rede mit einem Begleitsatz einleiten und auch mit dem Begleitsatz beenden.",
+    "Ich kann unbekannte Begriffe in einem Wörterbuch nachschlagen.",
+    "Ich kann die Fabel „Das Pferd und der Esel“ in eigenen Worten wiedergeben.",
+    "Ich kann die Teile der Fabel genau abschreiben, in denen der Esel und das Pferd sprechen.",
+    "Ich kann schriftlich beschreiben, wie sich die Tiere verhalten.",
+    "Ich kann meine eigene Fabel anhand der Checkliste (Deutschbuch S. 158) korrigieren.",
+    "Ich kann den Aufbau einer Fabel bestimmen."
+   ]
   },
   {
    "id": "mxi3cp9f",
