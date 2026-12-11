@@ -1,7 +1,7 @@
 {
  "format": "lernwerk-kalender",
  "v": 1,
- "aktualisiert": "2026-12-10",
+ "aktualisiert": "2026-12-11",
  "termine": [
   {
    "id": "mxhwc8ej",
@@ -18,6 +18,14 @@
    "art": "frei",
    "fach": "",
    "titel": "Weihnachtsferien",
+   "notiz": ""
+  },
+  {
+   "id": "mxil90s6",
+   "datum": "2027-01-14",
+   "art": "sonstiges",
+   "fach": "",
+   "titel": "Zeugniskonferenz Jahrgang 6",
    "notiz": ""
   }
  ]
