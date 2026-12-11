@@ -753,9 +753,12 @@ async function evSave(del){
   if(!del&&(!d||!titel)){$("#evMsg").textContent="Bitte Datum und Titel ausfüllen.";return}
   let bis=$("#evBis").value; if(bis&&bis<d){$("#evMsg").textContent="„bis“ liegt vor dem Datum.";return} if(bis===d)bis="";
   const vorher=TERMINE.slice();
+  $("#evSave").disabled=$("#evDel").disabled=true; $("#evMsg").textContent="Lade aktuellen Stand …";
+  try{const f=await ladeFrisch(CONFIG.GITHUB.datei,"termine");TSHA=f.sha;TERMINE=f.liste.map(normTermin).filter(x=>x.d)}
+  catch(err){TERMINE=vorher;$("#evMsg").textContent="Nicht gespeichert: "+err.message;$("#evSave").disabled=$("#evDel").disabled=false;return}
   if(del) TERMINE=TERMINE.filter(t=>t.id!==EDIT);
   else{const t=normTermin({id:EDIT||Date.now().toString(36),datum:d,...(bis?{bis}:{}),art:$("#evArt").value,fach:$("#evFach").value,titel,notiz:$("#evNotiz").value.trim()});
-    TERMINE=EDIT?TERMINE.map(x=>x.id===EDIT?t:x):TERMINE.concat(t)}
+    TERMINE=EDIT&&TERMINE.some(x=>x.id===EDIT)?TERMINE.map(x=>x.id===EDIT?t:x):TERMINE.concat(t)}
   TERMINE.sort((a,b)=>a.d-b.d);
   $("#evSave").disabled=$("#evDel").disabled=true; $("#evMsg").textContent="Speichere …";
   try{await speichern(`Kalender: ${del?"gelöscht":EDIT?"geändert":"neu"} – ${titel||"Termin"}`);
@@ -843,22 +846,24 @@ async function enSave(del){
   const alt=APP.find(a=>a.id===EN.id), dateien=[], stempel=iso(new Date()).replace(/-/g,"");
   try{
     $("#enSave").disabled=$("#enDel").disabled=true;
+    $("#enMsg").textContent="Lade aktuellen Stand …";
+    const BASIS=(await ladeFrisch(CONFIG.GITHUB.eintraege,"eintraege")).liste; // immer vom neuesten Stand ausgehen, nicht vom Stand beim Öffnen
     const neuRefs=[];
     if(!del)for(const m of EN.neu){const name=`${stempel}-${Math.random().toString(36).slice(2,5)}-${sauber(m.file.name)}`;
       $("#enMsg").textContent=`Lese ${m.file.name} …`;dateien.push({pfad:CONFIG.MATERIAL_ORDNER+name,b64:await b64Datei(m.file)});neuRefs.push({name:m.name,ref:name})}
     const mats=del?[]:EN.mats.concat(neuRefs);
     // hochgeladene Dateien, die nicht mehr gebraucht werden, mit entfernen
     if(alt){const vorher=(alt.material||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.includes("|")?x.split("|")[1].trim():x).filter(r=>!/^https?:/i.test(r)&&/^\d{8}-/.test(r));
-      const jetzt=new Set(mats.map(m=>m.ref)), anderswo=new Set(APP.filter(a=>a.id!==EN.id).flatMap(a=>(a.material||"").split(/[;\n]+/).map(x=>x.includes("|")?x.split("|")[1].trim():x.trim())));
+      const jetzt=new Set(mats.map(m=>m.ref)), anderswo=new Set(BASIS.filter(a=>a.id!==EN.id).flatMap(a=>(a.material||"").split(/[;\n]+/).map(x=>x.includes("|")?x.split("|")[1].trim():x.trim())));
       vorher.filter(r=>!jetzt.has(r)&&!anderswo.has(r)).forEach(r=>dateien.push({pfad:CONFIG.MATERIAL_ORDNER+r,loeschen:true}))}
     let neuApp;
-    if(del) neuApp=APP.filter(a=>a.id!==EN.id);
+    if(del) neuApp=BASIS.filter(a=>a.id!==EN.id);
     else{const obj={id:EN.id||Date.now().toString(36),typ:EN.typ,fach,titel,beschreibung:$("#enDesc").value.trim(),start:EN.typ==="arbeit"?"":EN.typ==="info"?((alt&&alt.start)||iso(heute)):st,ende:en,material:mats.map(m=>`${m.name}|${m.ref}`).join("; "),lehrkraft:$("#enWho").value.trim()};
       if(alt&&alt.aktiv&&EN.typ==="themen")obj.aktiv=true;
       if(EN.typ==="info"&&$("#enWichtig").checked)obj.wichtig=true;
       if(EN.typ==="themen"&&$("#enKat").value.trim())obj.kategorie=$("#enKat").value.trim().replace(/\s+/g," ");
       if(EN.typ==="arbeit"){obj.art=$("#enArt").value;obj.themen=[...document.querySelectorAll("#enThemen input:checked")].map(i=>i.value);obj.checkliste=$("#enCk").value.split("\n").map(x=>x.trim().replace(/^[-•*]\s*/,"")).filter(Boolean)}
-      neuApp=EN.id?APP.map(a=>a.id===EN.id?obj:a):APP.concat(obj);
+      neuApp=EN.id&&BASIS.some(a=>a.id===EN.id)?BASIS.map(a=>a.id===EN.id?obj:a):BASIS.concat(obj);
       ls("lw_fach",fach);ls("lw_who",obj.lehrkraft)}
     dateien.push({pfad:CONFIG.GITHUB.eintraege,b64:b64Text(JSON.stringify({format:"lernwerk-eintraege",v:1,aktualisiert:iso(new Date()),eintraege:neuApp},null,1))});
     await commitDateien(dateien,`${del?"Gelöscht":EN.id?"Geändert":"Neu"}: ${TYPTXT[EN.typ]} ${fach} – ${titel||(alt&&alt.titel)||""}`,t=>$("#enMsg").textContent=t);
@@ -891,9 +896,9 @@ $("#enDel").onclick=()=>{if(confirm("Diesen Eintrag wirklich löschen?"))enSave(
 /* ---------- Aktuelles Thema schalten ---------- */
 async function setAktiv(id){
   const a=APP.find(x=>x.id===id);if(!a)return;const neu=!a.aktiv;
-  const neuApp=APP.map(x=>x.id===id?{...x,aktiv:neu}:x);
   toast("Speichere …");
-  try{await commitDateien([{pfad:CONFIG.GITHUB.eintraege,b64:b64Text(JSON.stringify({format:"lernwerk-eintraege",v:1,aktualisiert:iso(new Date()),eintraege:neuApp},null,1))}],`${neu?"Aktuell":"Nicht mehr aktuell"}: ${a.fach} – ${a.titel}`);
+  try{const BASIS=(await ladeFrisch(CONFIG.GITHUB.eintraege,"eintraege")).liste;const neuApp=BASIS.map(x=>x.id===id?{...x,aktiv:neu}:x);
+    await commitDateien([{pfad:CONFIG.GITHUB.eintraege,b64:b64Text(JSON.stringify({format:"lernwerk-eintraege",v:1,aktualisiert:iso(new Date()),eintraege:neuApp},null,1))}],`${neu?"Aktuell":"Nicht mehr aktuell"}: ${a.fach} – ${a.titel}`);
     APP=neuApp;mischen();render();toast(neu?`⭐ „${a.titel}“ steht jetzt unter Aktuell.`:`„${a.titel}“ ist nicht mehr aktuell.`)}
   catch(err){toast("Nicht gespeichert: "+err.message)}
 }
@@ -993,6 +998,15 @@ async function ladeJson(datei){
   }catch(e){}
   return {json:{},sha:null};
 }
+/* Für das Speichern: streng den neuesten Stand aus dem Repo holen – bei Fehler abbrechen statt leer zu speichern */
+async function ladeFrisch(datei,feld){
+  const {owner,repo,branch}=CONFIG.GITHUB;
+  const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${datei}?ref=${branch}&t=${Date.now()}`,{headers:{Authorization:"Bearer "+ghTok(),Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(r.status===404)return {liste:[],sha:null};
+  if(!r.ok)throw new Error(r.status===401||r.status===403?"Schlüssel ungültig oder ohne Leserecht":"Aktueller Stand konnte nicht geladen werden (HTTP "+r.status+")");
+  const j=await r.json();const txt=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+  const d=JSON.parse(txt);if(!Array.isArray(d[feld]))throw new Error("Datei "+datei+" ist beschädigt – nichts gespeichert");
+  return {liste:d[feld],sha:j.sha}}
 async function ladeTermine(){const r=await ladeJson(CONFIG.GITHUB.datei);if(r.sha)TSHA=r.sha;return r.json.termine||[]}
 async function ladeEintraege(){return (await ladeJson(CONFIG.GITHUB.eintraege)).json.eintraege||[]}
 const TYPTXT={ha:"Hausaufgabe",themen:"Thema",theken:"Lerntheke",arbeit:"Klassenarbeit",info:"Ankündigung"};
