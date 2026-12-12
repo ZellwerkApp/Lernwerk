@@ -1,7 +1,7 @@
 {
  "format": "lernwerk-eintraege",
  "v": 1,
- "aktualisiert": "2026-12-11",
+ "aktualisiert": "2026-12-12",
  "eintraege": [
   {
    "id": "nawi-glossar",
@@ -387,6 +387,18 @@
    "ende": "2026-12-18",
    "material": "",
    "lehrkraft": ""
+  },
+  {
+   "id": "mxk6ly7n",
+   "typ": "info",
+   "fach": "Religion",
+   "titel": "Montag, 14.12. -- 1./2. Stunde Entfall",
+   "beschreibung": "Unterrichtsbeginn 10:15",
+   "start": "2026-12-12",
+   "ende": "",
+   "material": "",
+   "lehrkraft": "",
+   "wichtig": true
   }
  ]
 }
