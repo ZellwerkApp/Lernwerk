@@ -398,7 +398,10 @@
    "ende": "2026-12-15",
    "material": "",
    "lehrkraft": "",
-   "wichtig": true
+   "wichtig": true,
+   "imKalender": true,
+   "kalDatum": "2026-12-14",
+   "kalArt": "ausfall"
   }
  ]
 }
