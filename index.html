@@ -396,6 +396,7 @@ footer button{border:0;background:none;color:var(--soft);text-decoration:underli
     <div class="two">
       <label class="fld" id="enStartF"><span id="enStartL">Aufgegeben am</span><input type="date" id="enStart"></label>
       <label class="fld"><span id="enEndeL">Abgabe bis</span><input type="date" id="enEnde"></label>
+      <label class="fld" id="enZeitF" hidden><span>bis Uhrzeit (optional)</span><input type="time" id="enZeit" step="300"></label>
     </div>
     <div class="fld" id="enThF" hidden><span>Diese Themen kommen dran (verlinkt, mit Quiz)</span><div class="pick" id="enThemen"></div></div>
     <label class="fld" id="enCkF" hidden><span>Checkliste „Das kann ich …“ – ein Punkt pro Zeile</span><textarea id="enCk" maxlength="2000" style="min-height:120px" placeholder="Ich kann regelmäßige Verben ins simple past setzen.&#10;Ich kenne 16 unregelmäßige Verben.&#10;Ich kann Fragen mit did bilden."></textarea></label>
@@ -586,7 +587,7 @@ function vStart(){
     <h2>${pruef?`${esc(ARTEN[pruef.art].label)} ${rel(pruef.d)}`:ha.length?`${ha.length} offene Aufgabe${ha.length>1?"n":""}`:"Alles im grünen Bereich"}</h2>
     <div class="next">${pruef?esc(pruef.titel):ha[0]?`Als Nächstes: ${esc(ha[0].fach)} – ${esc(ha[0].titel)}`:"Gerade stehen keine Aufgaben an."}</div>
     <div class="stats"><div class="stat" data-go="ha"><b>${ha.length}</b><span>Aufgaben</span></div><div class="stat" data-go="aktuell"><b>${th.length}</b><span>Aktuelle Themen</span></div><div class="stat" data-go="kal"><b>${monat}</b><span>Termine im ${MON[heute.getMonth()].slice(0,3)}.</span></div></div></div>`;
-  const ank=DATA.filter(e=>e.typ==="info"&&(!e.ende||e.ende>=heute)).sort((a,b)=>(b.wichtig-a.wichtig)||((b.start||0)-(a.start||0)));
+  const ank=DATA.filter(e=>e.typ==="info"&&infoSichtbar(e)).sort((a,b)=>(b.wichtig-a.wichtig)||((b.start||0)-(a.start||0)));
   if(ank.length||ghTok()){h+=`<h2 class="sec">📣 Ankündigungen</h2>`+ank.map(ankKarte).join("")+(ghTok()?`<button class="ankhint" data-ank type="button">＋ Neue Ankündigung für die Eltern</button>`:"")}
   h+=`<h2 class="sec">Bald fällig</h2>`+(ha.length?ha.slice(0,3).map(e=>karte(e,haPill(e))).join("")+(ha.length>3?`<button class="btn ghost fab" data-go="ha">Alle ${ha.length} Aufgaben</button>`:""):leer("Keine offenen Hausaufgaben.","🎉"));
   h+=`<h2 class="sec">Nächste Termine</h2>`+(tk.length?tk.slice(0,3).map(t=>terminKarte(t,false)).join(""):leer("Keine Termine eingetragen.","📅"));
@@ -643,10 +644,12 @@ function arbeitKarte(e){const a=ARTEN[e.art==="test"?"test":"klassenarbeit"],t=e
     ${th.length?`<h4>Das kommt dran</h4>${th.map(x=>`<button class="thlink" data-zuthema="${esc(x.id)}" type="button" style="--c:${farbe(x.fach)}"><span>${esc(voll(x))}</span>${QUIZ[x.id]?`<small>🧠 Teste dich</small>`:`<small>ansehen ›</small>`}</button>${x.material.length?`<div class="thmats">${mats(x.material).replace('<div class="mats">','<div class="mats" style="margin-top:0">')}</div>`:""}`).join("")}`:""}
     ${ck.length?`<h4>Checkliste – das kann ich</h4><div class="ckbar"><span>${n} / ${ck.length}</span><div class="bar"><i style="width:${n/ck.length*100}%"></i></div><span>${n===ck.length?"🏆":""}</span></div>${ck.map((c,i)=>`<label class="ck ${done.includes(i)?"done":""}"><input type="checkbox" data-ck="${esc(e.id)}" data-ci="${i}" ${done.includes(i)?"checked":""}><span>${esc(c)}</span></label>`).join("")}`:""}
     ${e.material.length?`<h4>Material</h4>${mats(e.material)}`:""}${ed}</div></div>`}
+function infoEnde(e){if(!e.ende)return null;const t=new Date(e.ende);if(e.bisZeit){const [h,m]=e.bisZeit.split(":").map(Number);t.setHours(h,m,0,0)}else t.setHours(23,59,59,999);return t}
+function infoSichtbar(e){const t=infoEnde(e);return !t||new Date()<t}
 function ankKarte(e){const neu=e.start&&tage(e.start)>=-2;
   const ed=e.id&&ghTok()?`<button class="btn ghost sm" data-eedit="${esc(e.id)}" type="button" style="margin-top:10px">✎ Bearbeiten</button>`:"";
   return `<div class="card ank ${e.wichtig?"wichtig":""}"><div class="ah"><span class="ai">${e.wichtig?"❗":"📣"}</span><div style="flex:1;min-width:0"><h3>${esc(e.titel)}${neu?'<span class="neu">neu</span>':""}</h3>
-   <div class="ad">${e.start?fmt(e.start):""}${e.fach?" · "+esc(e.fach):""}${e.lehrkraft?" · "+esc(e.lehrkraft):""}${e.ende?` · bis ${fmt(e.ende)}`:""}</div></div></div>
+   <div class="ad">${e.start?fmt(e.start):""}${e.fach?" · "+esc(e.fach):""}${e.lehrkraft?" · "+esc(e.lehrkraft):""}${e.ende?` · bis ${fmt(e.ende)}${e.bisZeit?", "+e.bisZeit+" Uhr":""}`:""}</div></div></div>
    ${e.beschreibung?`<p class="desc">${esc(e.beschreibung)}</p>`:""}${mats(e.material)}${ed}</div>`}
 function vArbeiten(){
   const ka=DATA.filter(e=>e.typ==="arbeit"&&fachOk(e.fach));
@@ -779,7 +782,7 @@ function enTyp(t){
   if(t==="termin"){$("#mEntry").classList.remove("on");openEvent(null);return}
   EN.typ=t;document.querySelectorAll("#enTyp button").forEach(b=>b.classList.toggle("on",b.dataset.typ===t));
   $("#enStartL").textContent=LBL[t][0];$("#enEndeL").textContent=LBL[t][1];
-  const ka=t==="arbeit",inf=t==="info";$("#enWichtigF").hidden=!inf;$("#enFachL").textContent=inf?"Fach (optional)":"Fach";$("#enKatF").hidden=t!=="themen";$("#enVokHint").hidden=t!=="themen";katListe();$("#enStartF").hidden=ka||inf;$("#enArtF").hidden=!ka;$("#enThF").hidden=!ka;$("#enCkF").hidden=!ka;
+  const ka=t==="arbeit",inf=t==="info";$("#enWichtigF").hidden=!inf;$("#enZeitF").hidden=!inf;$("#enFachL").textContent=inf?"Fach (optional)":"Fach";$("#enKatF").hidden=t!=="themen";$("#enVokHint").hidden=t!=="themen";katListe();$("#enStartF").hidden=ka||inf;$("#enArtF").hidden=!ka;$("#enThF").hidden=!ka;$("#enCkF").hidden=!ka;
   $("#enDescL").textContent=ka?"Hinweise (optional, z. B. Hilfsmittel, Dauer)":inf?"Text der Ankündigung":"Beschreibung (optional)";
   $("#enMatL").textContent=ka?"Material (optional) – z. B. Checkliste als PDF, Übungsblatt":"Material (optional)";
   if(ka)themenPick();
@@ -790,7 +793,7 @@ function themenPick(){const f=$("#enFach").value.trim().toLowerCase();const sel=
   $("#enThemen").innerHTML=th.length?th.map(e=>`<label><input type="checkbox" value="${esc(e.id)}" ${sel.has(e.id)?"checked":""}><span><span style="color:${farbe(e.fach)};font-size:.75rem;font-weight:600">${esc(e.fach)}</span> ${esc(voll(e))}</span></label>`).join(""):`<span class="muted">Noch keine Themen mit Material angelegt.</span>`}
 function openEntry(a){
   EN={typ:a?a.typ:(S.tab==="themen"?"themen":S.tab==="aktuell"?"themen":S.tab==="arbeiten"?"arbeit":S.tab==="start"?"info":"ha"),id:a?a.id:null,mats:[],neu:[],themen:a&&a.themen?a.themen.slice():[]};
-  $("#enKat").value=a&&a.kategorie?a.kategorie:"";$("#enWichtig").checked=!!(a&&a.wichtig);$("#enArt").value=a&&a.art==="test"?"test":"klassenarbeit";$("#enCk").value=a&&a.checkliste?a.checkliste.join("\n"):"";
+  $("#enKat").value=a&&a.kategorie?a.kategorie:"";$("#enWichtig").checked=!!(a&&a.wichtig);$("#enZeit").value=a&&a.bisZeit?a.bisZeit:"";$("#enArt").value=a&&a.art==="test"?"test":"klassenarbeit";$("#enCk").value=a&&a.checkliste?a.checkliste.join("\n"):"";
   if(a)(a.material||"").split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const [n,r]=x.includes("|")?x.split("|").map(t=>t.trim()):[null,x];EN.mats.push({name:n||r.replace(/\.[^.]+$/,""),ref:r})});
   $("#enTitle").textContent=a?"Eintrag bearbeiten":"Eintragen";
   $("#enTyp").style.display=a?"none":"";
@@ -861,6 +864,7 @@ async function enSave(del){
     else{const obj={id:EN.id||Date.now().toString(36),typ:EN.typ,fach,titel,beschreibung:$("#enDesc").value.trim(),start:EN.typ==="arbeit"?"":EN.typ==="info"?((alt&&alt.start)||iso(heute)):st,ende:en,material:mats.map(m=>`${m.name}|${m.ref}`).join("; "),lehrkraft:$("#enWho").value.trim()};
       if(alt&&alt.aktiv&&EN.typ==="themen")obj.aktiv=true;
       if(EN.typ==="info"&&$("#enWichtig").checked)obj.wichtig=true;
+      if(EN.typ==="info"&&$("#enZeit").value){obj.bisZeit=$("#enZeit").value;if(!obj.ende)obj.ende=iso(heute)}
       if(EN.typ==="themen"&&$("#enKat").value.trim())obj.kategorie=$("#enKat").value.trim().replace(/\s+/g," ");
       if(EN.typ==="arbeit"){obj.art=$("#enArt").value;obj.themen=[...document.querySelectorAll("#enThemen input:checked")].map(i=>i.value);obj.checkliste=$("#enCk").value.split("\n").map(x=>x.trim().replace(/^[-•*]\s*/,"")).filter(Boolean)}
       neuApp=EN.id&&BASIS.some(a=>a.id===EN.id)?BASIS.map(a=>a.id===EN.id?obj:a):BASIS.concat(obj);
@@ -1010,7 +1014,7 @@ async function ladeFrisch(datei,feld){
 async function ladeTermine(){const r=await ladeJson(CONFIG.GITHUB.datei);if(r.sha)TSHA=r.sha;return r.json.termine||[]}
 async function ladeEintraege(){return (await ladeJson(CONFIG.GITHUB.eintraege)).json.eintraege||[]}
 const TYPTXT={ha:"Hausaufgabe",themen:"Thema",theken:"Lerntheke",arbeit:"Klassenarbeit",info:"Ankündigung"};
-function vonApp(a){return {wichtig:!!a.wichtig,kategorie:(a.kategorie||"").trim(),aktiv:!!a.aktiv,art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
+function vonApp(a){return {bisZeit:/^\d{1,2}:\d{2}$/.test(a.bisZeit||"")?a.bisZeit:"",wichtig:!!a.wichtig,kategorie:(a.kategorie||"").trim(),aktiv:!!a.aktiv,art:a.art||"klassenarbeit",themen:a.themen||[],checkliste:a.checkliste||[],id:a.id,fach:a.fach||"",typ:a.typ,titel:a.titel||"",beschreibung:a.beschreibung||"",start:datum(a.start),ende:datum(a.ende),material:matListe(a.material||""),lehrkraft:a.lehrkraft||""}}
 function parseVok(t){const vok=[],rest=[];(t||"").split("\n").forEach(z=>{const m=z.match(/^\s*(.+?)\s+=\s+(.+?)\s*$/);if(m)vok.push({en:m[1],de:m[2]});else rest.push(z)});return {vok,rest:rest.join("\n").trim()}}
 function mischen(){DATA=SHEET.concat(APP.map(vonApp));DATA.forEach(e=>{if(e.vok)return;const p=parseVok(e.beschreibung);e.vok=p.vok.length>=2?p.vok:[];if(e.vok.length)e.beschreibung=p.rest})}
 async function start(){
@@ -1071,6 +1075,7 @@ $("#ghBox").addEventListener("click",async e=>{
     $("#status").innerHTML="";S.tab="start";await start();toast("Eingerichtet – mit ＋ trägst du jetzt alles ein.")}
   if(e.target.id==="ghDel"){ls(GH_K,null);renderGh();render()}
 });
+setInterval(()=>{if(S.tab==="start"&&!document.querySelector(".modal.on")&&DATA.some(e=>e.typ==="info"&&e.bisZeit)){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==S.tab){S.tab=h;render()}});
 start();
 </script>
