@@ -1,7 +1,7 @@
 {
  "format": "lernwerk-eintraege",
  "v": 1,
- "aktualisiert": "2026-12-12",
+ "aktualisiert": "2026-12-13",
  "eintraege": [
   {
    "id": "nawi-glossar",
@@ -395,13 +395,14 @@
    "titel": "Montag, 14.12. -- 1./2. Stunde Entfall",
    "beschreibung": "Unterrichtsbeginn 10:15",
    "start": "2026-12-12",
-   "ende": "2026-12-15",
+   "ende": "2026-12-14",
    "material": "",
    "lehrkraft": "",
    "wichtig": true,
    "imKalender": true,
    "kalDatum": "2026-12-14",
-   "kalArt": "ausfall"
+   "kalArt": "ausfall",
+   "bisZeit": "13:30"
   }
  ]
 }
