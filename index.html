@@ -595,7 +595,7 @@ function vStart(){
     <div class="stats"><div class="stat" data-go="ha"><b>${ha.length}</b><span>Aufgaben</span></div><div class="stat" data-go="aktuell"><b>${th.length}</b><span>Aktuelle Themen</span></div><div class="stat" data-go="kal"><b>${monat}</b><span>Termine im ${MON[heute.getMonth()].slice(0,3)}.</span></div></div></div>`;
   const ank=DATA.filter(e=>e.typ==="info"&&infoSichtbar(e)).sort((a,b)=>(b.wichtig-a.wichtig)||((b.start||0)-(a.start||0)));
   if(ank.length||ghTok()){h+=`<h2 class="sec">📣 Ankündigungen</h2>`+ank.map(ankKarte).join("")+(ghTok()?`<button class="ankhint" data-ank type="button">＋ Neue Ankündigung für die Eltern</button>`:"")}
-  h+=`<h2 class="sec">Bald fällig</h2>`+(ha.length?ha.slice(0,3).map(e=>karte(e,haPill(e))).join("")+(ha.length>3?`<button class="btn ghost fab" data-go="ha">Alle ${ha.length} Aufgaben</button>`:""):leer("Keine offenen Hausaufgaben.","🎉"));
+  h+=`<h2 class="sec">Hausaufgaben</h2>`+(ha.length?ha.slice(0,3).map(e=>karte(e,haPill(e))).join("")+(ha.length>3?`<button class="btn ghost fab" data-go="ha">Alle ${ha.length} Aufgaben</button>`:""):leer("Keine offenen Hausaufgaben.","🎉"));
   h+=`<h2 class="sec">Nächste Termine</h2>`+(tk.length?tk.slice(0,3).map(t=>terminKarte(t,false)).join(""):leer("Keine Termine eingetragen.","📅"));
   if(th.length) h+=`<h2 class="sec">⭐ Aktuelles Thema</h2>`+th.map(e=>karte(e,e.ende?`<span class="pill">bis ${fmt(e.ende)}</span>`:"")).join("");
   $("#v-start").innerHTML=h;
