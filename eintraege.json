@@ -1,7 +1,7 @@
 {
  "format": "lernwerk-eintraege",
  "v": 1,
- "aktualisiert": "2026-12-13",
+ "aktualisiert": "2026-12-15",
  "eintraege": [
   {
    "id": "nawi-glossar",
@@ -351,7 +351,7 @@
    "titel": "Arbeitsheft S.22 Nr.1 und Nr.2",
    "beschreibung": "",
    "start": "2026-12-07",
-   "ende": "",
+   "ende": "2026-12-15",
    "material": "",
    "lehrkraft": "Herr Calis"
   },
